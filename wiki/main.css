@@ -1,3 +1,4 @@
+:root { color-scheme: dark; }
 * { margin:0;padding:0;text-decoration:none;box-sizing:border-box;color:#000 }
 html { background-image:url(../media/icon/halftone.gif);background-repeat:repeat }
 body { background:#fff;font-family:serif;font-size:16px;overflow-x:hidden; min-height:calc(100vh - 15px)  }
@@ -96,7 +97,7 @@ div.codeview pre { margin:0;background:#000;color:#fff }
 div.codeview pre.src { background:#efefef;color:#000}
 div.codeview pre a { float:right;color:#72dec2;text-decoration:none;font-weight:bold }
 
-@media (prefers-color-scheme:dark) {
+@media all {
 	* { color:#fff }
 	body { background:#000 }
 	.odd {

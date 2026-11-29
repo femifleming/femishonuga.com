@@ -110,16 +110,12 @@
             }
 
             function updateRandomImage() {
-                var isDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var isDarkMode = true; // site is always dark
                 var randomImage = getRandomImage(isDarkMode);
                 document.getElementById("randomImage").src = randomImage;
             }
 
             updateRandomImage();
-
-            window
-                .matchMedia("(prefers-color-scheme: dark)")
-                .addEventListener("change", updateRandomImage);
 
             const lastModified = document.lastModified;
             document.getElementById("last-modified").textContent = lastModified;
