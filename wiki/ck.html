@@ -81,7 +81,7 @@ endfor
 <textarea>sed -i '' 's/clogo\.webp/clogo\.webp/g' *.html</textarea>
 </li>
 <li>
-<p>vim command for creating a list of images named london + x (london1.jpg, london2.webp, etc.) to make it easier to make gallery html pages.</p>
+<p>vim command for creating a list of images named London + x (london1.jpg, london2.webp, etc.) to make it easier to make gallery html pages.</p>
 <textarea>for i in range(1, 10) | call append(line('$'), '<p><img src="london/london'.i.'.webp" loading="lazy"></p>') | endfor</textarea>
 </li>
 <li>
