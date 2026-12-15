@@ -56,6 +56,7 @@
           cb.html  circuit bent
           misc.html  misc
         ../da/index.html  digital/analog
+      software.html  software
       scores.html  scores
         ba.html  block acoustica | Block Acoustica, 2026
         modulo.html  four bit modulo | Four Bit Modulo Phase Triplex for Violin, Piano and Cello, 2023
