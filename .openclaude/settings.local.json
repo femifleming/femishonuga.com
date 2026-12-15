@@ -15,7 +15,9 @@
       "Bash(sort -k3 -rn)",
       "Bash(git branch:*)",
       "Bash(git switch:*)",
-      "Bash(git restore:*)"
+      "Bash(git restore:*)",
+      "Bash(tr '|' '\\\\n')",
+      "Bash(git log:*)"
     ]
   }
 }
