@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git fetch:*)",
+      "Bash(git push:*)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(GIT_TRACE=1 GIT_CURL_VERBOSE=1 git push origin main)",
+      "Bash(git count-objects:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git cat-file:*)",
+      "Bash(grep -E '\\\\.\\(gif|wav|mp3|ogg|pdf|png|jpe?g|webp|sb-[0-9a-f-]+\\)$')",
+      "Bash(xargs -I{} sh -c 'git cat-file -s \"$\\(git rev-parse main:{}\\)\" 2>/dev/null')",
+      "Bash(git config:*)",
+      "Bash(git verify-pack:*)",
+      "Bash(sort -k3 -rn)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git restore:*)"
+    ]
+  }
+}
