@@ -17,7 +17,8 @@
       "Bash(git switch:*)",
       "Bash(git restore:*)",
       "Bash(tr '|' '\\\\n')",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(gh api:*)"
     ]
   }
 }
