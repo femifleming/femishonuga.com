@@ -1,37 +1,237 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Characters — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   CHARACTERS
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
+}
 </style>
+</head>
+
 <body>
-        <h2>
-Characters
-        </h2>
-<p><img src="links/c1.webp" alt="" loading="lazy"/></p>
-<p><i>Multichannel Performance, New Media</i><br>
-<i>Duration: 00:09:34</i><br>
-<i>Channels: 25.4</i><br>
-<i>Components: Serge Modular Synth, Supercollider Code, IEM Plugins, Reaper, CRT Televisions</i><br>
-<i>Location: RISD SRST (Studio for Research in Sound and Technology), Providence RI</i>
-</p>
-<h4>RISD 2021</h4>
-<p><a href="https://www.youtube.com/watch?v=tYe3fY6j1IM">Performance</a></p>
-<p>This performance is an exploration of identities as sonic profiles, and giving these sonic profiles an immediate analog visualization through the technology of the CRT Television. These identities are stretched and abstracted through granular synthesis, cybernetic feedback and generative synthesis systems. This performance is a reflection of the control and no-control over generative systems, creating new architectural environments through experimental and improvisational composition. When they pulse back and forth is the astable multivibrator, or the train signaling. </p>
-</body></html>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">PERFORMANCE / 2021 / 001</div>
+    <h1>Characters</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/c1.webp"
+         loading="lazy"
+         alt="Characters performance">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Multichannel Performance, New Media</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2021</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">duration</span>
+        <span class="meta-value">9:34</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">channels</span>
+        <span class="meta-value">25.4</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">components</span>
+        <span class="meta-value">Serge Modular Synth, Supercollider Code, IEM Plugins, Reaper, CRT Televisions</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">location</span>
+        <span class="meta-value">RISD SRST (Studio for Research in Sound and Technology), Providence, RI</span>
+    </div>
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    This performance is an exploration of identities as sonic profiles, and giving these sonic profiles an immediate analog visualization through the technology of the CRT Television. These identities are stretched and abstracted through granular synthesis, cybernetic feedback and generative synthesis systems. This performance is a reflection of the control and no-control over generative systems, creating new architectural environments through experimental and improvisational composition. When they pulse back and forth is the astable multivibrator, or the train signaling.
+    </p>
+
+</div>
+
+
+<!-- VIDEO -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Video</h2>
+    </div>
+
+    <p>
+    <a href="https://www.youtube.com/watch?v=tYe3fY6j1IM" target="_blank" rel="noopener noreferrer">Watch the performance</a>
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        PERFORMANCE ARCHIVE / 2021
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>

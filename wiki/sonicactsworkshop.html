@@ -1,58 +1,414 @@
-<!DOCTYPE html><html><head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ciat-Lonbarde Paper Circuit Workshop — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   CIAT-LONBARDE PAPER CIRCUIT WORKSHOP
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* LINKS */
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+/* HEADER */
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+/* METADATA */
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+/* IMAGES */
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
     height: auto;
 }
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+/* TEXT */
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.section {
+    margin-top: 42px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 7px;
+    margin-bottom: 17px;
+}
+
+.section-number {
+    font-family: monospace;
+    color: #777;
+    font-size: 10px;
+}
+
+.section-title {
+    font-size: 10px;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.section p {
+    margin: 0 0 14px;
+}
+
+/* FOOTER */
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
+}
 </style>
+</head>
+
 <body>
-        <h2>
-        Ciat-Lonbarde Paper Circuit Workshop
-        </h3>
-	<p><img src="links/clworkshopamsterdam13.webp" loading="lazy"></p>
-<p><i>2 Day Workshop</i><br>
-<i>Monday 16 & Tuesday 17 February 2026</i><br>
-<i>Salon De IJzerstaven, Amsterdam, NL</i><br>
-<i>Participation fee: €55 (€40 for students), and includes all working materials and kits for each participant. The fee will be charged after participants are selected.</i>
-<p><i><a href="https://sonicacts.com/agenda/paper-circuit-workshop">Sonic Acts Open Call</a></i></p>
-</p>
-	<p><img src="links/clworkshopamsterdam2.webp" loading="lazy"></p>
-	<p><img src="links/clworkshopamsterdam7.webp" loading="lazy"></p>
-	<p><img src="links/clworkshopamsterdam14.webp" loading="lazy"></p>
-	<p><img src="links/clworkshopamsterdam19.webp" loading="lazy"></p>
-<p>During this two-day workshop, New York–based architect and sound artist Femi Shonuga-Fleming (also known as Sadnoise) opens the door to the strange and beautiful world of Ciat-Lonbarde – the cult analogue synthesisers designed by Peter Blasser. Built for hands-on play rather than polished perfection, these instruments have inspired a global community of DIY builders through open-source circuit designs, often constructed from paper: cut, folded, and assembled into fully functioning sound machines.</p>
 
-<p>Mirroring natural processes, Ciat-Lonbarde synthesisers operate like living ecosystems. Powered by batteries or DC and encased in wood, they invite touch and experimentation, producing rich, organic sounds that wobble, pulse, and misbehave.</p>
+<!-- HEADER -->
 
-<p>This workshop focuses on paper circuitry as both a material and political gesture: a low-cost, low-waste, and more environmentally friendly alternative to industrial production, and a way of reclaiming electronics as a personal, situated practice. Working by hand, participants are invited to think about sound-making through care, reuse, and material sensitivity.</p>
+<header class="header">
+    <div class="index">WORKSHOP / 2026 / 001</div>
+    <h1>Ciat-Lonbarde Paper Circuit Workshop</h1>
+</header>
 
-<p>Together with Shonuga-Fleming, participants will build a ‘Lil Sidrassi’ paper circuit instrument from scratch. Along the way, he will introduce the basics of paper circuit construction and share practical tips on creating simple enclosures to house your newly born sound machine. Expect soldering, crafting, listening, and the quiet thrill of watching something handmade begin to sing.</p>
-<p style="text-indent: 40px;"><i>Participation</i></p>
-<p>Kits will be provided during the workshop. This session is aimed at participants who are comfortable with soldering and have beginner to intermediate skills. Experience with DIY electronics and instrument building is encouraged.<br>
 
-The workshop costs €55, with a discounted rate of €40 for students, and includes all materials and kits. The fee will be charged after participants are selected.<br>
+<!-- METADATA -->
 
-If the participation fee poses a financial barrier, this can be indicated in the relevant section of the application form. A limited number of supported places may be available.<br>
+<div class="metadata">
 
-Please note that travel is not included and must be arranged by participants individually.<br>
-</p>
-<p style="text-indent: 40px;"><i>Accessibility</i></p>
-<p>The workshop will take place in Amsterdam and is open only to participants based in the Netherlands. Sessions will be conducted in English. Please note that sign language interpretation will not be available.<br>
-</p>
-	<p><img src="links/clworkshopamsterdam10.webp" loading="lazy"></p>
-</body></html>
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Workshop, DIY Electronics, Instrument Building</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2026</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">duration</span>
+        <span class="meta-value">2 days</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">date</span>
+        <span class="meta-value">February 16–17, 2026</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">programme</span>
+        <span class="meta-value">Sonic Acts</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">venue</span>
+        <span class="meta-value">Salon De IJzerstaven</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">location</span>
+        <span class="meta-value">Amsterdam, Netherlands</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">instrument</span>
+        <span class="meta-value">Lil Sidrassi</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">instructor</span>
+        <span class="meta-value">Femi Shonuga-Fleming / Sadnoise</span>
+    </div>
+
+</div>
+
+
+<!-- IMAGE DOCUMENTATION -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/clworkshopamsterdam13.webp"
+             loading="lazy"
+             alt="Ciat-Lonbarde paper circuit workshop">
+    </figure>
+
+    <figure>
+        <img src="links/clworkshopamsterdam2.webp"
+             loading="lazy"
+             alt="Paper circuit workshop documentation">
+    </figure>
+
+    <figure>
+        <img src="links/clworkshopamsterdam7.webp"
+             loading="lazy"
+             alt="Electronic instrument construction">
+    </figure>
+
+    <figure>
+        <img src="links/clworkshopamsterdam14.webp"
+             loading="lazy"
+             alt="Ciat-Lonbarde workshop documentation">
+    </figure>
+
+    <figure>
+        <img src="links/clworkshopamsterdam19.webp"
+             loading="lazy"
+             alt="Paper circuit instrument building">
+    </figure>
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    This two-day workshop introduces participants to the world of
+    Ciat-Lonbarde, the analogue synthesizers designed by Peter Blasser.
+    Led by architect and sound artist Femi Shonuga-Fleming (Sadnoise),
+    the workshop explores paper circuitry as a way of building
+    electronic musical instruments by hand.
+    </p>
+
+    <p>
+    Ciat-Lonbarde instruments operate through interconnected
+    analogue circuits, producing complex and unpredictable
+    relationships between touch, voltage and sound. Often housed
+    in handmade wooden enclosures, their designs invite direct
+    physical interaction and experimentation.
+    </p>
+
+    <p>
+    Paper circuitry offers an alternative approach to conventional
+    electronics fabrication. Through cutting, folding, soldering
+    and assembling components, participants investigate the
+    relationship between material, circuit and sound. The process
+    considers low-cost construction and reuse as both practical
+    methods and gestures toward more situated forms of electronic
+    instrument making.
+    </p>
+
+    <p>
+    Each participant builds a Lil Sidrassi paper circuit instrument
+    from scratch. The workshop introduces the fundamentals of
+    paper circuit construction, electronic assembly and the
+    fabrication of simple enclosures. Participants leave with
+    a handmade instrument to continue exploring.
+    </p>
+
+</div>
+
+
+<!-- PARTICIPATION -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Participation</h2>
+    </div>
+
+    <p>
+    Instrument kits and working materials are provided. Participants
+    should have beginner to intermediate soldering skills and be
+    comfortable working with basic electronic components.
+    Previous experience with DIY electronics or instrument building
+    is encouraged.
+    </p>
+
+    <p>
+    Participation costs €55, with a reduced rate of €40 for students.
+    The fee includes all materials and instrument kits and is charged
+    after participant selection.
+    </p>
+
+    <p>
+    Participants for whom the fee presents a financial barrier may
+    indicate this in their application. A limited number of supported
+    places may be available.
+    </p>
+
+    <p>
+    Travel expenses are not included and must be arranged individually.
+    </p>
+
+</section>
+
+
+<!-- ACCESSIBILITY -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <span class="section-number">02</span>
+        <h2 class="section-title">Accessibility</h2>
+    </div>
+
+    <p>
+    The workshop is intended for participants based in the Netherlands.
+    All sessions are conducted in English. Sign language interpretation
+    is not available.
+    </p>
+
+</section>
+
+
+<!-- FINAL IMAGE -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/clworkshopamsterdam10.webp"
+             loading="lazy"
+             alt="Ciat-Lonbarde paper circuit workshop">
+    </figure>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        WORKSHOP ARCHIVE / 2026
+    </p>
+
+    <p>
+        <a href="https://sonicacts.com/agenda/paper-circuit-workshop"
+           target="_blank"
+           rel="noopener noreferrer">
+           SONIC ACTS / WORKSHOP
+        </a>
+    </p>
+</footer>
+
+</body>
+</html>
+

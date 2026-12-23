@@ -1,49 +1,308 @@
 <!DOCTYPE html>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>An Infrastructural Investigation of the Speaker Shrine — Femi Shonuga-Fleming</title>
+
 <style>
+/* ==========================================
+   AN INFRASTRUCTURAL INVESTIGATION OF THE SPEAKER SHRINE
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-margin: 0px auto;
-padding: 10 0;
-background-color: black;
-color: white;
-max-width: 600px;
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
 }
-img {
-width: 100%;
-height: auto;
+
+a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-.stuff {
-margin-left: 10px;
+
+.header {
+    margin-bottom: 28px;
 }
-.stuff p {
-margin-bottom: -15px;
-font-size: 0.9em;
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+/* FIRST IMAGE */
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.section {
+    margin-top: 42px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 7px;
+    margin-bottom: 17px;
+}
+
+.section-number {
+    font-family: monospace;
+    color: #777;
+    font-size: 10px;
+}
+
+.section-title {
+    font-size: 10px;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.section p {
+    margin: 0 0 14px;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
 }
 </style>
-<body>
-<h2>An Infrastructural investigation of the Speaker Shrine</h2>
-<p><img src="links/thesinstall/probe1.webp" loading="lazy"></p>
-<div class="stuff">
-<p><i>Medium: Sculpture</i></p>
-<p><i>Year: 2025</i></p>
-<p><i>Exhibition: RISD BArch Thesis Probe</i></p>
-<p><i>Location: BEB Providence, RI</i></p>
-<p><i>Dimensions~: 3ft x 4ft x 7ft</i></p>
-<p><i>Materials: Speaker Drivers, Steel Speaker Horn, Traffic Cone, Electronics, Oak, Plywood, Amplifiers, Rope.</i></p>
-</div>
-<br>
+</head>
 
-<p>The speaker stack is a representation, a totem, a shrine, a ritual object in translating sound.</p>
-  <p>Each layer of the speaker stack directly correlates to its own architecture and program.</p>
-  <p>It is clear, the speaker stack is the temple for the voice.</p>
-<p>This is the infrastructural investigation of the speaker stack. Pulling from the timelines of sound system culture and hifi audio, The materials found embedded in construction sites, self balancing pulleys and monolithic weight, glowing horns and towering sound project the voice of infrastructural depression surrounding me, blaring songs from the motor city. </p>
-<p><img src="links/thesinstall/probe2.webp" loading="lazy"></p>
-<p><img src="links/thesinstall/probe3.webp" loading="lazy"></p>
-<p><img src="links/thesinstall/probe4.webp" loading="lazy"></p>
-<p><img src="links/thesinstall/probe5.webp" loading="lazy"></p>
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">SCULPTURE / 2025 / 001</div>
+    <h1>An Infrastructural Investigation of the Speaker Shrine</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/thesinstall/probe1.webp"
+         loading="lazy"
+         alt="Speaker Shrine view 1">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Sculpture, Sound Sculpture</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2025</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">dimensions</span>
+        <span class="meta-value">21 × 31 × 90 in</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">materials</span>
+        <span class="meta-value">Speaker drivers, steel, found objects, audio amplifiers, wood</span>
+    </div>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/thesinstall/probe2.webp"
+             loading="lazy"
+             alt="Speaker Shrine view 2">
+    </figure>
+
+    <figure>
+        <img src="links/thesinstall/probe3.webp"
+             loading="lazy"
+             alt="Speaker Shrine view 3">
+    </figure>
+
+    <figure>
+        <img src="links/thesinstall/probe4.webp"
+             loading="lazy"
+             alt="Speaker Shrine view 4">
+    </figure>
+
+    <figure>
+        <img src="links/thesinstall/probe5.webp"
+             loading="lazy"
+             alt="Speaker Shrine view 5">
+    </figure>
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    The speaker stack is a representation, a totem, a shrine, a ritual object in translating sound.
+    </p>
+
+    <p>
+    Each layer of the speaker stack directly correlates to its own architecture and program.
+    </p>
+
+    <p>
+    It is clear, the speaker stack is the temple for the voice.
+    </p>
+
+    <p>
+    This is the infrastructural investigation of the speaker stack. Pulling from the timelines of sound system culture and hi-fi audio, the materials found embedded in construction sites, self-balancing pulleys and monolithic weight, glowing horns and towering sound project the voice of infrastructural depression surrounding me, blaring songs from the motor city.
+    </p>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        SCULPTURE ARCHIVE / 2025
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
 </body>
 </html>
-

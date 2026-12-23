@@ -1,49 +1,308 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dub Tub — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   DUB TUB
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
-.stuff {
-margin-left: 10px;
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
 }
-.stuff p {
-margin-bottom: -15px;
-font-size: 0.9em;
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.section {
+    margin-top: 42px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 7px;
+    margin-bottom: 17px;
+}
+
+.section-number {
+    font-family: monospace;
+    color: #777;
+    font-size: 10px;
+}
+
+.section-title {
+    font-size: 10px;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.section p {
+    margin: 0 0 14px;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
 }
 </style>
+</head>
+
 <body>
-        <h2>
-Dub Tub, March 2026
-        </h2>
-<p><img src="links/dubtub4.webp" loading="lazy"></p>
-<div class="stuff">
-<p><i>Medium: Sculpture, Installation</i></p>
-<p><i>Year: 2026</i></p>
-<p><i>Duration: 02:00:00</i></p>
-<p><i>Channels: 2</i></p>
-<p><i>Exhibition: Aquaponic Reverberations</i></p>
-<p><i>Location: Tiffany Street Studios, Providence RI</i></p>
-<p><i>Performance Components: Vinyl Selection</i></p>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">INSTALLATION / 2026 / 002</div>
+    <h1>Dub Tub</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/dubtub4.webp"
+         loading="lazy"
+         alt="Dub Tub installation view">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Sculpture, Sound Installation</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2026</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">duration</span>
+        <span class="meta-value">2 hours</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">presentation</span>
+        <span class="meta-value">Aquaponic Reverberations</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">venue</span>
+        <span class="meta-value">Tiffany Street Studios</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">location</span>
+        <span class="meta-value">Providence, Rhode Island, USA</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">format</span>
+        <span class="meta-value">2-channel stereo audio</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">performance components</span>
+        <span class="meta-value">Vinyl selection</span>
+    </div>
+
 </div>
-<br>
-<p><img src="links/dubtub5.webp" loading="lazy"></p>
-<p><img src="links/dubtub7.webp" loading="lazy"></p>
-<p><img src="links/dubtub8.webp" loading="lazy"></p>
-<p>Investigation of the acoustic properties of ripole subwoofers and biradial tweeter horns in a bathtub. Dub Techno for low frequency content and cultural significance.</p>
-</body></html>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    Investigation of the acoustic properties of ripole subwoofers and biradial tweeter horns in a bathtub. Dub Techno for low frequency content and cultural significance.
+    </p>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/dubtub5.webp"
+             loading="lazy"
+             alt="Dub Tub detail view">
+    </figure>
+
+    <figure>
+        <img src="links/dubtub7.webp"
+             loading="lazy"
+             alt="Dub Tub detail view">
+    </figure>
+
+    <figure>
+        <img src="links/dubtub8.webp"
+             loading="lazy"
+             alt="Dub Tub detail view">
+    </figure>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        INSTALLATION ARCHIVE / 2026
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>

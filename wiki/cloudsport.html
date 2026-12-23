@@ -1,47 +1,302 @@
-<!DOCTYPE html><html><head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Clouds Totem — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   CLOUDS TOTEM
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
-.stuff {
-margin-left: 10px;
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
 }
-.stuff p {
-margin-bottom: -15px;
-font-size: 0.9em;
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.section {
+    margin: 30px 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.section-number {
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: normal;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
 }
 </style>
+</head>
+
 <body>
-        <h2>
-        Clouds Totem
-        </h3>
-<p><img src="links/cloud1.webp" loading="lazy"></p>
-<div class="stuff">
-<p><i>Medium: Sculpture, Sound</i></p>
-<p><i>Year: 2025</i></p>
-<p><i>Edition: 1</i></p>
-<p><i>Dimensions: 19in by 2ft by 5ft</i></p>
-<p><i>Materials: Plywood, Epoxy Resin, Speaker Drivers, Electronics</i></p>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">SCULPTURE / 2025 / 003</div>
+    <h1>Clouds Totem</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/cloud1.webp"
+         loading="lazy"
+         alt="Clouds Totem sculpture">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Sculpture, Sound</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2025</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">edition</span>
+        <span class="meta-value">1</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">dimensions</span>
+        <span class="meta-value">19 in × 2 ft × 5 ft</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">materials</span>
+        <span class="meta-value">Plywood, Epoxy Resin, Speaker Drivers, Electronics</span>
+    </div>
+
 </div>
-</p>
-<p><i><a href="clouds.html">~> More info</a></i></p>
-<p><img src="links/cloud2.webp" loading="lazy"></p>
-<p><img src="links/cloud3.webp" loading="lazy"></p>
-<p><img src="links/cloudforlog7.webp" loading="lazy"></p>
-</body></html>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    Clouds Totem is a vertical sculptural sound instrument combining plywood construction with epoxy resin casting. Speaker drivers and electronics are embedded within the form, creating a totemic presence that emits sound from its resin-clouded surfaces. The work explores the materiality of cloud-like forms rendered solid through resin, while functioning as a multi-channel sound diffusion object.
+    </p>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/cloud2.webp"
+             loading="lazy"
+             alt="Clouds Totem detail view">
+    </figure>
+
+    <figure>
+        <img src="links/cloud3.webp"
+             loading="lazy"
+             alt="Clouds Totem detail view">
+    </figure>
+
+    <figure>
+        <img src="links/cloudforlog7.webp"
+             loading="lazy"
+             alt="Clouds Totem detail view">
+    </figure>
+
+</div>
+
+
+<!-- ADDITIONAL INFO -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Additional Information</h2>
+    </div>
+
+    <p>
+        <a href="clouds.html" target="_blank" rel="noopener noreferrer">More info on Clouds →</a>
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        SCULPTURE ARCHIVE / 2025
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>

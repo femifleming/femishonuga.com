@@ -1,35 +1,246 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Material Artifact Sustain — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   MATERIAL ARTIFACT SUSTAIN
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
-</style>
-<body>
-        <h2>
-Material Artifact Sustain
-        </h3>
-<p><img src="links/artifact.jpg" loading="lazy"></p>
-<p><i>Medium: Sculpture</i></p>
-<p><i>Year: 2023</i></p>
-<p><i>Materials: Walnut, Leather, Concrete, Rope, Transducer, Geophon, Audio Interface, Reaper Software</i></p>
-<p><img src="links/artifacttoo1.jpg" loading="lazy"></p>
-<p><img src="links/artifacttoo2.jpg" loading="lazy"></p>
 
-<p>The self sustaining artifact holds itself together by tectonic tension. The artifact invites an investigation of the acoustic properties of transmitting sound through concrete, resulting in new sonic material. The artifact is a ritual object, the hollow sound transmitting after the concrete is the NEW voice. This voice speaks to me and informs new works, from a new acoustic perspective. </p>
-</body></html>
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">SCULPTURE / 2023 / 001</div>
+    <h1>Material Artifact Sustain</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/artifact.jpg"
+         loading="lazy"
+         alt="Material Artifact Sustain">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Sculpture</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2023</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">materials</span>
+        <span class="meta-value">Walnut, Leather, Concrete, Rope, Transducer, Geophon, Audio Interface, Reaper Software</span>
+    </div>
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    The self-sustaining artifact holds itself together by tectonic tension. The artifact invites an investigation of the acoustic properties of transmitting sound through concrete, resulting in new sonic material. The artifact is a ritual object, the hollow sound transmitting after the concrete is the new voice. This voice speaks to me and informs new works, from a new acoustic perspective.
+    </p>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/artifacttoo1.jpg"
+             loading="lazy"
+             alt="Material Artifact Sustain detail view">
+    </figure>
+
+    <figure>
+        <img src="links/artifacttoo2.jpg"
+             loading="lazy"
+             alt="Material Artifact Sustain detail view">
+    </figure>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        SCULPTURE ARCHIVE / 2023
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>

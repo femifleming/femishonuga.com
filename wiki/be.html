@@ -1,45 +1,251 @@
-<!DOCTYPE html><html><head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Buried Electric — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   BURIED ELECTRIC
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
-.stuff {
-margin-left: 10px;
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
 }
-.stuff p {
-margin-bottom: -15px;
-font-size: 0.9em;
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
 }
 </style>
+</head>
+
 <body>
-        <h2>
-        Buried Electric
-        </h3>
-<p><img src="links/buriedelectric2.jpg" loading="lazy"></p>
-<div class="stuff">
-<p><i>Medium: Sculpture, Sound</i></p>
-<p><i>Year: 2025</i></p>
-<p><i>Location: Providence, RI</i></p>
-<p><i>Materials: Traffic Cone, JBL Compression Driver, Electronics, Flag, Light Bulb, Plywood</i></p>
-<p><i>An Average Traffic cone is 28 inches tall with a 14.5 by 14.5-inch square base.</i></p>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">SCULPTURE / 2025 / 002</div>
+    <h1>Buried Electric</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/buriedelectric2.jpg"
+         loading="lazy"
+         alt="Buried Electric sculpture">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Sculpture, Sound</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">year</span>
+        <span class="meta-value">2025</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">location</span>
+        <span class="meta-value">Providence, RI</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">materials</span>
+        <span class="meta-value">Traffic Cone, JBL Compression Driver, Electronics, Flag, Light Bulb, Plywood</span>
+    </div>
+
 </div>
-</p>
-<p><img src="links/buriedelectric1.jpg" loading="lazy"></p>
-<p><img src="links/buriedelectric3.jpg" loading="lazy"></p>
-</body></html>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    Buried Electric repurposes a standard traffic cone as a horn-loaded loudspeaker enclosure. An average traffic cone is 28 inches tall with a 14.5 by 14.5-inch square base, providing a naturally occurring exponential flare well-suited for midrange reproduction. A JBL compression driver mounts at the cone's apex, with electronics, a flag, and a light bulb integrated into the assembly. The work transforms a ubiquitous symbol of civic authority into a voice for sonic expression.
+    </p>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/buriedelectric1.jpg"
+             loading="lazy"
+             alt="Buried Electric detail view">
+    </figure>
+
+    <figure>
+        <img src="links/buriedelectric3.jpg"
+             loading="lazy"
+             alt="Buried Electric detail view">
+    </figure>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        SCULPTURE ARCHIVE / 2025
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>

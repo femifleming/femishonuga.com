@@ -1,40 +1,318 @@
-<!DOCTYPE html><html><head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mixology: Ciat-Lonbarde Paper Circuit Workshop — Femi Shonuga-Fleming</title>
+
 <style>
-body {background-color: black;
-max-width:600px;
-margin: 20px auto; padding 0 10;
- color: white;
-width: 100%;
-font-family: 'Tiems New Roman';
+/* ==========================================
+   MIXOLOGY: CIAT-LONBARDE PAPER CIRCUIT WORKSHOP
+   Minimal archive / technical document
+========================================== */
+
+* {
+    box-sizing: border-box;
 }
+
+body {
+    background: #000;
+    color: #eee;
+    width: calc(100% - 32px);
+    max-width: 600px;
+    margin: 35px auto 80px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
 a {
-color: white;
-text-decoration-style: dotted;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
 }
-p {
-width: 100%;
+
+a:hover {
+    color: #888;
 }
-img {
-    max-width: 100%;
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header .index {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: normal;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+.hero-image {
+    margin: 28px 0 35px;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
     height: auto;
 }
+
+.hero-image figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.metadata {
+    border-top: 1px solid #555;
+    border-bottom: 1px solid #555;
+    padding: 13px 0;
+    margin: 25px 0 30px;
+}
+
+.meta-row {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    margin: 3px 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.meta-label {
+    color: #777;
+    font-family: monospace;
+    text-transform: lowercase;
+}
+
+.meta-value {
+    color: #ddd;
+}
+
+.description {
+    margin: 30px 0;
+}
+
+.description p {
+    margin: 0 0 17px;
+    max-width: 570px;
+}
+
+.image-sequence {
+    margin: 28px 0 35px;
+}
+
+.image-sequence figure {
+    margin: 0 0 12px;
+}
+
+.image-sequence img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.image-sequence figcaption {
+    color: #666;
+    font-family: monospace;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.section {
+    margin: 30px 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.section-number {
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: normal;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.footer {
+    margin-top: 45px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+    font-family: monospace;
+    font-size: 10px;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+    body {
+        margin-top: 22px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .meta-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
+}
 </style>
+</head>
+
 <body>
-        <h2>
-Mixology: Ciat-Lonbarde Paper Circuit Workshop with Femi Shonuga
-        </h3>
-        <p><img src="links/roulette4.jpg" loading="lazy"></p>
-<p><i>Workshop/Instrument</i><br>
-<i>Saturday, March 1, 2025
-5:00 pm</i><br>
-<i>Roulette, New York, NY</i><br>
-<i>This workshop is part of Roulette’s annual Mixology Festival, which highlights novel approaches to technology in music and media arts, since 1991—supported in-part by mediaThe Foundation.</i>
-<p><i><a href="https://www.youtube.com/watch?v=ezmCV6x6S30">Watch the Workshop</a></i></p>
-</p>
-        <p><img src="links/roulette2.jpg" loading="lazy"></p>
-        <p><img src="links/roulette3.jpg" loading="lazy"></p>
-        <p><img src="links/roulette1.jpg" loading="lazy"></p>
-        <p><img src="links/workshopsidrassi-1.jpg" loading="lazy"></p>
-        <p><img src="links/workshopsidrassi-2.jpg" loading="lazy"></p>
-</body></html>
+
+<!-- HEADER -->
+
+<header class="header">
+    <div class="index">WORKSHOP / 2025 / 001</div>
+    <h1>Mixology: Ciat-Lonbarde Paper Circuit Workshop</h1>
+</header>
+
+
+<!-- FIRST IMAGE -->
+
+<figure class="hero-image">
+    <img src="links/roulette4.jpg"
+         loading="lazy"
+         alt="Ciat-Lonbarde Paper Circuit Workshop at Roulette">
+</figure>
+
+
+<!-- METADATA -->
+
+<div class="metadata">
+
+    <div class="meta-row">
+        <span class="meta-label">type</span>
+        <span class="meta-value">Workshop / Instrument</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">date</span>
+        <span class="meta-value">Saturday, March 1, 2025 — 5:00 PM</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">location</span>
+        <span class="meta-value">Roulette, New York, NY</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">festival</span>
+        <span class="meta-value">Mixology Festival (since 1991)</span>
+    </div>
+
+    <div class="meta-row">
+        <span class="meta-label">support</span>
+        <span class="meta-value">mediaThe Foundation</span>
+    </div>
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+    <p>
+    This workshop is part of Roulette's annual Mixology Festival, which highlights novel approaches to technology in music and media arts since 1991 — supported in part by mediaThe Foundation.
+    </p>
+
+    <p>
+    The workshop explores Ciat-Lonbarde paper circuit instruments, engaging participants in hands-on construction and sonic exploration of these unique analog synthesizers.
+    </p>
+
+</div>
+
+
+<!-- ADDITIONAL IMAGES -->
+
+<div class="image-sequence">
+
+    <figure>
+        <img src="links/roulette2.jpg"
+             loading="lazy"
+             alt="Workshop participants building paper circuits">
+    </figure>
+
+    <figure>
+        <img src="links/roulette3.jpg"
+             loading="lazy"
+             alt="Completed paper circuit instruments">
+    </figure>
+
+    <figure>
+        <img src="links/roulette1.jpg"
+             loading="lazy"
+             alt="Workshop setup at Roulette">
+    </figure>
+
+    <figure>
+        <img src="links/workshopsidrassi-1.jpg"
+             loading="lazy"
+             alt="Workshop documentation">
+    </figure>
+
+    <figure>
+        <img src="links/workshopsidrassi-2.jpg"
+             loading="lazy"
+             alt="Workshop documentation">
+    </figure>
+
+</div>
+
+
+<!-- VIDEO -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Video</h2>
+    </div>
+
+    <p>
+        <a href="https://www.youtube.com/watch?v=ezmCV6x6S30" target="_blank" rel="noopener noreferrer">Watch the Workshop</a>
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    <p>
+        WORKSHOP ARCHIVE / 2025
+    </p>
+
+    <p>
+        <a href="instsh.html">← BACK TO SOUND WORK</a>
+    </p>
+</footer>
+
+</body>
+</html>
