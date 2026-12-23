@@ -1,184 +1,161 @@
-<!doctype HTML>
+<!DOCTYPE html>
+<html>
+<head?
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-marquee {color: white; background-color: #5ac477; transition: background-color 0.5s, color 0.5s, font-size 0.5s;
-z-index: -5;
-}
 body {
-overflow: hidden;
+color: white;
+max-width: 900px;
+background:url('wiki/links/abellebg.gif');
 }
-.afloat {
-position: absolute;
-top: 100px;
-left: 800px;
-border-radius: 0px;
-transition: border-radius 1s ease, margin-top 1s ease, transform 1s ease;
+marquee {
+background-color: black;
+padding: 0.5em;
+margin:0.5em;
 }
+marquee:hover {
+transform: rotate(180deg);
+}
+  .ogg-player {
+    max-width: 100%;
+    margin: 1rem;
+    padding: 0.5rem;
+    background: #000;
+    color: #fff;
+    font: 11px/1.4 Helvetica, Arial, sans-serif;
+    letter-spacing: 0.08em;
+  }
+  .ogg-player figure {
+    margin: 0;
+    padding: 0.25rem;
+    border-top: 1px solid #fff;
+  }
+  .ogg-player audio {
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin-top: 0.15rem;
+    filter: grayscale(1) invert(1) contrast(1.2);
+  }
+  .ogg-player figcaption {
+    container-type: inline-size;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ogg-player figcaption span {
+    display: inline-block;
+    width: max-content;
+    min-width: 100%;
+    animation: ogg-marquee 8s linear infinite alternate;
+  }
+  @keyframes ogg-marquee {
+    0%, 15% { transform: translateX(0); }
+    85%, 100% { transform: translateX(calc(100cqw - 100%)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ogg-player figcaption { overflow-x: auto; }
+    .ogg-player figcaption span { animation: none; }
+  }
+
+  /* raining hearts */
+  .heart {
+    position: fixed;
+    top: -40px;
+    pointer-events: none;
+    z-index: 2147483647;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--drift), calc(100vh + 80px)) rotate(var(--turn)); }
+  }
 img {
-border-radius: 0px;
-transition: border-radius 1s ease, margin-top 1s ease, transform 1s ease;
+transition: border-width 1s ease, transform 1s ease, border-radius 1s ease;
+transform: scale(1);
+border-radius: 0;
+border-width: 0px;
+border-color: white;
+border-style: solid;
 }
 img:hover {
 border-radius: 50%;
+border-width: 200px;
+transform: rotate(180deg) scale(0.6);
 }
-.cfloat {
-position: absolute;
-top: 600px;
-left: 450px;
-z-index: 2;
-border-radius: 0px;
-transition: margin-left 1s ease, border-radius 1s ease, transform 1s ease;
+.poo {
+  display: block;
+  position: relative;
+  width: 100%;
 }
-.efloat {
-position: absolute;
-top: 100px;
-left: 1000px;
-z-index: 5;
+.poo img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.dfloat {
-position: absolute;
-top: 500px;
-left: 900px;
-border-radius: 0px;
-z-index: 3;
+.poo::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 50px);
+  left: calc(50% - 50px);
+  width: 100px;
+  height: 100px;
+  background: url('wiki/links/arma17.png') center / contain no-repeat;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.6s;
+  animation: record 1.8s linear infinite;
+  pointer-events: none;
 }
-.bfloat {
-transition: border-radius 1s ease, margin-left 3s ease, transform 1s ease;
-border-radius: 0px;
+.poo:hover::after {
+  opacity: 1;
 }
-.afloat:hover {
-margin-top: 400px;
-border-radius: 50%;
-transform: scale(60%);
-}
-
-.bfloat:hover {
-margin-left: 1200px;
-border-radius: 50%;
-transform: rotate(180deg);
-}
-.cfloat:hover {
-margin-left: -400px;
-border-radius: 50%;
-}
-.jay {
-background-image: url("images/rain.gif");
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-z-index: -2;
-}
-.a {
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-z-index: -1;
-}
-.b:hover {
-border-width: 2px;
-}
-.other {
-margin-left: 300px;
-}
-.main {
-height: 100%;
-width: 222px;
-color: white;
-background-color:rgba(0,0,0,0.5);
-position: fixed;
-z-index: -2;
-margin-left: 100px
-}
-.pre {
-	height: 100%;
-	position: fixed;
-background-color:rgba(3,4,100, 0.4);
-width: 100px;
-z-index: 4;
+@keyframes record {
+  to { transform: rotate(360deg); }
 }
 </style>
-<body background="images/ab1.webp">
-	<div class="pre">
-		<p><img src="images/white.webp" width="90px" loading="lazy" alt="White image"></p>
-		<audio controls autoplay>
-        <source src="audio/arma17abelle080711.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-		</audio><br>
-		<audio controls>
-        <source src="audio/abelle251111.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-    </audio>
-	</div>
-	<div class="main">
-		<p>this is a tribute page to abelle</p>
-		<p><h1>ARMA17 MIXES</h1></p><br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<br>
-		<div style="border-style: solid; border-color: black; border-width: 5px;">
-			<marquee height="400px" scrollamount=4 style="background-image:url('images/villalobos.gif');"direction="up"><p><h3><i>This mix is everything i want out of a minimal mix. long mixes, weird textures, hypnotic melodies, skillful DJ, 240p video, the prime time for minimal house in Russia and in the states. I could listen to this all day long, i cant wait to have a studio and blast this out of my speaker system. I want to build a speaker stack just to hear this set in its highest fidelity. This inspires me to make minimal house music with my euroradk modular, the way it was done in 2006-2012 era. I have been (nov 16 2024) super obsessed with Ricardo villalobs for the past year and a half now. It makes sense, im really into weird textural modular music, and house and techno, and hes the perfect marriage of the two. I couldnt believe i hadnt heard of him sooner, im so glad he brought me into this world. what crazy music!</i></h3></p>
-		</marquee>
-		</div>
-	</div>
-	<div class="other">
-<marquee  id="marqueeText">abelle :heart eyes: <3 <3 <3</marquee>
-<marquee scrollamount="6" style="background-color: black;">
-You are now listening to: Arma17: Abelle - RTS.FM.080711 July 25 2013
-</marquee>
-<marquee scrollamount="7" style="background-color:rgba(0,0,0,0); background-image:url('images/rain.gif');" height="17px"><div class="a">Microhouse is a genre rooted in minimal techno, bitpop, and house music. Emerging in the early 1990s, its foundations were influenced by the experimental glitch work of German artist Oval in 1993. The genre blends "housey minimal techno" with elements of funky, groovy house, bitpop, and the repetitive structures of techno, emphasizing cushiony kick drums, hi-hats, and faint synthetic textures.
-
-Key artists like Jan Jelinek (as Farben), Luomo (with the influential Vocalcity album), and labels such as Playhouse, Kompakt, Perlon, and Force Tracks played pivotal roles in popularizing the genre during the late 1990s and early 2000s. Microhouse continues to thrive, with artists like Jon Hopkins, Pantha du Prince, Four Tet, and others contributing to its evolution.</div></marquee>
-	<img src="images/ab1.gif" class="bfloat" onmouseover="ranchange('images/abelle',8)" loading="lazy" alt="Abelle background 1">
-	<img src="images/beach.gif" class="cfloat" onmouseover="ranchange('images/abelle',8)" loading="lazy" alt="Beach scene">
-	<img src="images/brick.gif" class="dfloat" onmouseover="ranchange('images/abelle',8)" loading="lazy" alt="Brick texture">
-	<img src="images/abelle3.webp" class="afloat" onmouseover="ranchange('images/abelle',8)" loading="lazy" alt="Abelle portrait">
+<body>
+<marquee style="font-size: 1.4em">This is the fan page for Abelle &lt3 one my fav DJs! [heart eyes] &lt3 &lt3</marquee>
+<div class="poo">
+<p><img src="wiki/links/newabelle.gif" width="100%"></p>
+</div>
+<div class="ogg-player">
+  <figure>
+    <figcaption><span>01&emsp;Arma17： Abelle - RTS.FM.251111 </span></figcaption>
+    <audio controls preload="metadata" src="audio/abelle25.mp3"></audio>
+  </figure>
+  <figure>
+    <figcaption><span>02&emsp;Arma17 Showcase： Abelle - RTS.FM.190312</span></figcaption>
+    <audio controls preload="metadata" src="audio/abshow.mp3"></audio>
+  </figure>
+  <figure>
+    <figcaption><span>03&emsp;Arma17： Abelle - RTS.FM.230911</span></figcaption>
+    <audio controls preload="metadata" src="audio/abellelast.mp3"></audio>
+  </figure>
+  <figure>
+    <figcaption><span>03&emsp;Arma17： Abelle - RTS.FM.080711</span></figcaption>
+    <audio controls preload="metadata" src="audio/abelle08.mp3"></audio>
+  </figure>
+</div>
 
 <script>
-function change(picture) {
-document.body.background=picture;
-}
+  const colors = ['#e25563', '#f08a9b', '#c9384a'];
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-function ranchange(picture,num) {
-var randomnumber=Math.floor(Math.random()*num)+1;
-document.body.background=picture+randomnumber+".webp";
-}
+  setInterval(() => {
+    if (document.hidden) return;
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '\u2665\uFE0E';
+    heart.style.left = rand(0, 98) + 'vw';
+    heart.style.fontSize = rand(10, 24) + 'px';
+    heart.style.color = colors[Math.floor(rand(0, colors.length))];
+    heart.style.opacity = rand(0.5, 0.9);
+    heart.style.animationDuration = rand(5, 10) + 's';
+    heart.style.setProperty('--drift', rand(-60, 60) + 'px');
+    heart.style.setProperty('--turn', rand(-45, 45) + 'deg');
+    heart.addEventListener('animationend', () => heart.remove());
+    document.body.appendChild(heart);
+  }, 250);   // smaller number = more hearts
 </script>
-<script>
-    function getRandomColor() {
-      const letters = '0123456789ABCDEF';
-      let color = '#';
-      for (let i = 0; i < 6; i++) {
-        color += letters[Math.floor(Math.random() * 16)];
-      }
-      return color;
-    }
-
-    function getRandomFontSize() {
-      // Random font size between 20px and 50px
-      return Math.floor(Math.random() * 120) + 11 + 'px';
-    }
-
-    function changeStyles() {
-      const marquee = document.getElementById('marqueeText');
-      marquee.style.color = getRandomColor(); // Change text color
-      marquee.style.backgroundColor = getRandomColor(); // Change background color
-      marquee.style.fontSize = getRandomFontSize(); // Change font size
-    }
-
-    setInterval(changeStyles, 1000); // Change styles every second
-  </script>  
-	</div>
-	</body>
-
-
-
+</body>
 </html>
