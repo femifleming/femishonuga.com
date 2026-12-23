@@ -3,7 +3,7 @@
 
 <link href="main.css" type="text/css" rel="stylesheet">
 <title>codex &mdash; home</title></head><body>
-<header><a href="index.html"><img src="links/clogo.png" width="120px" loading="lazy"></a></header>
+<header><a href="index.html"><img src="links/clogo.png" width="120px" loading="lazy" alt="Codex logo"></a></header>
 <nav>
 <ul>
 <li><a href="audio.html">audio</a></li>
@@ -32,7 +32,7 @@ width: 200%;
 </style>
         <p>Code Kaizen</p>
 <figure>
-<img src="links/ck.webp" loading="lazy">
+<img src="links/ck.webp" loading="lazy" alt="CK speaker">
 <figcaption><span class-"right">Kaizen (Japanese: 改善, "improvement") is a concept referring to business activities that continuously improve all functions -</span></figcaption>
 </figure>
 <ul>
@@ -57,7 +57,7 @@ set nonumber
 <p>vim command to increment images or links:</p>
 <textarea>
 for i in range(0, 30)
-  let line = '<p><img src="links/sspecs/vitaphonereference' . i . '.webp" loading="lazy"></p>'
+  let line = '<p><img src="links/sspecs/vitaphonereference' . i . '.webp" loading="lazy" alt="Vitaphone reference"></p>'
   put =line
 endfor
 </textarea>
@@ -82,7 +82,7 @@ endfor
 </li>
 <li>
 <p>vim command for creating a list of images named London + x (london1.jpg, london2.webp, etc.) to make it easier to make gallery html pages.</p>
-<textarea>for i in range(1, 10) | call append(line('$'), '<p><img src="london/london'.i.'.webp" loading="lazy"></p>') | endfor</textarea>
+<textarea>for i in range(1, 10) | call append(line('$'), '<p><img src="london/london'.i.'.webp" loading="lazy" alt="London"></p>') | endfor</textarea>
 </li>
 <li>
 <p>":call PasteHtml()" script for ~/.vimrc to help me with my discography html page. generates html.</p>
@@ -108,7 +108,7 @@ let id = input('Enter id: ')
     let html .= '    </tr>' . "\n"
     let html .= '</table>' . "\n"
 let html .= '<ul>' . "\n"
-let html .= '<li><a href="' . link . '"><img src="links/ac/' . coverfile . '" loading="lazy"></a></li>' . "\n"
+let html .= '<li><a href="' . link . '"><img src="links/ac/' . coverfile . '" loading="lazy" alt="Audio compilation"></a></li>' . "\n"
 let html .= '</ul>'  . "\n"
 let html .= '<p>' . what . '</p>'
 
@@ -134,5 +134,5 @@ x@a
 }
 </style>
 <ul></ul></main>
-<footer>femi.fleming@gmail.com - updated 2026-10-06 - <a href="sitemap.html">sitemap</a><div class="right"><a href="https://wiki.xxiivv.com/site/about.html#license"><img src="images/cc.svg" height="0.8em" loading="lazy"></a></div></footer>
+<footer>femi.fleming@gmail.com - updated 2026-10-06 - <a href="sitemap.html">sitemap</a><div class="right"><a href="https://wiki.xxiivv.com/site/about.html#license"><img src="images/cc.svg" height="0.8em" loading="lazy" alt="Creative Commons logo"></a></div></footer>
 </body></html>
