@@ -1,3 +1,29 @@
 /dist/
 .DS_Store
 *.swp
+
+# Audio/Video files now served from Cloudflare R2
+audio/
+*.mp3
+*.ogg
+*.wav
+*.m4a
+*.flac
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.ogv
+
+# Scripts (local only)
+migrate-audio-to-r2.py
+update_html_refs.py
+
+# Large media files served from Cloudflare R2 (>50MB)
+images/villallobos.gif
+raha.gif
+wiki/files/mm.pdf
+wiki/links/flyers/flyer32.gif
+wiki/links/pm.gif
+
