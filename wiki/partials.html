@@ -5,24 +5,78 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Partials — Femi Shonuga-Fleming</title>
     <style>
-    @font-face { font-family: "Hina-Mincho-Regular"; src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
+    @font-face {
+        font-family: "Hina-Mincho-Regular";
+        src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype");
+    }
     * { box-sizing: border-box; }
-    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
-    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+    body {
+        background: #000;
+        color: #eee;
+        max-width: 600px;
+        margin: 35px auto 80px;
+        padding: 20px;
+        font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif;
+        font-size: 13px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+    }
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        text-underline-offset: 3px;
+    }
     a:hover { color: #888; }
-    .header .index { font-family: monospace; font-size: 10px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    .header { margin-bottom: 28px; }
+    .header .index {
+        font-family: monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: #777;
+        margin-bottom: 12px;
+    }
     h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
-    h2 { font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
+    h2 {
+        font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em;
+        margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px;
+    }
     figure { margin: 28px 0; }
     figure img { display: block; width: 100%; max-width: 500px; height: auto; }
     figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
     li { margin: 8px 0; }
-    code { background: #111; border: 1px solid #333; border-left: 4px solid #888; padding: 4px 8px; font-family: monospace; font-size: 11px; }
-    .footer { margin-top: 45px; padding-top: 12px; border-top: 1px solid #444; font-family: monospace; font-size: 10px; color: #777; }
+    .features {
+        background: #111;
+        border-left: 4px solid #888;
+        padding: 16px;
+        margin: 25px 0;
+    }
+    .features h3 { font-size: 14px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+    .footer {
+        margin-top: 45px;
+        padding-top: 12px;
+        border-top: 1px solid #444;
+        font-family: monospace;
+        font-size: 10px;
+        color: #777;
+    }
     .footer a { color: #888; }
-    @media all { .dodark { display:block !important } .nodark { display:none !important } }
+    .metadata {
+        display: grid;
+        grid-template-columns: 105px 1fr;
+        gap: 12px;
+        margin: 25px 0;
+        font-size: 11px;
+    }
+    .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
+    .meta-value { color: #ddd; }
+    @media all {
+        .dodark { display:block !important }
+        .nodark { display:none !important }
+    }
     </style>
 </head>
 <body>
@@ -30,37 +84,42 @@
         <div class="index">SOFTWARE / 2026</div>
         <h1>Partials</h1>
     </header>
-    
+
     <figure>
-        <img src="links/window.jpg"
+        <img src="links/partials.png"
              loading="lazy"
              alt="Partials interface">
         <figcaption>Visualizing waveforms and partials in real-time</figcaption>
     </figure>
-    
+
     <p>
     Partials is an additive/subtractive synthesizer you can see. It provides live visualization 
     of waveforms and partials, making it easy to understand and shape sound. Originally a port 
     of Image-Line's Harmoni.vst, it has been reimagined with visualization at its core.
     </p>
-    
+
     <h2>Features</h2>
-    <div style="display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 11px;">
-        <span style="color: #777; font-family: monospace; text-transform: lowercase;">platforms</span>
-        <span style="color: #ddd;">macOS, Windows, Linux</span><br>
-        <span style="color: #777; font-family: monospace; text-transform: lowercase;">formats</span>
-        <span style="color: #ddd;">VST3, VST2, AU, LV2</span>
+    <div class="metadata">
+        <div class="meta-row">
+            <span class="meta-label">platforms</span>
+            <span class="meta-value">macOS, Windows, Linux</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">formats</span>
+            <span class="meta-value">VST3, VST2, AU, LV2</span>
+        </div>
     </div>
-    
-    <div style="background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; font-size: 14px;">
-        <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+
+    <div class="features">
+        <h3>Key Features:</h3>
+        <ul>
             <li>Live visualization of waveform and partials</li>
             <li>Additive synthesis with up to 100 harmonics</li>
             <li>Subtractive filtering with visual EQ display</li>
             <li>MIDI learn and chord mode</li>
         </ul>
     </div>
-    
+
     <footer class="footer">
         <p>SOFTWARE ARCHIVE / 2026</p>
         <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>

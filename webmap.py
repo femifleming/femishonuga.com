@@ -177,6 +177,11 @@ section img{width:84px;height:84px;object-fit:cover;margin:0 6px 6px 0}
 .mobile .n.card{width:var(--cardw);height:var(--cardh)}
 .mobile .n.rich{width:var(--richw);height:var(--richh)}
 .mobile .n.dossier{width:var(--dossierw);height:var(--dossierh)}
+#brain{position:fixed;right:10px;bottom:56px;width:320px;z-index:8;background:#000;border:1px solid #fff;padding:8px;font-size:12px}
+#brain canvas{position:static;display:block;width:100%;height:190px}#brain button{display:block;width:100%;text-align:left;margin-top:4px}
+#brain.min>:not(#bhead){display:none}#brain.min{width:auto}#bhead{display:flex;gap:8px;justify-content:space-between;align-items:center}#bhead button{width:auto!important;margin:0!important}
+@media(min-width:900px){.desktop.reading #full{right:345px}}
+.mobile #brain{bottom:calc(130px + env(safe-area-inset-bottom))}.mobile #full #brain{position:static;width:100%;margin-top:10px}.mobile #brain button{min-height:40px}
 </style>
 <canvas></canvas><div id="nodes"></div>
 <header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
@@ -282,6 +287,7 @@ function frame(t){
  if(spec){g.font='11px Times New Roman,serif';vis.forEach(n=>{const x=Math.max(2,W/2-SIZE.row[0]/2-(mobile?24:90));g.fillStyle='#888';g.fillText(String(n.rank).padStart(2,'0'),x,n.py+4);if(!mobile)g.fillRect(x+22,n.py-1,4+50*n.deg/maxDeg,2)})}
  else groups.forEach(name=>{const a=vis.filter(n=>n.group==name);if(a.length<2)return;g.font='italic 14px Times New Roman,serif';g.fillStyle='#777';g.textAlign='center';
   g.fillText(name+' · '+a.length,a.reduce((t,n)=>t+sx(n),0)/a.length,Math.max(60,a.reduce((t,n)=>t+sy(n),0)/a.length-30));g.textAlign='left'});
+ if(guess&&sel&&guess!=sel){g.save();g.setLineDash([9,7]);g.lineDashOffset=-t/40;g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(sx(sel),sy(sel));g.lineTo(sx(guess),sy(guess));g.stroke();g.restore()}
  const want=k<.35?'dot':k<.95?'chip':k<1.45?'card':k<1.95?'rich':'dossier',placed=[];
  const rank=n=>(n==f?1e6:0)+(near.has(n)?1e4:0)+(k<1.1?n.deg*50:0)-Math.hypot(sx(n)-W/2,sy(n)-H/2)/10;
  [...N].sort((a,b)=>rank(b)-rank(a)).forEach(n=>{const x=sx(n),y=sy(n);
@@ -298,7 +304,7 @@ function frame(t){
  $('#depth').style.width=(open?100:ORDER.indexOf(want)*18+8)+'%';
  $('#level').textContent=(open?'Full':{dot:'Overview',chip:'Titles',card:'Cards',rich:'Profile',dossier:'Dossier'}[want])+' '+Math.round(k*100)+'%';
  requestAnimationFrame(frame)}
-function show(n){const from=n.el.getBoundingClientRect();open=sel=n;tz=null;goal={k:2.8,x:n.tx,y:n.ty};const el=$('#full');el.hidden=false;el.style.setProperty('--c',color(n.group));
+function show(n){document.body.append(brain);const from=n.el.getBoundingClientRect();open=sel=n;tz=null;goal={k:2.8,x:n.tx,y:n.ty};const el=$('#full');el.hidden=false;el.style.setProperty('--c',color(n.group));
  const list=(t,a)=>a.length?`<section><h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join('')+'</section>':'';
  const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
  const tiles=[['Words',n.words],['Minutes to read',Math.ceil(n.words/220)],['Links in',n.in.length],['Links out',n.out.length],['Images',n.imgs],['Audio or video',n.media],['Clicks from home',n.hops??'none'],['Commits',n.edits],['First commit',n.born||'none'],['Last commit',n.updated||'none'],['Size in KB',(n.size/1024).toFixed(1)],['Broken links',n.broken.length]];
@@ -312,8 +318,8 @@ function show(n){const from=n.el.getBoundingClientRect();open=sel=n;tz=null;goal
  ${sec('Broken links',n.broken.map(esc).join('<br>'))}${sec('Full text',`<p>${esc(n.text)}</p>`)}</div><iframe sandbox="allow-same-origin" title="Page preview" src="${url(n.path)}"></iframe>`;
  el.querySelectorAll('section').forEach((x,i)=>x.style.animationDelay=i*70+'ms');
  const to=el.getBoundingClientRect();if(from.width&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{clipPath:`inset(${Math.max(0,from.top-to.top)}px ${Math.max(0,to.right-from.right)}px ${Math.max(0,to.bottom-from.bottom)}px ${Math.max(0,from.left-to.left)}px)`},{clipPath:'inset(0px 0px 0px 0px)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
- $('#back').onclick=close;el.querySelectorAll('.row').forEach(b=>b.onclick=()=>show(N[b.dataset.i]))}
-function close(){if(!open)return;open=null;$('#full').hidden=true;goal={k:2,x:sel.tx,y:sel.ty}}
+ $('#back').onclick=close;if(mobile)$('#back').after(brain);learn(n);el.querySelectorAll('.row').forEach(b=>b.onclick=()=>show(N[b.dataset.i]))}
+function close(){if(!open)return;document.body.append(brain);document.body.classList.remove('reading');open=null;$('#full').hidden=true;goal={k:2,x:sel.tx,y:sel.ty}}
 function zoom(f,x,y){if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3.2,Math.max(.05,(tz||k)*f));
  if(f>1&&tz>2.7){const n=N.filter(n=>!off.has(n.group)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
 function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.length)return;
@@ -326,7 +332,7 @@ function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.len
   goal=tz=null;vx=vy=0;cy=Math.min(last,Math.max(0,cy+step/(k*(mobile?1.25:1))));return}
 zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
 const pts=new Map;let multi=false;let moved=0,down=null,last=[0,null];
-addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
+addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full,#brain'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else if(down&&mode!='spectra'){down.tx=down.x+=dx/k;down.ty=down.y+=dy/k;if(mode=='stellar')down.home=[down.x,down.y]}
  else{if(down)down.ox=(down.ox||0)+dx;cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
@@ -354,6 +360,45 @@ if(mobile){const t=document.createElement('div');t.id='tools';
 fitSizes();addEventListener('resize',fitSizes);
 layout(mobile?'spectra':'stellar');
 $('#site').textContent=D.site;$('#count').textContent=N.length+' HTML pages';$('#fit').onclick=fit;fit();if(goal){({k,x:cx,y:cy}=goal);goal=null}requestAnimationFrame(frame);
+
+// ---- next-page neural network: 8 inputs, 6 tanh units, 1 score per candidate page, softmax over all pages
+const brain=document.createElement('div');brain.id='brain';if(mobile)brain.className='min';
+brain.innerHTML='<div id="bhead"><strong>Next-page neural net</strong><button id="bmin">Show / hide</button></div><div id="bstat"></div><canvas width="640" height="380" role="img" aria-label="Neural network diagram and training loss"></canvas><div id="bguess"></div><button id="breset">Forget what you learned about me</button>';
+document.body.append(brain);
+const IN=['linked from here','links back here','shared words','same folder','popular page','you went there next','you visit it often','seen just now'],H=6,KEY='webmap-net-v1';
+const fresh=()=>({a:Array.from({length:H},()=>IN.map(()=>Math.random()-.5)),b:Array(H).fill(0),o:Array.from({length:H},()=>Math.random()-.5),trans:{},visits:{},hist:[],steps:0,hits:0,tries:0,loss:[]});
+let net=fresh();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.a)net=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(net))}catch(e){}};
+const feats=cur=>{const t=net.trans[cur.path]||{},total=Object.values(t).reduce((a,b)=>a+b,0)||1,most=Math.max(1,...Object.values(net.visits)),words=new Set(cur.top.map(w=>w[0]));
+ return N.map(c=>{const ago=net.hist.lastIndexOf(c.path);return[+cur.out.some(e=>N[e[0]]==c),+c.out.some(e=>N[e[0]]==cur),c.top.filter(w=>words.has(w[0])).length/10,+(c.group==cur.group),c.in.length/MX[0],(t[c.path]||0)/total,(net.visits[c.path]||0)/most,ago<0?0:1/(net.hist.length-ago)]})};
+function forward(X,skip){const h=X.map(x=>net.a.map((w,j)=>Math.tanh(w.reduce((s,v,i)=>s+v*x[i],net.b[j])))),z=h.map((v,c)=>c==skip?-1e9:v.reduce((s,q,j)=>s+q*net.o[j],0)),m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),sum=e.reduce((a,b)=>a+b);return{h,p:e.map(v=>v/sum)}}
+function train({X,y,skip},rate=.12){const{h,p}=forward(X,skip),ga=net.a.map(w=>w.map(()=>0)),gb=Array(H).fill(0),go_=Array(H).fill(0);
+ p.forEach((pc,c)=>{const d=pc-(c==y);for(let j=0;j<H;j++){go_[j]+=d*h[c][j];const dh=d*net.o[j]*(1-h[c][j]**2);gb[j]+=dh;for(let i=0;i<8;i++)ga[j][i]+=dh*X[c][i]}});
+ for(let j=0;j<H;j++){net.o[j]-=rate*go_[j];net.b[j]-=rate*gb[j];for(let i=0;i<8;i++)net.a[j][i]-=rate*ga[j][i]}return-Math.log(p[y]+1e-9)}
+let guess=null,cur=null,todo=0,example=null,replay=[],probs=[],shown=Array(8).fill(0);
+function predict(){if(!cur)return;const X=feats(cur),{p}=forward(X,N.indexOf(cur));probs=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3);guess=N[probs[0][1]];shown=X[probs[0][1]];
+ $('#bguess').innerHTML='Where you might go next:'+probs.map(([v,i])=>`<button data-n="${i}">${esc(N[i].title)} <small>${(v*100).toFixed(1)}%</small></button>`).join('');
+ $('#bguess').querySelectorAll('button').forEach(b=>b.onclick=()=>show(N[b.dataset.n]))}
+function learn(n){document.body.classList.add('reading');if(n==cur)return;
+ if(cur){const X=feats(cur),y=N.indexOf(n),skip=N.indexOf(cur);example={X,y,skip};replay.push(example);if(replay.length>30)replay.shift();
+  net.tries++;if(probs.some(q=>q[1]==y))net.hits++;const t=net.trans[cur.path]??={};t[n.path]=(t[n.path]||0)+1;todo=60}
+ cur=n;net.visits[n.path]=(net.visits[n.path]||0)+1;net.hist=[...net.hist,n.path].slice(-8);save();predict()}
+const bc=brain.querySelector('canvas'),b2=bc.getContext('2d');
+function draw(t){if(todo>0){const l=train(example);if(todo%4==0&&replay.length>1)train(replay[Math.random()*replay.length|0],.05);net.steps++;net.loss=[...net.loss,l].slice(-160);if(--todo%10==0)predict();if(!todo)save()}
+ $('#bstat').textContent=(todo?'Training now. ':'')+(net.tries?`${net.tries} moves learned, ${net.steps} steps, ${net.hits} of ${net.tries} moves were in its top 3`:'Untrained. Open two pages to give it a first lesson.');
+ b2.clearRect(0,0,640,380);const I=i=>[220,20+i*38],M=j=>[400,42+j*48],O=[560,162];
+ const wire=(a,b,w,i)=>{b2.setLineDash(w<0?[6,5]:[]);b2.strokeStyle=w<0?'#777':'#fff';b2.globalAlpha=Math.min(1,.15+Math.abs(w)/2);b2.lineWidth=Math.min(7,.5+Math.abs(w)*2);b2.beginPath();b2.moveTo(...a);b2.lineTo(...b);b2.stroke();
+  if(todo){const q=(t/500+i*.07)%1,u=todo%20<10?q:1-q;b2.globalAlpha=1;b2.fillStyle='#fff';b2.fillRect(a[0]+(b[0]-a[0])*u-3,a[1]+(b[1]-a[1])*u-3,6,6)}};
+ net.a.forEach((w,j)=>{w.forEach((v,i)=>wire(I(i),M(j),v,i+j*8));wire(M(j),O,net.o[j],j)});b2.setLineDash([]);b2.globalAlpha=1;
+ const dot=([x,y],v)=>{b2.beginPath();b2.arc(x,y,11,0,7);const c=Math.round(30+225*Math.min(1,Math.abs(v)));b2.fillStyle=`rgb(${c},${c},${c})`;b2.fill();b2.strokeStyle='#fff';b2.lineWidth=2;b2.stroke()};
+ b2.font='19px Times New Roman,serif';b2.textAlign='right';IN.forEach((l,i)=>{b2.fillStyle='#ccc';b2.fillText(l,202,26+i*38);dot(I(i),shown[i])});
+ net.a.forEach((w,j)=>dot(M(j),Math.tanh(w.reduce((s,v,i)=>s+v*shown[i],net.b[j]))));dot(O,probs[0]?.[0]*4||0);b2.textAlign='left';
+ b2.fillStyle='#ccc';b2.fillText('score',540,195);b2.fillText('error',470,300);const top_=Math.max(1,...net.loss);b2.strokeStyle='#fff';b2.beginPath();net.loss.forEach((l,i)=>b2.lineTo(470+i,370-l/top_*60));b2.stroke();
+ requestAnimationFrame(draw)}
+$('#bmin').onclick=()=>brain.classList.toggle('min');
+$('#breset').onclick=()=>{net=fresh();replay=[];todo=0;cur=guess=null;probs=[];shown=Array(8).fill(0);net.loss=[];save();$('#bguess').textContent=''};
+brain.addEventListener('pointerdown',e=>e.stopPropagation());
+requestAnimationFrame(draw);
 </script></html>"""
 
 
