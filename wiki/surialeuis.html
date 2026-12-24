@@ -13,7 +13,7 @@
     h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
     h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
     figure { margin: 28px 0; }
-    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figure img { display: block; width: 100%; height: auto; }
     figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
@@ -24,6 +24,9 @@
     .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
     .features h3 { font-size: 15px; margin: 0 0 10px 0; }
     .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+th {
+text-align: left;
+}
     </style>
 </head>
 <body>
@@ -37,11 +40,11 @@
         <figcaption>43 custom units for the ER-301 Sound Computer Eurorack Module</figcaption>
     </figure>
 
-    <p>sürialeuis provides 43 custom units for the Teenage Engineering ER-301 Sound Computer Eurorack Module, expanding its capabilities with new synthesis, effects and signal processing blocks.</p>
+    <p>sürialeuis provides 43 custom units for the ER-301 Sound Computer Eurorack Module, expanding its capabilities with new synthesis, effects and signal processing blocks.</p>
 
     <h2>Features</h2>
     <div class="metadata">
-        <div><span class="meta-label">platform</span><br><span class="meta-value">Teenage Engineering ER-301</span></div>
+        <div><span class="meta-label">platform</span><br><span class="meta-value">Orthogonal Devices ER-301 Sound Computer Eurorack Module</span></div>
         <div><span class="meta-label">units</span><br><span class="meta-value">43 custom units</span></div>
         <div><span class="meta-label">language</span><br><span class="meta-value">C</span></div>
     </div>
@@ -55,7 +58,129 @@
             <li>Integrates with ER-301 patch editor</li>
         </ul>
     </div>
+<h2>Chloaelis</h2>
 
+<table>
+<thead>
+<tr>
+<th>unit</th>
+<th>what it does</th>
+<th>CPU*</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><strong>PT2399 Delay</strong></td><td>A model of the classic one-bit echo chip, with its fixed memory clocked faster or slower to set the delay time.</td><td>3.0%</td></tr>
+<tr><td><strong>BBD Delay</strong></td><td>A bucket brigade delay with its compander.</td><td>2.8%</td></tr>
+<tr><td><strong>Tape Loop</strong></td><td>A tape echo that wears out as it runs.</td><td>3.1%</td></tr>
+<tr><td><strong>Tube</strong></td><td>An oversampled valve stage with four valves to choose from, from warm and even-harmonic to crunchy, saggy or sputtering.</td><td>3.0%</td></tr>
+<tr><td><strong>Cell Filter</strong></td><td>A resonant filter that moves smoothly from low pass through band pass and high pass to notch, with everything in between.</td><td>1.1%</td></tr>
+<tr><td><strong>Lorenz</strong></td><td>A slow, never-repeating control source.</td><td>0.4%</td></tr>
+<tr><td><strong>Flock</strong></td><td>One bird of a flock of fourteen, as a control signal.</td><td>0.2%</td></tr>
+<tr><td><strong>Scale String</strong></td><td>A plucked-string resonator whose note snaps to a scale, with up to seven more strings that turn it into a chord from the same scale.</td><td>2.1%</td></tr>
+</tbody>
+</table>
+
+<h2>Light</h2>
+
+<table>
+<thead>
+<tr>
+<th>unit</th>
+<th>means</th>
+<th>what it does</th>
+<th>CPU*</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><strong>overspraak</strong></td><td>crosstalk (was <i>flower</i>)</td><td>Headphone crossfeed for a stereo chain.</td><td>0.6%</td></tr>
+<tr><td><strong>nabijheid</strong></td><td>nearness (was <i>ergo</i>)</td><td>One fader takes a sound from right in your ear to far across the field.</td><td>1.3%</td></tr>
+<tr><td><strong>nuldoorgang</strong></td><td>zero crossing (was <i>taznih</i>)</td><td>A through-zero flanger, modelled on tape flanging the old way.</td><td>1.3%</td></tr>
+<tr><td><strong>traagheid</strong></td><td>slowness, inertia (was <i>slowdive</i>)</td><td>A distortion that does not clip.</td><td>0.9%</td></tr>
+<tr><td><strong>aanslag</strong></td><td>attack, touch (was <i>trand</i>)</td><td>A transient shaper.</td><td>1.6%</td></tr>
+<tr><td><strong>gloeilamp</strong></td><td>light bulb (was <i>cornilus</i>)</td><td>A Uni-Vibe.</td><td>1.7%</td></tr>
+<tr><td><strong>emmerketen</strong></td><td>bucket chain (was <i>bucket</i>)</td><td>One bucket-brigade delay chip and its support circuit, for chorus, flange, doubling and slapback, from under a millisecond to about 100 milliseconds.</td><td>2.5%</td></tr>
+<tr><td><strong>omslag</strong></td><td>sudden turn (was <i>fell</i>)</td><td>A hard-cut timbre switcher.</td><td>1.8%</td></tr>
+<tr><td><strong>roosvenster</strong></td><td>rose window (was <i>tracy</i>)</td><td>Treats the left and right channels as the X and Y of a point on a plane, what an oscilloscope in XY mode draws, and does geometry to it.</td><td>1.2%</td></tr>
+<tr><td><strong>afdrijven</strong></td><td>to drift off (was <i>drift</i>)</td><td>A tone that changes too slowly to notice, for long pieces and installations.</td><td>1.6%</td></tr>
+<tr><td><strong>omring</strong></td><td>surround (was <i>froth</i>)</td><td>Spreads a stereo signal over four speakers.</td><td>2.0%</td></tr>
+<tr><td><strong>omring achter</strong></td><td>surround, back (was <i>froth rear</i>)</td><td>The rear pair of the omring with the same link number.</td><td>(with its front)</td></tr>
+<tr><td><strong>windroos</strong></td><td>compass rose (was <i>flehg</i>)</td><td>A quad panner.</td><td>0.9%</td></tr>
+<tr><td><strong>windroos achter</strong></td><td>compass rose, back (was <i>flehg rear</i>)</td><td>The rear pair of the windroos with the same link number.</td><td>(with its front)</td></tr>
+<tr><td><strong>regenlus</strong></td><td>rain loop; modes lus (loop) and regen (rain) (was <i>rainlap</i>)</td><td>A stereo tape loop that is also a tape delay, whose tape wears out beautifully and never breaks.</td><td>3.1%</td></tr>
+</tbody>
+</table>
+
+<h2>Medium</h2>
+
+<table>
+<thead>
+<tr>
+<th>unit</th>
+<th>means</th>
+<th>what it does</th>
+<th>CPU*</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><strong>plaat</strong></td><td>plate</td><td>A hi-fi plate reverb.</td><td>3.1%</td></tr>
+<tr><td><strong>veer</strong></td><td>spring</td><td>A modelled spring reverb tank with up to three springs.</td><td>7.1%</td></tr>
+<tr><td><strong>groef</strong></td><td>groove</td><td>The sound of playing through a record.</td><td>5.3%</td></tr>
+<tr><td><strong>videoband</strong></td><td>videotape</td><td>The hi-fi audio track of a VHS tape, with all its faults.</td><td>3.2%</td></tr>
+<tr><td><strong>toonreeks</strong></td><td>tone row, scale</td><td>A bank of up to 16 sympathetic resonators tuned to a fixed list of frequencies, the Colundi sequence.</td><td>2.1%</td></tr>
+<tr><td><strong>lusjager</strong></td><td>loop hunter</td><td>A loop hunter.</td><td>5.8%</td></tr>
+<tr><td><strong>faseschuif</strong></td><td>phase shift</td><td>Phasing.</td><td>2.9%</td></tr>
+<tr><td><strong>inzet</strong></td><td>onset, entry</td><td>Timbre snaps at every attack.</td><td>5.0%</td></tr>
+<tr><td><strong>halfslaap</strong></td><td>half sleep</td><td>A memory reverb.</td><td>4.3%</td></tr>
+<tr><td><strong>buis</strong></td><td>tube, pipe</td><td>A tube resonator.</td><td>5.9%</td></tr>
+<tr><td><strong>aanhouden</strong></td><td>to sustain, hold on</td><td>A sustainer for any pitched sound, in the way an electric bow keeps a guitar string going.</td><td>6.1%</td></tr>
+<tr><td><strong>onderwater</strong></td><td>underwater</td><td>The sound as heard from under the surface of a swimming pool.</td><td>4.0%</td></tr>
+<tr><td><strong>regenput</strong></td><td>cistern</td><td>A huge, empty concrete cistern.</td><td>4.6%</td></tr>
+<tr><td><strong>trappenhuis</strong></td><td>stairwell</td><td>The echo off a flight of stone steps.</td><td>4.2%</td></tr>
+<tr><td><strong>scheiding</strong></td><td>separation</td><td>Splits a sound into its tonal part, the held notes and sustained tones, and its percussive part, the clicks, hits, transients and noise.</td><td>4.8%</td></tr>
+<tr><td><strong>vlak</strong></td><td>flat</td><td>Spectral whitening.</td><td>5.4%</td></tr>
+<tr><td><strong>ruimte</strong></td><td>space, room</td><td>A bucket-brigade style stereo chorus that widens a sound without audible wobble.</td><td>1.3%</td></tr>
+<tr><td><strong>kammen</strong></td><td>combs</td><td>Four feedback comb filters whose tuning never settles.</td><td>3.6%</td></tr>
+<tr><td><strong>zelfgesprek</strong></td><td>talking to oneself</td><td>Self frequency modulation.</td><td>5.0%</td></tr>
+<tr><td><strong>stuiter</strong></td><td>bounce</td><td>Echoes in bent time, like a bouncing ball.</td><td>2.3%</td></tr>
+</tbody>
+</table>    <div class="git-diagram" style="margin:30px 0;padding:16px;background:#111;border-left:4px solid #888;">
+      <div style="font-family:monospace;font-size:11px;color:#777;margin-bottom:12px;">git: <a href="https://github.com/femifleming/surialeuis" style="color:inherit;text-decoration:underline dotted;">github.com/femifleming/surialeuis</a></div>
+      <svg width="100%" height="351" viewBox="0 0 400 351" xmlns="http://www.w3.org/2000/svg" style="overflow-x:auto;">
+        <line x1="30" y1="25" x2="30" y2="289" stroke="#444" stroke-width="1.5"/>
+        <line x1="30" y1="25" x2="50" y2="25" stroke="#444" stroke-width="1.5"/>
+        <circle cx="50" cy="25" r="4" fill="#ff8c00"/>
+        <text x="58" y="29" font-size="10" fill="#777" font-family="monospace">HEAD</text>
+        <circle cx="30" cy="25" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="29" font-size="9" fill="#777" font-family="monospace">c0</text>
+        <circle cx="30" cy="49" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="53" font-size="9" fill="#777" font-family="monospace">c1</text>
+        <circle cx="30" cy="73" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="77" font-size="9" fill="#777" font-family="monospace">c2</text>
+        <circle cx="30" cy="97" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="101" font-size="9" fill="#777" font-family="monospace">c3</text>
+        <circle cx="30" cy="121" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="125" font-size="9" fill="#777" font-family="monospace">c4</text>
+        <circle cx="30" cy="145" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="149" font-size="9" fill="#777" font-family="monospace">c5</text>
+        <circle cx="30" cy="169" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="173" font-size="9" fill="#777" font-family="monospace">c6</text>
+        <circle cx="30" cy="193" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="197" font-size="9" fill="#777" font-family="monospace">c7</text>
+        <circle cx="30" cy="217" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="221" font-size="9" fill="#777" font-family="monospace">c8</text>
+        <circle cx="30" cy="241" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="245" font-size="9" fill="#777" font-family="monospace">c9</text>
+        <circle cx="30" cy="265" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="269" font-size="9" fill="#777" font-family="monospace">c10</text>
+        <circle cx="30" cy="289" r="5" fill="#888" stroke="#0a0a0a" stroke-width="1"/>
+        <text x="42" y="293" font-size="9" fill="#777" font-family="monospace">c11</text>
+        <text x="10" y="323" font-size="10" fill="#777" font-family="monospace">tags:</text>
+        <rect x="60" y="313" width="52" height="16" rx="2" fill="#0a0a0a" stroke="#444" stroke-width="1"/>
+        <text x="65" y="324" font-size="10" fill="#f5f5dc" font-family="monospace">v2.0.0</text>
+      </svg>
+      <div style="font-family:monospace;font-size:11px;color:#666;margin-top:12px;padding-top:8px;border-top:1px solid #333;">14 commits · 1 tags · <a href="https://github.com/femifleming/surialeuis" style="color:#888;text-decoration:underline dotted;">repo ↗</a></div>
+    </div>
+    
     <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/surialeuis">github.com/femifleming/surialeuis</a></p>
 </body>
 </html>
