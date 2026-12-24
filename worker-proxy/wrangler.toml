@@ -1,0 +1,8 @@
+name = "opensky-proxy"
+account_id = "7ff181abc3229d724c6c41bd98ddffb4"
+workers_dev = true
+
+[api]
+prefix = "opensky"
+
+[env]
