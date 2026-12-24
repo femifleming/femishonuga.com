@@ -1,53 +1,134 @@
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="main.css" type="text/css" rel="stylesheet">
-<title>sürialeuis — Femi Shonuga-Fleming</title></head><body>
-<header><a href="index.html"><img src="links/clogo.png" width="120px" loading="lazy" alt="Codex logo"></a></header>
-<nav>
-<ul>
-<li><a href="audio.html">audio</a></li>
-<li><a href="textiles.html">textiles</a></li>
-<li><a href="arch.html">architecture</a></li>
-<li><a href="visual.html">visual</a></li>
-<li><a href="research.html">research</a></li>
-<li><a href="meta.html">internal</a></li>
-</ul>
-<ul>
-<li><a href="sadnoise.html">sadnoise</a></li>
-<li><a href="instsh.html">sound work</a></li>
-<li><a href="hardware.html">hardware</a></li>
-<li><a href="software.html">software</a></li>
-<li><a href="scores.html">scores</a></li>
-<li><a href="sonuga.html">sonuga</a></li>
-</ul>
-</nav>
-<main><h2>&nbsp;</h2>
-	<h2>sürialeuis — ER-301 Effect Units</h2>
-	<p><a href="https://github.com/femifleming/surialeuis">surialeuis on GitHub</a> — 43 effect units for the ER-301 Sound Computer Eurorack Module (stolmine firmware), including Chloaelis, Cirrostratus and custom DSP algorithms.</p>
-	
-	<figure>
-	<img src="links/surialeuis.webp" loading="lazy" alt="sürialeuis interface">
-	<figcaption>Effect units for the ER-301 module</figcaption>
-	</figure>
-	
-	<p>Features:</p>
-	<ul>
-	<li>43 custom effect units for ER-301 firmware</li>
-<li>Includes Chloaelis spatialization modules</li>
-<li>Cirrostratus mode effects</li>
-<li>Custom DSP algorithms for granular and spectral processing</li>
-	</ul>
-	
-	<p><strong>Platforms:</strong> Stolmine firmware for ER-301 Sound Computer Eurorack module</p>
-	
-	<p>Effect units that extend the capabilities of the Sound Computer module.</p>
-
-<style>
-@media all {
-    .dodark { display:block !important }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sürialeuis — Femi Shonuga-Fleming</title>
+    <style>
+    @font-face {
+        font-family: "Hina-Mincho-Regular";
+        src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype");
+    }
+    * { box-sizing: border-box; }
+    body {
+        background: #000;
+        color: #eee;
+        max-width: 600px;
+        margin: 35px auto 80px;
+        padding: 20px;
+        font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif;
+        font-size: 13px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+    }
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        text-underline-offset: 3px;
+    }
+    a:hover { color: #888; }
+    .header { margin-bottom: 28px; }
+    .header .index {
+        font-family: monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: #777;
+        margin-bottom: 12px;
+    }
+    h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 {
+        font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em;
+        margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px;
+    }
+    figure { margin: 28px 0; }
+    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
+    p { margin: 0 0 15px 0; max-width: 560px; }
+    ul { margin: 15px 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    .features {
+        background: #111;
+        border-left: 4px solid #888;
+        padding: 16px;
+        margin: 25px 0;
+    }
+    .features h3 { font-size: 14px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+    .footer {
+        margin-top: 45px;
+        padding-top: 12px;
+        border-top: 1px solid #444;
+        font-family: monospace;
+        font-size: 10px;
+        color: #777;
+    }
+    .footer a { color: #888; }
+    .metadata {
+        display: grid;
+        grid-template-columns: 105px 1fr;
+        gap: 12px;
+        margin: 25px 0;
+        font-size: 11px;
+    }
+    .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
+    .meta-value { color: #ddd; }
+    @media all {
+        .dodark { display:block !important }
         .nodark { display:none !important }
-}
-</style>
-<ul></ul></main>
-<footer>femi.fleming@gmail.com - updated 2026-12-23</footer>
-</body></html>
+    }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="index">SOFTWARE / 2026</div>
+        <h1>sürialeuis</h1>
+    </header>
+
+    <figure>
+        <img src="links/surialeuis.png"
+             loading="lazy"
+             alt="sürialeuis interface">
+        <figcaption>Effect units for the ER-301 module</figcaption>
+    </figure>
+
+    <p>
+    sürialeuis is a collection of forty-three effect units for the Erica Synths ER-301
+    Sound Computer Eurorack module, running on the stolmine firmware.
+    </p>
+
+    <p>
+    The units include the Chloaelis spatialization modules, Cirrostratus mode effects and
+    custom DSP algorithms for granular and spectral processing — extending the module
+    into a fully modular sound engine.
+    </p>
+
+    <h2>Features</h2>
+    <div class="metadata">
+        <div class="meta-row">
+            <span class="meta-label">platform</span>
+            <span class="meta-value">ER-301 Sound Computer (stolmine firmware)</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">units</span>
+            <span class="meta-value">43 effect units</span>
+        </div>
+    </div>
+
+    <div class="features">
+        <h3>Key Features:</h3>
+        <ul>
+            <li>43 custom effect units for ER-301 firmware</li>
+            <li>Chloaelis spatialization modules</li>
+            <li>Cirrostratus mode effects</li>
+            <li>Custom DSP for granular and spectral processing</li>
+        </ul>
+    </div>
+
+    <footer class="footer">
+        <p>SOFTWARE ARCHIVE / 2026</p>
+        <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>
+        <p style="margin-top:8px;"><a href="https://github.com/femifleming/surialeuis">github.com/femifleming/surialeuis</a></p>
+    </footer>
+</body>
+</html>

@@ -1,56 +1,78 @@
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="main.css" type="text/css" rel="stylesheet">
-<title>Chloaelis — Femi Shonuga-Fleming</title></head><body>
-<header><a href="index.html"><img src="links/clogo.png" width="120px" loading="lazy" alt="Codex logo"></a></header>
-<nav>
-<ul>
-<li><a href="audio.html">audio</a></li>
-<li><a href="textiles.html">textiles</li>
-<li><a href="arch.html">architecture</a></li>
-<li><a href="visual.html">visual</a></li>
-<li><a href="research.html">research</a></li>
-<li><a href="meta.html">internal</a></li>
-</ul>
-<ul>
-<li><a href="sadnoise.html">sadnoise</a></li>
-<li><a href="instsh.html">sound work</a></li>
-<li><a href="hardware.html">hardware</a></li>
-<li><a href="software.html">software</a></li>
-<li><a href="scores.html">scores</a></li>
-<li><a href="sonuga.html">sonuga</a></li>
-</ul>
-</nav>
-<main><h2>&nbsp;</h2>
-	<h2>Chloaelis — Dual-Channel Filter & Delay</h2>
-	<p><a href="https://github.com/femifleming/chloaelis">chloaelis on GitHub</a> — Dual-channel filter, tube and delay instrument with a Lorenz attractor and a boids flock. AU / VST3 / LV2 + desktop app for macOS, Windows and Linux. Aesthetics inspired by splice game (2012) and designed inspired by the Bizarre Jezabel Chloe eurorack module.</p>
-	
-	<figure>
-	<img src="links/chloaelis.webp" loading="lazy" alt="Chloaelis interface">
-	<figcaption>Chloaelis with Lorenz attractor visualization</figcaption>
-	</figure>
-	
-	<p>Features:</p>
-	<ul>
-	<li>Dual-channel processing with tube saturation</li>
-<li>Lorenz attractor-based modulation system</li>
-<li>Boids flock simulation for spatial control</li>
-<li>Ambisonics encoder for multichannel audio (1st to 7th order)</li>
-<li>Multiple tape modes and tube types</li>
-	</ul>
-	
-	<p><strong>Platforms:</strong> AU, VST3, LV2 on macOS, Windows, Linux</p>
-	
-	<p><strong>License:</strong> AGPLv3</p>
-	
-	<p>Designed as an Ambisonics encoder for multichannel audio use. Each side's dry sound is a point, its main echo rides the Lorenz attractor, and poly taps ride a 3-D flock, so the echoes fly round you with distance and Doppler and a sphere you can turn to see where everything is positioned.</p>
-
-<style>
-@media all {
-    .dodark { display:block !important }
-        .nodark { display:none !important }
-}
-</style>
-<ul></ul></main>
-<footer>femi.fleming@gmail.com - updated 2026-12-23</footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chloaelis — Femi Shonuga-Fleming</title>
+    <style>
+    @font-face { font-family: "Hina-Mincho-Regular"; src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
+    * { box-sizing: border-box; }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
+    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+    a:hover { color: #888; }
+    .header .index { font-family: monospace; font-size: 10px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
+    figure { margin: 28px 0; }
+    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
+    p { margin: 0 0 15px 0; max-width: 560px; }
+    ul { margin: 15px 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    code { background: #111; border: 1px solid #333; border-left: 4px solid #888; padding: 4px 8px; font-family: monospace; font-size: 11px; }
+    .footer { margin-top: 45px; padding-top: 12px; border-top: 1px solid #444; font-family: monospace; font-size: 10px; color: #777; }
+    .footer a { color: #888; }
+    @media all { .dodark { display:block !important } .nodark { display:none !important } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="index">SOFTWARE / 2026</div>
+        <h1>Chloaelis</h1>
+    </header>
+    
+    <figure>
+        <img src="links/chloaelis.png"
+             loading="lazy"
+             alt="Chloaelis interface">
+        <figcaption>Dual-channel filter with Lorenz attractor visualization</figcaption>
+    </figure>
+    
+    <p>
+    Chloaelis is a dual-channel filter, tube and delay instrument with a Lorenz attractor and a boids flock. 
+    AU / VST3 / LV2 + desktop app for macOS, Windows and Linux. Aesthetics inspired by splice game (2012) 
+    and designed after the Bizarre Jezabel Chloe eurorack module.
+    </p>
+    
+    <p>
+    As an Ambisonics encoder for multichannel audio use (1st to 7th order, 16 channels at 3rd order up to 
+    64 at 7th, ACN/SN3D, for the IEM and SPARTA decoders): each side's dry sound is a point, its main echo 
+    rides the Lorenz attractor and its poly taps ride a 3-D flock, so the echoes fly round you with 
+    distance and Doppler and a sphere you can turn to see where everything is positioned.
+    </p>
+    
+    <h2>Features</h2>
+    <div style="display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 11px;">
+        <span style="color: #777; font-family: monospace; text-transform: lowercase;">platforms</span>
+        <span style="color: #ddd;">macOS, Windows, Linux</span><br>
+        <span style="color: #777; font-family: monospace; text-transform: lowercase;">license</span>
+        <span style="color: #ddd;">AGPLv3</span>
+    </div>
+    
+    <div style="background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; font-size: 14px;">
+        <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+            <li>Dual-channel processing with tube saturation</li>
+            <li>Lorenz attractor-based modulation system</li>
+            <li>Boids flock simulation for spatial control</li>
+            <li>Ambisonics encoder for multichannel audio (1st to 7th order)</li>
+            <li>Multiple tape modes and tube types</li>
+        </ul>
+    </div>
+    
+    <footer class="footer">
+        <p>SOFTWARE ARCHIVE / 2026</p>
+        <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>
+        <p style="margin-top:8px;"><a href="https://github.com/femifleming/chloaelis">github.com/femifleming/chloaelis</a></p>
+    </footer>
+</body>
+</html>

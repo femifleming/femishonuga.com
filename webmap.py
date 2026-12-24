@@ -2,7 +2,7 @@
 """Run inside your site folder:  python3 webmap.py
 Scans every .html page, writes webmap.html, serves it and opens your browser.
 Options: --no-serve (just write the file), --skip folder1,folder2"""
-import argparse, functools, http.server, json, math, os, posixpath, re, webbrowser
+import argparse, functools, http.server, json, math, os, posixpath, re, subprocess, webbrowser
 from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -12,6 +12,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.title, self.heads, self.text, self.links, self.imgs = "", [], [], [], []
+        self.media, self.levels = 0, []
         self.tag, self.skip, self.a = None, 0, None
 
     def handle_starttag(self, t, attrs):
@@ -19,10 +20,11 @@ class Page(HTMLParser):
         if t in ("script", "style"): self.skip += 1
         if t in ("title", "h1", "h2", "h3"):
             self.tag = t
-            if t != "title": self.heads.append("")
+            if t != "title": self.heads.append(""); self.levels.append(int(t[1]))
         if t == "a" and a.get("href"):
             self.a = [a["href"], ""]; self.links.append(self.a)
         if t == "iframe" and a.get("src"): self.links.append([a["src"], "embeds"])
+        if t in ("audio", "video"): self.media += 1
         if t == "img" and a.get("src"): self.imgs.append(a["src"])
 
     def handle_endtag(self, t):
@@ -75,10 +77,32 @@ def scan(skip):
         img = next((t for k, t in (resolve(f, s, domain) for s in p.imgs) if k == "int" and os.path.isfile(t)), "")
         text = re.sub(r"\s+", " ", " ".join(p.text))
         nodes.append(dict(path=f, title=" ".join(p.title.split()) or posixpath.basename(f),
-            group=f.split("/")[0] if "/" in f else "root", text=text[:700], words=len(text.split()),
-            heads=[h.strip() for h in p.heads if h.strip()][:8], imgs=len(p.imgs), img=img,
+            group=f.split("/")[0] if "/" in f else "root", text=text[:12000], words=len(text.split()),
+            heads=[[l, " ".join(h.split())] for l, h in zip(p.levels, p.heads) if h.strip()][:40], media=p.media,
+            pics=list(dict.fromkeys(t for k, t in (resolve(f, x, domain) for x in p.imgs) if k == "int" and os.path.isfile(t)))[:24], imgs=len(p.imgs), img=img,
             ext=sorted(set(ext))[:12], broken=sorted(set(broken)),
             size=os.path.getsize(f)))
+    seen = Counter(n["title"] for n in nodes)
+    for n in nodes:
+        if seen[n["title"]] > 1: n["title"] = posixpath.splitext(n["path"])[0].removeprefix("wiki/")
+    dates, day = {}, ""
+    try:
+        log = subprocess.run(["git", "-c", "core.quotepath=off", "log", "--relative", "--format=@%cs", "--name-only"],
+                             capture_output=True, text=True, errors="replace").stdout
+    except OSError: log = ""
+    for line in log.splitlines():
+        if line.startswith("@"): day = line[1:]
+        elif line: dates.setdefault(line, [day, day, 0]); dates[line][0] = day; dates[line][2] += 1
+    hops = {index["index.html"]: 0} if "index.html" in index else {}
+    queue = list(hops)
+    for a in queue:
+        for x, b in edges:
+            if x == a and b not in hops: hops[b] = hops[a] + 1; queue.append(b)
+    stop = set("this that with from have your about more they will been were what when which there their would into also some than then them just like only other over such very".split())
+    for i, n in enumerate(nodes):
+        n["born"], n["updated"], n["edits"] = dates.get(n["path"], ["", "", 0])
+        n["hops"] = hops.get(i)
+        n["top"] = Counter(w for w in re.findall(r"[a-z]{4,}", n["text"].lower()) if w not in stop).most_common(10)
     bags = [Counter(re.findall(r"[a-z]{4,}", n["text"].lower())) for n in nodes]
     norm = [math.sqrt(sum(v * v for v in b.values())) or 1 for b in bags]
     for i, n in enumerate(nodes):
@@ -92,9 +116,9 @@ TEMPLATE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Web map</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{background:#121212;color:#fff;font:13px 'Times New Roman',Times,serif;overflow:hidden;height:100vh}
+body{background:#000;color:#fff;font:13px 'Times New Roman',Times,serif;overflow:hidden;height:100vh}
 canvas,#nodes{position:fixed;inset:0;touch-action:none}
-header,footer{position:fixed;left:0;right:0;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#121212ee;font-family:'Times New Roman',Times,serif;overflow-x:auto;white-space:nowrap}
+header,footer{position:fixed;left:0;right:0;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#000e;font-family:'Times New Roman',Times,serif;overflow-x:auto;white-space:nowrap}
 header{top:0;border-bottom:1px solid #2c2c2c}footer{bottom:0;border-top:1px solid #2c2c2c}
 input,button{font:inherit;color:inherit;background:#1c1c1c;border:1px solid #444;padding:4px 9px}
 button{cursor:pointer}button.off{opacity:.3}:focus-visible{outline:2px solid #fff}
@@ -115,14 +139,29 @@ iframe{width:100%;height:100%;border:0;background:#fff}
 @media(max-width:700px){#full{grid-template-columns:1fr;inset:48px 8px 52px}iframe{height:320px}}
 .n{transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .25s,box-shadow .25s;animation:pop .28s ease-out}
 .n:hover{box-shadow:0 0 34px -4px var(--c)}
-.card{height:250px}.card .r{display:flex;gap:8px;align-items:center;font-size:11px;margin-top:5px}.r span{width:64px}.r .bar{flex:1;margin:0}
+.card{height:250px}.r{display:flex;gap:8px;align-items:center;font-size:11px;margin-top:5px}.r span{width:64px}.r .bar{flex:1;margin:0}
 #full:not([hidden]){animation:pop .32s ease-out}
 @keyframes pop{from{opacity:0;scale:.9}}
 svg text{fill:#bbb;font:9px 'Times New Roman',Times,serif}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card,.rich,.dossier{padding:10px;overflow:hidden}.card{height:170px}.rich{width:300px;height:320px}.dossier{width:350px;height:520px}
+h3{font-size:12px;margin:8px 0 2px;border-bottom:1px solid #444}.go{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}.go[data-go]:hover{background:#fff;color:#000}
+.rich>*,.dossier>*,section{animation:rise .35s ease-out both}.dossier>:nth-child(n+7){animation-delay:.1s}.dossier>:nth-child(n+14){animation-delay:.2s}
+.bar i{transform-origin:left;animation:grow .6s ease-out both}
+@keyframes rise{from{opacity:0;translate:0 8px}}@keyframes grow{from{scale:0 1}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}.tiles div{border:1px solid #444;padding:8px}.tiles strong{display:block;font-size:17px}
+section img{width:84px;height:84px;object-fit:cover;margin:0 6px 6px 0}
+#gauge{width:90px;height:4px;background:#303030;flex:none}#depth{display:block;height:100%;background:#fff;transition:width .3s}
+@media(max-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+.n.row{width:420px;height:30px;padding:5px 8px;font-size:12px}
+.chip .spark,.row .spark{position:absolute;right:6px;bottom:7px;display:flex;gap:1px;align-items:flex-end}.spark i{width:2px;background:var(--c)}
+.chip b,.row b{padding-right:20px}.n em{float:right;border:1px solid #666;padding:0 4px;font:11px 'Times New Roman',serif}
+.hero::after{content:"";position:absolute;inset:2px;pointer-events:none;--l:linear-gradient(#fff,#fff);background:var(--l) 0 0/10px 2px,var(--l) 0 0/2px 10px,var(--l) 100% 0/10px 2px,var(--l) 100% 0/2px 10px,var(--l) 0 100%/10px 2px,var(--l) 0 100%/2px 10px,var(--l) 100% 100%/10px 2px,var(--l) 100% 100%/2px 10px;background-repeat:no-repeat}
+@media(max-width:700px){.n.row{width:300px}}
+#nodes{user-select:none;-webkit-user-select:none}
 </style>
 <canvas></canvas><div id="nodes"></div>
-<header><strong id="site"></strong><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><span id="legend"></span><span id="level"></span></header>
+<header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
 <div id="full" hidden></div>
 <footer><button id="fit">Fit all (0)</button><span id="status">Scroll or pinch to zoom, drag to pan, click to pin, double-click to open.</span></footer>
 <script>
@@ -142,23 +181,34 @@ for(let t=0;t<350;t++){const heat=60*(1-t/350)+2;N.forEach(n=>{n.dx=-n.x*.02;n.d
  E.forEach(([i,j])=>{const a=N[i],b=N[j],x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)+1,f=(d-260)*.04/Math.sqrt(1+Math.min(a.deg,b.deg));
   a.dx+=x/d*f;a.dy+=y/d*f;b.dx-=x/d*f;b.dy-=y/d*f});
  N.forEach(n=>{const d=Math.hypot(n.dx,n.dy)||1,m=Math.min(d,heat);n.x+=n.dx/d*m;n.y+=n.dy/d*m})}
+groups.forEach(name=>N.filter(n=>n.group==name).forEach((n,i)=>n.code=name.slice(0,2).toUpperCase()+'-'+String(i+1).padStart(2,'0')));
+const ranked=[...N].sort((a,b)=>b.deg-a.deg||b.words-a.words);ranked.forEach((n,i)=>n.rank=i+1);
+const score=n=>(n.deg/maxDeg).toFixed(2),spark=n=>`<span class="spark">${metrics(n).map(([,v,m])=>`<i style="height:${2+9*Math.sqrt(v/m)}px"></i>`).join('')}</span>`;
 const box=$('#nodes'),cv=$('canvas'),g=cv.getContext('2d');
 N.forEach(n=>{n.el=document.createElement('div');n.el.tabIndex=0;n.el.style.setProperty('--c',color(n.group));n.el.style.borderStyle=['solid','dashed','dotted'][groups.indexOf(n.group)%3];box.append(n.el);
  n.el.onpointerenter=()=>hov=n;n.el.onpointerleave=()=>hov=null;
  n.el.onkeydown=e=>{if(e.key=='Enter')show(n)}});
-const sx=n=>(n.x-cx)*k+innerWidth/2,sy=n=>(n.y-cy)*k+innerHeight/2;
+const sx=n=>mode=='spectra'?innerWidth/2+(n.ox||0):(n.x-cx)*k+innerWidth/2,sy=n=>mode=='spectra'?n.py:(n.y-cy)*k+innerHeight/2;
 const match=n=>!q||(n.title+n.path+n.text).toLowerCase().includes(q);
-function html(n,m){if(m=='dot')return'';if(m=='chip')return`<b>${esc(n.title)}</b>`;
- return`<small>${esc(n.path)}</small><b>${esc(n.title)}</b><p>${esc(n.text.slice(0,150))||'No text on this page.'}</p><small>${n.in.length} links in, ${n.out.length} out</small><div class="bar"><i style="width:${n.deg/maxDeg*100}%"></i></div>${metrics(n).slice(2).map(([l,v,m])=>`<div class="r"><span>${l}</span><div class="bar"><i style="width:${v/m*100}%"></i></div>${v}</div>`).join('')}`}
-const top=f=>Math.max(1,...N.map(f));
-const MX=[top(n=>n.in.length),top(n=>n.out.length),top(n=>n.words),top(n=>n.imgs),top(n=>n.ext.length)];
+const bars=rows=>rows.map(([l,v,m])=>`<div class="r"><span>${esc(l)}</span><div class="bar"><i style="width:${v/m*100}%"></i></div>${v}</div>`).join('');
+const go=(t,a)=>a.length?`<h3>${t}</h3>`+a.slice(0,4).map(([i,l])=>`<div class="go" data-go="${i}">${esc(N[i].title)} <small>${esc(l)}</small></div>`).join(''):'';
+const words=(n,c)=>bars(n.top.slice(0,c).map(([w,v])=>[w,v,n.top[0][1]]));
+function html(n,m){if(m=='dot')return'';if(m=='chip'||m=='row')return`<b><small>${n.code}</small> ${esc(n.title)}${m=='row'?` <small>Σ ${score(n)}</small>`:''}</b>${spark(n)}`;
+ let h=`<em>Σ ${score(n)}</em><small>${n.code} · ${esc(n.path)}</small><b>${esc(n.title)}</b><p>${esc(n.text.slice(0,m=='card'?170:240))||'No text on this page.'}</p><small>${n.in.length} links in, ${n.out.length} out, ${n.words} words</small><div class="bar"><i style="width:${n.deg/maxDeg*100}%"></i></div>`;
+ if(m=='card')return h+`<small>Keep zooming for more</small>`;
+ h+=bars(metrics(n).slice(2))+`<h3>Frequent words</h3>`+words(n,m=='rich'?3:5);
+ if(m=='rich')return h+`<small>${n.updated?'Updated '+n.updated:''}</small>`;
+ return h+(n.heads.length?'<h3>Headings</h3>'+n.heads.slice(0,3).map(x=>`<div class="go">${esc(x[1])}</div>`).join(''):'')+go('Links to',n.out)+go('Linked from',n.in)+go('Related',n.peers.map(([i,c])=>[i,Math.round(c*100)+'%']))}
+const maxOf=f=>Math.max(1,...N.map(f));
+const MX=[maxOf(n=>n.in.length),maxOf(n=>n.out.length),maxOf(n=>n.words),maxOf(n=>n.imgs),maxOf(n=>n.ext.length)];
 const metrics=n=>[['Links in',n.in.length],['Links out',n.out.length],['Words',n.words],['Images',n.imgs],['External',n.ext.length]].map((a,i)=>[...a,MX[i]]);
 function radar(n){const m=metrics(n),P=(i,r)=>[130+Math.cos(i*1.2566-1.5708)*r,90+Math.sin(i*1.2566-1.5708)*r],poly=f=>m.map((a,i)=>P(i,f(a)).join()).join(' ');
  return`<svg viewBox="0 0 260 180" width="100%" style="max-width:340px" role="img" aria-label="Page profile">${[20,40,60].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="#444"/>`).join('')}<polygon points="${poly(([,v,x])=>6+54*Math.sqrt(v/x))}" fill="var(--c)" fill-opacity=".25" stroke="var(--c)"/>${m.map(([l,v],i)=>{const[x,y]=P(i,75);return`<text x="${x}" y="${y}" text-anchor="middle">${l} ${v}</text>`}).join('')}</svg>`}
 // layouts
 N.forEach(n=>{n.home=[n.x,n.y];n.tx=n.x;n.ty=n.y});
 let mode='stellar';
-function layout(m){mode=m;const v=N.filter(n=>!off.has(n.group));
+function layout(m){mode=m;const v=N.filter(n=>!off.has(n.group));N.forEach(n=>n.ox=0);
+ if(m=='spectra')ranked.filter(n=>v.includes(n)).forEach((n,i)=>{n.tx=0;n.ty=i*40});
  if(m=='stellar')N.forEach(n=>[n.tx,n.ty]=n.home);
  if(m=='matrix'){let row=0;groups.forEach(name=>{const a=v.filter(n=>n.group==name);a.forEach((n,i)=>{n.tx=(i%12)*300;n.ty=row+Math.floor(i/12)*280});if(a.length)row+=Math.ceil(a.length/12)*280+160})}
  if(m=='orbit'&&v.length){const c=sel&&v.includes(sel)?sel:v.reduce((a,b)=>b.deg>a.deg?b:a),depth=new Map([[c,0]]),Q=[c];
@@ -182,63 +232,82 @@ function hop(){const next=(sel?sel.out.concat(sel.in).map(e=>N[e[0]]):N).filter(
  const n=next[Math.random()*next.length|0]||N[Math.random()*N.length|0];if(off.has(n.group))return;sel=n;seen.push(n);if(seen.length>15)seen.shift();tz=null;goal={k:1.3,x:n.tx,y:n.ty};$('#status').textContent='Flying: '+n.path}
 function flight(on){clearInterval(flying);flying=null;if(on){close();hop();flying=setInterval(hop,2600)}$('#flight').style.background=on?'#555':''}
 let tz=null,ax=0,ay=0,vx=0,vy=0,prev=0;
-const SIZE={dot:[10,10],chip:[150,28],card:[270,250]};
+const SIZE={dot:[10,10],chip:[170,28],row:[420,30],card:[270,170],rich:[300,320],dossier:[350,520]},ORDER=['dot','chip','card','rich','dossier'];
 function frame(t){
  const dt=Math.min(50,t-prev||16),ease=1-Math.exp(-dt/110);prev=t;
  N.forEach(n=>{n.x+=(n.tx-n.x)*ease*.6;n.y+=(n.ty-n.y)*ease*.6});
  if(tz){const nk=k+(tz-k)*ease,a=ax-innerWidth/2,b=ay-innerHeight/2;cx+=a/k-a/nk;cy+=b/k-b/nk;k=nk;if(Math.abs(tz-k)<.001)tz=null}
  if(!pts.size){cx-=vx/k;cy-=vy/k;const f=Math.exp(-dt/220);vx*=f;vy*=f}
- ratchet(t);
+ ratchet(t);if(mode=='spectra'){k=Math.max(.8,k);cx=0}
  if(goal){k+=(goal.k-k)*ease;cx+=(goal.x-cx)*ease;cy+=(goal.y-cy)*ease;if(Math.abs(goal.k-k)<.01&&Math.hypot(goal.x-cx,goal.y-cy)<1)goal=null}
  const d=devicePixelRatio,W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px'}
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
  g.fillStyle='#ffffff18';const s=60*k<20?120:60*k;for(let x=(W/2-cx*k)%s;x<W;x+=s)for(let y=(H/2-cy*k)%s;y<H;y+=s)g.fillRect(x,y,1.5,1.5);
- const f=hov||sel,near=new Set(f?[f,...f.in.concat(f.out).map(e=>N[e[0]])]:[]);
+ const spec=mode=='spectra',vis=N.filter(n=>!off.has(n.group));let mid=null,extra=0;
+ if(spec){N.forEach(n=>n.py=(n.y-cy)*k+H/2);mid=vis.reduce((a,b)=>!a||Math.abs(b.py-H/2)<Math.abs(a.py-H/2)?b:a,null);
+  const st=k<.95?'row':k<1.45?'card':k<1.95?'rich':'dossier';extra=(SIZE[st][1]-30)/2;
+  if(mid){const at=mid.py;mid.form=st;vis.forEach(n=>{if(n!=mid){n.form='row';n.py+=Math.sign(n.py-at)*extra}})}}
+ const f=(spec?hov||mid:hov||sel),near=new Set(f?[f,...f.in.concat(f.out).map(e=>N[e[0]])]:[]);
  E.forEach(([i,j,l],m)=>{const a=N[i],b=N[j];if(off.has(a.group)||off.has(b.group))return;const hot=a==f||b==f;
-  const x=sx(a),y=sy(a),X=sx(b),Y=sy(b);g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);
-  g.strokeStyle=color(a.group)+(hot?'ff':f?'10':'38');g.lineWidth=hot?1.8:1;g.stroke();
-  if(hot){const p=matchMedia('(prefers-reduced-motion:reduce)').matches?.5:(t/1800+m*.13)%1;
+  const x=sx(a),y=sy(a),X=sx(b),Y=sy(b);g.beginPath();if(spec){const e=x+215,c=e+Math.min(W/2-230,30+Math.abs(Y-y)*.25);g.moveTo(e,y);g.bezierCurveTo(c,y,c,Y,X+215,Y)}else{g.moveTo(x,y);g.lineTo(X,Y)}
+  g.strokeStyle=color(a.group)+(spec?(hot?'70':'08'):hot?'ff':f?'10':'38');g.lineWidth=hot?1.8:1;g.stroke();
+  if(hot&&!spec){const p=matchMedia('(prefers-reduced-motion:reduce)').matches?.5:(t/1800+m*.13)%1;
    g.fillStyle='#fff';g.beginPath();g.arc(x+(X-x)*p,y+(Y-y)*p,2.5,0,7);g.fill();
-   if(l&&k>.35){g.font='11px Times New Roman,serif';const w=g.measureText(l).width+10,mx=(x+X)/2,my=(y+Y)/2;
-    g.fillStyle='#121212';g.fillRect(mx-w/2,my-9,w,18);g.strokeRect(mx-w/2,my-9,w,18);g.fillStyle=color(a.group);g.fillText(l,mx-w/2+5,my+4)}}});
- const want=k<.35?'dot':k<1.1?'chip':'card',placed=[];
+   if(l&&k>.35&&f.deg<=14){g.font='11px Times New Roman,serif';const w=g.measureText(l).width+10,mx=(x+X)/2,my=(y+Y)/2;
+    g.fillStyle='#000';g.fillRect(mx-w/2,my-9,w,18);g.strokeRect(mx-w/2,my-9,w,18);g.fillStyle=color(a.group);g.fillText(l,mx-w/2+5,my+4)}}});
+ if(spec){g.font='11px Times New Roman,serif';vis.forEach(n=>{const x=W/2-300;g.fillStyle='#888';g.fillText(String(n.rank).padStart(2,'0'),x,n.py+4);g.fillRect(x+22,n.py-1,4+50*n.deg/maxDeg,2)})}
+ else groups.forEach(name=>{const a=vis.filter(n=>n.group==name);if(a.length<2)return;g.font='italic 14px Times New Roman,serif';g.fillStyle='#777';g.textAlign='center';
+  g.fillText(name+' · '+a.length,a.reduce((t,n)=>t+sx(n),0)/a.length,Math.max(60,a.reduce((t,n)=>t+sy(n),0)/a.length-30));g.textAlign='left'});
+ const want=k<.35?'dot':k<.95?'chip':k<1.45?'card':k<1.95?'rich':'dossier',placed=[];
  const rank=n=>(n==f?1e6:0)+(near.has(n)?1e4:0)+(k<1.1?n.deg*50:0)-Math.hypot(sx(n)-W/2,sy(n)-H/2)/10;
  [...N].sort((a,b)=>rank(b)-rank(a)).forEach(n=>{const x=sx(n),y=sy(n);
   if(off.has(n.group)||x<-200||x>W+200||y<-200||y>H+200){n.el.style.display='none';return}
-  let m,r;for(m of [...new Set([n==f&&k>.35?'card':want,'chip','dot'])]){if(want=='dot'&&n!=f)m='dot';else if(want=='chip'&&m=='card'&&n!=f)continue;
-   const[w,h]=SIZE[m];r=[x-w/2,y-h/2,w,h];if(m=='dot'||n==f||!placed.some(p=>r[0]<p[0]+p[2]+4&&r[0]+w+4>p[0]&&r[1]<p[1]+p[3]+4&&r[1]+h+4>p[1]))break}
+  let m,r,st=spec?-1:ORDER.indexOf(want);if(spec){m=n.form;const[w,h]=SIZE[m==='row'?'row':m];r=[x-w/2,y-h/2,w,h]}if(!spec&&n==f&&k>.35)st=Math.max(st,2);
+  for(;st>=0;st--){m=ORDER[st];const[w,h]=SIZE[m];r=[x-w/2,y-h/2,w,h];if(!st||n==f||!placed.some(p=>r[0]<p[0]+p[2]+4&&r[0]+w+4>p[0]&&r[1]<p[1]+p[3]+4&&r[1]+h+4>p[1]))break}
   if(m!='dot')placed.push(r);
-  if(n.mode!=m){n.mode=m;n.el.innerHTML=html(n,m)}
-  n.el.title=n.title;n.el.className=`n ${m}${n==sel?' sel':''}${!match(n)||(f&&!near.has(n))?' dim':''}`;
+  if(n.drawn!=m){n.drawn=m;n.el.innerHTML=html(n,m)}
+  n.el.title=n.title;n.el.className=`n ${m}${n==sel?' sel':''}${n==f||n==mid?' hero':''}${!match(n)||(f&&!near.has(n))?' dim':''}`;
   n.el.style.display='';n.el.style.zIndex=n==f?3:m=='dot'?0:1;n.el.style.translate=`${x}px ${y}px`});
- $('#level').textContent=(open?'Full':want=='dot'?'Overview':want=='chip'?'Titles':'Cards')+' '+Math.round(k*100)+'%';
+ const c=f||vis.reduce((a,b)=>!a||Math.hypot(sx(b)-W/2,sy(b)-H/2)<Math.hypot(sx(a)-W/2,sy(a)-H/2)?b:a,null),
+  msg=c?`${c.group} · ${c.code} ${c.title} · Σ ${score(c)} | ${flying?'flying':c==sel?'pinned':'in focus'} | ${placed.length||vis.length} of ${N.length} pages in view`:'No folders shown';
+ if($('#status').textContent!=msg)$('#status').textContent=msg;
+ $('#depth').style.width=(open?100:ORDER.indexOf(want)*18+8)+'%';
+ $('#level').textContent=(open?'Full':{dot:'Overview',chip:'Titles',card:'Cards',rich:'Profile',dossier:'Dossier'}[want])+' '+Math.round(k*100)+'%';
  requestAnimationFrame(frame)}
-function show(n){open=sel=n;tz=null;goal={k:2.6,x:n.tx,y:n.ty};const el=$('#full');el.hidden=false;el.style.setProperty('--c',color(n.group));
- const list=(t,a)=>a.length?`<h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join(''):'';
- el.innerHTML=`<div><button id="back">Back to map (Esc)</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}, ${n.words} words, ${(n.size/1024).toFixed(1)} KB</small>
- <p style="margin:12px 0"><a href="${url(n.path)}" target="_blank">Open this page</a></p><p>${esc(n.text)}</p>
- ${radar(n)}${list('Related by wording',n.peers.map(([i,c])=>[i,Math.round(c*100)+'% similar']))}
- ${n.heads.length?'<h2>Headings</h2>'+n.heads.map(h=>`<div>${esc(h)}</div>`).join(''):''}${list('Links to',n.out)}${list('Linked from',n.in)}
- ${n.ext.length?'<h2>External links</h2>'+n.ext.map(u=>`<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></div>`).join(''):''}
- ${n.broken.length?'<h2>Broken links</h2>'+n.broken.map(esc).join('<br>'):''}</div><iframe sandbox="allow-same-origin" title="Page preview" src="${url(n.path)}"></iframe>`;
+function show(n){const from=n.el.getBoundingClientRect();open=sel=n;tz=null;goal={k:2.8,x:n.tx,y:n.ty};const el=$('#full');el.hidden=false;el.style.setProperty('--c',color(n.group));
+ const list=(t,a)=>a.length?`<section><h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join('')+'</section>':'';
+ const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
+ const tiles=[['Words',n.words],['Minutes to read',Math.ceil(n.words/220)],['Links in',n.in.length],['Links out',n.out.length],['Images',n.imgs],['Audio or video',n.media],['Clicks from home',n.hops??'none'],['Commits',n.edits],['First commit',n.born||'none'],['Last commit',n.updated||'none'],['Size in KB',(n.size/1024).toFixed(1)],['Broken links',n.broken.length]];
+ el.innerHTML=`<div><button id="back">Back to map (Esc)</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a>
+ <section class="tiles">${tiles.map(([l,v])=>`<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</section>
+ ${sec('Page profile',radar(n))}${sec('Frequent words',words(n,10))}
+ ${sec('Outline',n.heads.map(([l,h])=>`<div style="padding-left:${(l-1)*14}px">${esc(h)}</div>`).join(''))}
+ ${sec('Images',n.pics.map(x=>`<a href="${url(x)}" target="_blank"><img loading="lazy" src="${url(x)}" alt="${esc(x)}"></a>`).join(''))}
+ ${list('Links to',n.out)}${list('Linked from',n.in)}${list('Related by wording',n.peers.map(([i,c])=>[i,Math.round(c*100)+'% similar']))}
+ ${sec('External links',n.ext.map(u=>`<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></div>`).join(''))}
+ ${sec('Broken links',n.broken.map(esc).join('<br>'))}${sec('Full text',`<p>${esc(n.text)}</p>`)}</div><iframe sandbox="allow-same-origin" title="Page preview" src="${url(n.path)}"></iframe>`;
+ el.querySelectorAll('section').forEach((x,i)=>x.style.animationDelay=i*70+'ms');
+ const to=el.getBoundingClientRect();if(from.width&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{clipPath:`inset(${Math.max(0,from.top-to.top)}px ${Math.max(0,to.right-from.right)}px ${Math.max(0,to.bottom-from.bottom)}px ${Math.max(0,from.left-to.left)}px)`},{clipPath:'inset(0px 0px 0px 0px)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
  $('#back').onclick=close;el.querySelectorAll('.row').forEach(b=>b.onclick=()=>show(N[b.dataset.i]))}
-function close(){if(!open)return;open=null;$('#full').hidden=true;goal={k:1.3,x:sel.tx,y:sel.ty}}
-function zoom(f,x,y){goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3,Math.max(.05,(tz||k)*f));
- if(f>1&&tz>2.4){const n=N.filter(n=>!off.has(n.group)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
-function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.length)return;tz=null;const X=v.map(n=>n.tx),Y=v.map(n=>n.ty),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
+function close(){if(!open)return;open=null;$('#full').hidden=true;goal={k:2,x:sel.tx,y:sel.ty}}
+function zoom(f,x,y){if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3.2,Math.max(.05,(tz||k)*f));
+ if(f>1&&tz>2.7){const n=N.filter(n=>!off.has(n.group)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
+function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.length)return;
+ if(mode=='spectra'){tz=null;goal={x:0,y:(innerHeight/2-90),k:1};return}tz=null;const X=v.map(n=>n.tx),Y=v.map(n=>n.ty),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
  goal={x:(a+b)/2,y:(c+d)/2,k:Math.min(1.3,(innerWidth-80)/(b-a+100),(innerHeight-140)/(d-c+100))}}
 [box,cv].forEach(el=>el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
 const pts=new Map;let moved=0,down=null,last=[0,null];
 addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full'))return;pts.set(e.pointerId,e);moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
- if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else{cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
+ if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else if(down&&mode!='spectra'){down.tx=down.x+=dx/k;down.ty=down.y+=dy/k;if(mode=='stellar')down.home=[down.x,down.y]}
+ else{if(down)down.ox=(down.ox||0)+dx;cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
  pts.set(e.pointerId,e)});
-addEventListener('pointerup',e=>{if(!pts.delete(e.pointerId)||moved>6)return;sel=down||null;if(mode=='orbit'&&down){layout('orbit');goal={k:Math.max(k,.6),x:down.tx,y:down.ty}}
+addEventListener('pointerup',e=>{if(!pts.delete(e.pointerId)||moved>6)return;const hit=e.target.closest?.('[data-go]');if(hit){down=N[hit.dataset.go];sel=down;tz=null;goal={k:2.2,x:down.tx,y:down.ty};return}sel=down||null;if(mode=='orbit'&&down){layout('orbit');goal={k:Math.max(k,.6),x:down.tx,y:down.ty}}
  if(down){if(last[1]==down&&e.timeStamp-last[0]<400)show(down);last=[e.timeStamp,down]}
  $('#status').textContent=sel?`Pinned: ${sel.path}, ${sel.deg} connections`:'Scroll or pinch to zoom, drag to pan, click to pin, double-click to open.'});
 addEventListener('pointercancel',e=>pts.delete(e.pointerId));
 addEventListener('keydown',e=>{if(e.key=='Escape'){close();$('#q').blur()}if(e.target.id=='q'||e.metaKey||e.ctrlKey)return;
- if('123'.includes(e.key)){close();layout(['stellar','orbit','matrix'][e.key-1]);fit()}if(e.key=='f')flight(!flying);
+ if('1234'.includes(e.key)){close();layout(['stellar','orbit','matrix','spectra'][e.key-1]);fit()}if(e.key=='f')flight(!flying);
  if(e.key=='/'){e.preventDefault();$('#q').focus()}if(e.key=='0')fit();if(e.key=='+'||e.key=='=')zoom(1.3,innerWidth/2,innerHeight/2);if(e.key=='-')zoom(.77,innerWidth/2,innerHeight/2)});
 $('#q').oninput=e=>q=e.target.value.toLowerCase();
 $('#q').onkeydown=e=>{if(e.key!='Enter'||!q)return;const n=N.find(n=>(n.title+n.path).toLowerCase().includes(q))||N.find(match);if(n){off.delete(n.group);sel=n;tz=null;goal={k:1.5,x:n.tx,y:n.ty}}};
@@ -248,7 +317,7 @@ $('#flight').onclick=()=>flight(!flying);$('#sfx').onclick=e=>{sound=!sound;e.ta
 $('#full').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(e.deltaY>0)close()}},{passive:false});
 addEventListener('wheel',()=>flight(false),{passive:true});
 layout('stellar');
-$('#site').textContent=D.site;$('#fit').onclick=fit;fit();if(goal){({k,x:cx,y:cy}=goal);goal=null}requestAnimationFrame(frame);
+$('#site').textContent=D.site;$('#count').textContent=N.length+' HTML pages';$('#fit').onclick=fit;fit();if(goal){({k,x:cx,y:cy}=goal);goal=null}requestAnimationFrame(frame);
 </script></html>"""
 
 
