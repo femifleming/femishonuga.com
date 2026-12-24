@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="sleepcousonique icon"></p>
+<p align="center"><img src="sleepcousonique-icon.png" width="128" alt="sleepcousonique icon"></p>
 
 # sleepcousonique
 
@@ -8,11 +8,11 @@ Patch it on the computer, flash the firmware once (boot mode, in the browser), s
 the editor as often as you like (no boot mode), then play the patch on the SP-1 alone:
 its faders, track buttons, rocker and LEDs do whatever your dream says.
 
-![sleepcousonique](docs/screenshot.png)
+![sleepcousonique](sleepcousonique-screenshot.png)
 
 | faltung, dark | faltung, light | modular | journal, dark |
 |---|---|---|---|
-| ![](docs/themes/faltung-dark.png) | ![](docs/themes/faltung-light.png) | ![](docs/themes/modular.png) | ![](docs/themes/journal-dark.png) |
+| ![](sleepcousonique-faltung-dark.png) | ![](sleepcousonique-faltung-light.png) | ![](sleepcousonique-modular.png) | ![](sleepcousonique-journal-dark.png) |
 
 **New in 1.5.0: the Wingie2, and a lot more processing.**
 - **Wingie mode.** `instrument wingie` at the top of a dream, and it plays on a Wingie2 running the
