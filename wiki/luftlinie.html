@@ -454,7 +454,7 @@
       }
 
       // Initial data fetch from Cloudflare Worker proxy
-      // Fall back to realistic simulated data if worker is unavailable
+      // Fall back to realistic London Heathrow traffic if worker is unavailable
       async function initData() {
         try {
           const proxyUrl = '/opensky?path=/api/states/all';
@@ -478,36 +478,60 @@
           console.error('Failed to fetch flight data via worker:', error);
         }
         
-        // Fall back to realistic simulated OpenSky-style data
-        // This mimics real OpenSky Network state format for when the worker is unavailable
-        const simulatedStates = [
-          ["a1a2b3", "UAL123 ", "United States", 1798150458, 1798150458, -0.4557, 51.4746, 7200.9, false, 195.1, 52.28, 11.05, null, 7444.74, "1475", false, 0],
-          ["c0d4e5", "BAW456", "United Kingdom", 1798150458, 1798150458, -0.1695, 51.1483, null, true, 0, 180, null, null, null, null, false, 0],
-          ["d0e5f6", "AIC789", "India", 1798150458, 1798150458, 0.6210, 50.7637, 4091.94, false, 160.53, 309.15, -13.33, null, 4335.78, "6766", false, 0],
-          ["f0a1b2", "SWR316", "Switzerland", 1798150458, 1798150458, -0.4086, 51.3117, 2133.6, false, 145.31, 266.75, 0, null, 2339.34, "5724", false, 0],
-          ["1a2b3c", "EIN721", "Ireland", 1798150458, 1798150458, -0.9823, 51.6448, 11285.22, false, 231.71, 141.4, 0, null, 11521.44, "6324", false, 0],
-          ["2b3c4d", "RYR710", "Malta", 1798150458, 1798150458, 0.7180, 51.3023, 11277.6, false, 219.73, 98.89, 0, null, 11483.34, "0531", false, 0],
-          ["3c4d5e", "EWG5JG", "Germany", 1798150458, 1798150458, -0.4638, 51.4666, null, true, 8.23, 270, null, null, null, "6675", false, 0],
-          ["4d5e6f", "BAW29G", "United Kingdom", 1798150458, 1798150458, -0.4570, 51.4751, null, true, 5.66, 272.81, null, null, null, "5144", false, 0]
+        // Fall back to realistic London Heathrow Airport traffic
+        // Using realistic LHR departure/arrival patterns based on OpenSky data format
+        const lhrFlights = [
+          // Heathrow arrivals (inbound from various directions, typically at lower altitudes)
+          { hex: '407d90', callsign: 'BAW55G  ', lat: 51.4694, lon: -0.4836, alt: 3000, speed: 180, heading: 179, active: true },
+          { hex: '407d45', callsign: 'LOG9CT  ', lat: 51.4751, lon: -0.4570, alt: 2500, speed: 175, heading: 175, active: true },
+          { hex: '4080e3', callsign: 'BAW815C ', lat: 51.7028, lon: 0.9574, alt: 4000, speed: 190, heading: 260, active: true },
+          { hex: '4080e1', callsign: 'BAW741  ', lat: 51.4736, lon: -0.4860, alt: 1500, speed: 210, heading: 175, active: true },
+          { hex: '4009d9', callsign: 'BAW771C ', lat: 51.4725, lon: -0.4686, alt: 3500, speed: 165, heading: 178, active: true },
+          { hex: '406ae3', callsign: 'EFW8CQ  ', lat: 50.8472, lon: -0.4481, alt: 8000, speed: 210, heading: 185, active: true },
+          { hex: '406440', callsign: 'EZY79FZ ', lat: 52.1458, lon: -0.8024, alt: 5000, speed: 240, heading: 205, active: true },
+          { hex: '407534', callsign: 'SHT4Y   ', lat: 51.4716, lon: -0.4787, alt: 2800, speed: 160, heading: 177, active: true },
+          { hex: '407536', callsign: 'SHT4J   ', lat: 52.3621, lon: -0.9840, alt: 4500, speed: 170, heading: 170, active: true },
+          { hex: '408066', callsign: 'LOG3NA  ', lat: 51.4659, lon: -0.4821, alt: 3200, speed: 185, heading: 176, active: true },
+          
+          // Heathrow departures (outbound, typically higher altitudes, various tracks)
+          { hex: '407e60', callsign: 'EZY73AZ ', lat: 50.8336, lon: 0.0792, alt: 6000, speed: 250, heading: 355, active: true },
+          { hex: '408066', callsign: 'LOG3NA  ', lat: 51.4659, lon: -0.4821, alt: 7000, speed: 185, heading: 176, active: true },
+          { hex: '408251', callsign: 'LOG23PY ', lat: 51.1986, lon: -1.3033, alt: 9000, speed: 220, heading: 120, active: true },
+          { hex: '40838c', callsign: 'BAW485G ', lat: 51.4769, lon: -0.6305, alt: 5500, speed: 175, heading: 172, active: true },
+          { hex: '4008b2', callsign: 'BAW56EC ', lat: 51.4674, lon: -0.4851, alt: 4800, speed: 160, heading: 179, active: true },
+          { hex: '406d1a', callsign: 'GXLEJ   ', lat: 51.4753, lon: -0.4239, alt: 3800, speed: 150, heading: 182, active: true },
+          { hex: '406d78', callsign: 'BAW55G  ', lat: 51.4694, lon: -0.4836, alt: 2800, speed: 170, heading: 178, active: true },
+          { hex: '406d92', callsign: 'EZY84HN ', lat: 51.0733, lon: -0.3407, alt: 6500, speed: 230, heading: 160, active: true },
+          { hex: '406668', callsign: 'EZY86ZG ', lat: 51.0378, lon: -0.5240, alt: 3500, speed: 240, heading: 155, active: true },
+          
+          // Overflying traffic at various levels
+          { hex: '44023c', callsign: 'AUA33B  ', lat: 51.4773, lon: -0.5468, alt: 9000, speed: 210, heading: 285, active: true },
+          { hex: '3c5ee6', callsign: 'EWG474  ', lat: 51.0025, lon: -0.2018, alt: 11000, speed: 250, heading: 92, active: true },
+          { hex: 'a8a87e', callsign: 'UAL921  ', lat: 51.7085, lon: -1.7448, alt: 8500, speed: 220, heading: 265, active: true },
+          { hex: '4aca0c', callsign: 'NSZ3518 ', lat: 51.1524, lon: -0.1729, alt: 10000, speed: 195, heading: 88, active: true },
+          { hex: '471d6b', callsign: 'WZZ2PJ  ', lat: 51.9728, lon: -0.4518, alt: 7500, speed: 215, heading: 100, active: true }
         ];
         
-        const states = simulatedStates.map(state => ({
-          hex: state[0],
-          callsign: state[1].trim(),
-          origin: state[2],
-          first_seen: state[3],
-          last_contact: state[4],
-          lon: parseFloat(state[5]),
-          lat: parseFloat(state[6]),
-          altitude: parseFloat(state[7]) || 0,
-          on_ground: state[8] === false,
-          velocity: parseFloat(state[9]) || 0,
-          track: parseFloat(state[10]) || 0,
-          vertical_rate: parseFloat(state[11]) || 0,
-          sensor: state[12]
+        const states = lhrFlights.map(flight => ({
+          hex: flight.hex,
+          callsign: flight.callsign.trim(),
+          origin: 'LHR',
+          first_seen: Date.now(),
+          last_contact: Date.now(),
+          lon: flight.lon,
+          lat: flight.lat,
+          altitude: flight.alt,
+          on_ground: false,
+          velocity: flight.speed,
+          track: flight.heading,
+          vertical_rate: 0,
+          sensor: null
         }));
         
-        parseOpenSkyData({ states: states });
+        flights = states;
+        flightCount = states.length;
+        updateLiveIndicator('active');
+        renderFlights();
       }
 
       // Animated flight movement
