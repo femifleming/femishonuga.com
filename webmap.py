@@ -2,10 +2,12 @@
 """Run inside your site folder:  python3 webmap.py
 Scans every .html page, writes webmap.html, serves it and opens your browser.
 Options: --no-serve (just write the file), --skip folder1,folder2"""
-import argparse, functools, http.server, json, math, os, posixpath, re, subprocess, webbrowser
+import argparse, sys, time, urllib.request, shutil, tempfile, functools, http.server, json, math, os, posixpath, re, subprocess, webbrowser
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, wait
+from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, urljoin
 
 
 class Page(HTMLParser):
@@ -79,6 +81,160 @@ def check_css(skip, domain):
                 if kind == "int" and not exists(target): CSS_MISSING.append([f, target])
 
 
+def progress(label, items, work):
+    """Run work(item) on 6 threads, drawing a bar with elapsed time. Waits as long as it takes."""
+    start, live = time.time(), sys.stdout.isatty()
+    pool = ThreadPoolExecutor(6)
+    jobs = {pool.submit(work, item): item for item in items}
+    left = set(jobs)
+    try:
+        while True:
+            _, left = wait(left, timeout=0.5)
+            done = len(jobs) - len(left)
+            mins, secs = divmod(int(time.time() - start), 60)
+            bar = "#" * (24 * done // max(1, len(jobs))) if jobs else "#" * 24
+            waiting = ", ".join(jobs[j].split("//")[-1].strip("/").split("/")[-1] for j in jobs if j.running())
+            line = f"{label} [{bar:-<24}] {done}/{len(jobs)} {mins}:{secs:02d} {waiting}"
+            if live: print("\r" + line[:shutil.get_terminal_size().columns - 1] + "\033[K", end="", flush=True)
+            if not left: break
+    except KeyboardInterrupt:
+        print("\nStopped."); os._exit(130)
+    print() if live else print(line)
+    pool.shutdown()
+    return {item: job.result() for job, item in jobs.items()}
+
+
+# ---- webring: every site listed in webring.html, visited to see who links to whom
+class Ring(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sites, self.section, self.text, self.item, self.field = [], "Webring", "", None, None
+        self.listing = False
+
+    def handle_starttag(self, t, attrs):
+        href = dict(attrs).get("href") or ""
+        if t in ("ol", "ul"): self.listing = True
+        if t == "li": self.item = None
+        if t == "a" and self.listing and self.lasttag in ("li", "a") and href.startswith("http"):
+            self.item = dict(url=href, name="", tag="", section=self.section); self.sites.append(self.item); self.field = "name"
+        elif t == "p":
+            self.text = ""; self.field = "tag" if dict(attrs).get("class") == "append" else "section"
+
+    def handle_endtag(self, t):
+        if t in ("ol", "ul"): self.listing, self.item = False, None
+        if t == "p" and self.field == "section" and self.text.strip().endswith(":"): self.section = self.text.strip(" :\n\t")
+        if t in ("a", "p"): self.field = None
+
+    def handle_data(self, d):
+        if self.field == "section": self.text += d
+        elif self.field and self.item: self.item[self.field] += d.strip()
+
+
+def visit(address):
+    def get(u):
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (webmap)"})
+        with urllib.request.urlopen(req, timeout=60) as res: return res.read(600_000).decode("utf-8", "replace")
+    try: page = get(address)
+    except Exception: return dict(up=False, title="", about="", links=[])
+    links = [urljoin(address, h) for h in re.findall(r"""href=["']([^"'#]+)""", page)]
+    host = urlsplit(address).netloc
+    for extra in [u for u in links if urlsplit(u).netloc == host and re.search(r"webring|links|friends", u, re.I)][:3]:
+        try: links += [urljoin(extra, h) for h in re.findall(r"""href=["']([^"'#]+)""", get(extra))]
+        except Exception: pass
+    title = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+    about = re.search(r"""<meta[^>]+name=["']description["'][^>]+content=["']([^"'>]*)""", page, re.I)
+    return dict(up=True, title=unescape(" ".join(title[1].split()))[:100] if title else "",
+                about=unescape(about[1])[:300] if about else "", links=links)
+
+
+def webring(own):
+    if not os.path.exists("webring.html"): return dict(sites=[], edges=[])
+    parser = Ring()
+    with open("webring.html", encoding="utf-8", errors="replace") as fh: parser.feed(fh.read())
+    first = {}
+    for s in parser.sites: first.setdefault(s["url"], s)
+    sites = list(first.values())
+    found = progress("Webring", [s["url"] for s in sites], visit)
+    def key(u): return urlsplit(u).netloc.lower().removeprefix("www.") + (urlsplit(u).path if "/~" in u else "")
+    edges = []
+    for i, a in enumerate(sites):
+        info = found[a["url"]]
+        hosts = {urlsplit(u).netloc.lower().removeprefix("www.") for u in info.pop("links")}
+        a.update(info, back=bool(hosts & {own.lower(), "redeel.org"}))
+        edges += [[i, j] for j, b in enumerate(sites) if i != j and key(b["url"]).split("/")[0] in hosts
+                  and key(b["url"]).split("/")[0] != key(a["url"]).split("/")[0]]
+    return dict(sites=sites, edges=edges)
+
+
+# ---- repo diagrams. The idea (file tree + README -> linked component diagram) follows
+# GitDiagram (MIT, github.com/ahmedkhaleel2004/gitdiagram), but reads the code instead of asking an AI.
+REPO = re.compile(r"github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
+CODE = set("py js mjs ts tsx jsx c h cc cpp hpp rs go swift m java kt lua sh rb scd pd ino dsp v sv css html json yml yaml toml cmake ld s".split())
+VENDOR = {"node_modules", "vendor", "third_party", "build", "dist", "target", "__pycache__"}
+
+
+def read_repo(slug):
+    where = os.path.join(tempfile.gettempdir(), "webmap-repos", slug.replace("/", "__"))
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    def git(*args):
+        return subprocess.run(["git", "-c", "credential.helper=", *args],  # anonymous: public repos only
+                               capture_output=True, text=True, env=env, check=True).stdout.strip()
+    try:
+        if os.path.isdir(where):
+            try: git("-C", where, "pull", "-q", "--ff-only")
+            except subprocess.SubprocessError: shutil.rmtree(where, ignore_errors=True)
+        if not os.path.isdir(where): git("clone", "-q", "--depth", "1", f"https://github.com/{slug}", where)
+        branch = git("-C", where, "rev-parse", "--abbrev-ref", "HEAD")
+    except (OSError, subprocess.SubprocessError):
+        shutil.rmtree(where, ignore_errors=True)
+        print("\n  could not read repo (private or missing):", slug)
+        return None
+    files, readme, total = {}, "", 0
+    for root, dirs, names in os.walk(where):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in VENDOR]
+        for name in names:
+            full = os.path.join(root, name)
+            if os.path.islink(full): continue  # never follow links out of a repo
+            rel = os.path.relpath(full, where).replace(os.sep, "/")
+            total += 1
+            ext = name.rsplit(".", 1)[-1].lower()
+            if (ext in CODE or name in ("Makefile", "Dockerfile") or ext == "md") and os.path.getsize(full) < 300_000:
+                with open(full, encoding="utf-8", errors="replace") as fh: text = fh.read()
+                if rel.lower() == "readme.md": readme = " ".join(re.sub(r"!\[[^\]]*\]\([^)]*\)|\|[-| :]*|<[^>]+>|[#*`>\[\]]|\(http\S+\)", " ", text).split())[:700]
+                if ext != "md": files[rel] = text
+    by_name = {}
+    for f in files:
+        base = posixpath.basename(f)
+        for key in (base, base.rsplit(".", 1)[0]): by_name.setdefault(key, []).append(f)
+    links = set()
+    for f, text in files.items():
+        refs = re.findall(r"[\w-]+\.[A-Za-z]{1,5}\b", text)
+        for line in re.findall(r"^\s*(?:from|import|#include|use|mod|source|require)\b.*|require\(.*?\)|from ['\"].*?['\"]", text, re.M):
+            refs += re.findall(r"[\w-]+(?:\.h\b)?", line)
+        for ref in set(refs):
+            hits = [h for h in by_name.get(ref, []) if h != f]
+            if hits: links.add((f, max(hits, key=lambda h: len(posixpath.commonprefix([h, f])))))
+    def weight(f):
+        entry = posixpath.basename(f).split(".")[0].lower() in ("main", "index", "app", "lib", "makefile", "setup", "cli")
+        return 3 * sum(f in pair for pair in links) + min(files[f].count("\n") / 100, 8) + 6 * entry
+    keep = sorted(files, key=weight, reverse=True)[:30]
+    at = {f: i for i, f in enumerate(keep)}
+    nodes = [dict(path=f, group=f.rsplit("/", 1)[0] if "/" in f else "root", lines=files[f].count("\n") + 1,
+                  symbols=list(dict.fromkeys(re.findall(
+                      r"^\s*(?:(?:export|pub|async|static)\s+)*(?:def|class|function|fn|func|struct|(?:void|int|float|bool)\s)\s*\*?([A-Za-z_]\w+)",
+                      files[f], re.M) + (re.findall(r"^(?!(?:else|return|if|for|while|switch)\b)[A-Za-z_][\w:<>]*[ \t\*&]+(?:[\w]+[ \t\*&]+)*([A-Za-z_][\w:]*)[ \t]*\([^;{}()]*\)[ \t\n]*(?:const[ \t\n]*)?\{", files[f], re.M)
+                      if f.rsplit(".", 1)[-1] in ("c", "h", "cc", "cpp", "hpp", "ino") else [])))[:8]) for f in keep]
+    return dict(slug=slug, branch=branch, total=total, readme=readme, nodes=nodes,
+                edges=[[at[a], at[b]] for a, b in links if a in at and b in at])
+
+
+def add_repos(nodes, own):
+    wanted = sorted({r for n in nodes for r in n["repos"] if r.split("/")[1].lower() != own.lower()})
+    found = {k: v for k, v in progress("Repos  ", wanted, read_repo).items() if v}
+    for n in nodes: n["repos"] = [r for r in n["repos"] if r in found]
+    return found
+
+
 def scan(skip):
     domain = open("CNAME").read().strip().removeprefix("www.") if os.path.exists("CNAME") else ""
     check_css(skip, domain)
@@ -104,7 +260,8 @@ def scan(skip):
         img = next((t for k, t in (resolve(f, s, domain) for s in p.imgs) if k == "int" and os.path.isfile(t)), "")
         text = re.sub(r"\s+", " ", " ".join(p.text))
         missing = sorted({t for k, t in (resolve(f, x, domain) for x in p.imgs) if k == "int" and not exists(t)})
-        nodes.append(dict(missing=missing, path=f, title=" ".join(p.title.split()) or posixpath.basename(f),
+        repos = sorted({f"{m[1]}/{m[2].removesuffix('.git')}" for m in map(REPO.search, ext) if m})
+        nodes.append(dict(repos=repos, missing=missing, path=f, title=" ".join(p.title.split()) or posixpath.basename(f),
             group=f.split("/")[0] if "/" in f else "root", text=text[:12000], words=len(text.split()),
             heads=[[l, " ".join(h.split())] for l, h in zip(p.levels, p.heads) if h.strip()][:40], media=p.media,
             pics=list(dict.fromkeys(t for k, t in (resolve(f, x, domain) for x in p.imgs) if k == "int" and os.path.isfile(t)))[:24], imgs=len(p.imgs), img=img,
@@ -215,9 +372,16 @@ section img{width:84px;height:84px;object-fit:cover;margin:0 6px 6px 0}
 #time{bottom:56px;right:345px;display:flex;gap:10px;align-items:center}#time input{flex:1;accent-color:#fff}#health[hidden],#time[hidden]{display:none}
 .n.sick{outline:3px dashed #fff;outline-offset:3px}
 .mobile #health{top:110px;right:10px;width:auto;max-height:45vh}.mobile #time{right:10px;bottom:calc(130px + env(safe-area-inset-bottom));flex-wrap:wrap}
+#repo{position:fixed;inset:0;z-index:9;background:#000;animation:pop .35s ease-out}#repo[hidden]{display:none}
+#repo>svg{width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#rbar,#rinfo{position:absolute;left:10px;right:10px;background:#000;border:1px solid #444;padding:8px 10px}#rbar{top:calc(8px + env(safe-area-inset-top))}
+#rinfo{bottom:calc(8px + env(safe-area-inset-bottom));max-height:30vh;overflow:auto}#repo a{color:#fff}#rbar button{margin-right:8px;min-height:34px}
+#repo svg text{fill:#fff;font:13px 'Times New Roman',serif}#repo svg .sub{fill:#999;font-size:10px}#repo .deep{opacity:0;transition:opacity .3s}#repo .near .deep{opacity:1}#repo .near .far{opacity:0}
+#repo .box{fill:#000;stroke:#fff}#repo .grp{fill:none;stroke:#555;stroke-dasharray:4 4}#repo .file{cursor:pointer}#repo .file:hover .box{stroke-width:3}
+#repo path.wire{fill:none;stroke:#fff;opacity:.3;stroke-dasharray:6 5;animation:flow 1.2s linear infinite}#repo path.wire.on{opacity:1;stroke-width:2}@keyframes flow{to{stroke-dashoffset:-22}}
 </style>
 <canvas></canvas><div id="nodes"></div>
-<header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><button id="hb">Health (H)</button><button id="tb">Timeline (T)</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
+<header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><button id="wb">Webring (W)</button><button id="hb">Health (H)</button><button id="tb">Timeline (T)</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
 <div id="full" hidden></div>
 <footer><button id="fit">Fit all (0)</button><span id="status">Scroll or pinch to zoom, drag to pan, click to pin, double-click to open.</span></footer>
 <script>
@@ -251,6 +415,7 @@ const go=(t,a)=>a.length?`<h3>${t}</h3>`+a.slice(0,4).map(([i,l])=>`<div class="
 const words=(n,c)=>bars(n.top.slice(0,c).map(([w,v])=>[w,v,n.top[0][1]]));
 function html(n,m){if(m=='dot')return'';if(m=='chip'||m=='row')return`<b><small>${n.code}</small> ${esc(n.title)}${m=='row'?` <small>Σ ${score(n)}</small>`:''}</b>${spark(n)}`;
  let h=`<em>Σ ${score(n)}</em><small>${n.code} · ${esc(n.path)}</small><b>${esc(n.title)}</b><p>${esc(n.text.slice(0,m=='card'?170:240))||'No text on this page.'}</p><small>${n.in.length} links in, ${n.out.length} out, ${n.words} words</small><div class="bar"><i style="width:${n.deg/maxDeg*100}%"></i></div>`;
+ if(n.repos.length)h+=`<small>Repo diagram inside (${n.repos.length})</small><br>`;
  if(m=='card')return h+`<small>Keep zooming for more</small>`;
  h+=bars(metrics(n).slice(2))+`<h3>Frequent words</h3>`+words(n,m=='rich'?3:5);
  if(m=='rich')return h+`<small>${n.updated?'Updated '+n.updated:''}</small>`;
@@ -276,7 +441,7 @@ function layout(m){mode=m;const v=N.filter(n=>!gone(n));N.forEach(n=>n.ox=0);
 let ac,noise,sound=true,tooth=null,lastTick=0;
 function unlock(){ac??=new AudioContext;if(ac.state=='suspended')ac.resume()}
 ['pointerdown','keydown','touchend','click'].forEach(t=>addEventListener(t,unlock,true));
-function ratchet(t){const s=Math.floor(Math.log(k)/.05);if(tooth!==null&&s!=tooth&&sound&&ac?.state=='running'&&t-lastTick>22){lastTick=t;
+function ratchet(t,v=k){const s=Math.floor(Math.log(v)/.05);if(tooth!==null&&s!=tooth&&sound&&ac?.state=='running'&&t-lastTick>22){lastTick=t;
  if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.022,ac.sampleRate);const d=noise.getChannelData(0);d.forEach((_,i)=>d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.12)))}
  const now=ac.currentTime,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),vol=ac.createGain(),o=ac.createOscillator(),ov=ac.createGain();
  src.buffer=noise;src.playbackRate.value=.9+Math.random()*.2;bp.type='bandpass';bp.Q.value=4;bp.frequency.value=1500+500*Math.log(k+1)+(s&1)*350;vol.gain.value=.5;src.connect(bp).connect(vol).connect(ac.destination);src.start();
@@ -300,7 +465,7 @@ function frame(t){
  N.forEach(n=>{n.x+=(n.tx-n.x)*ease*.6;n.y+=(n.ty-n.y)*ease*.6});
  if(tz){const nk=k+(tz-k)*ease,a=ax-innerWidth/2,b=ay-innerHeight/2;cx+=a/k-a/nk;cy+=b/k-b/nk;k=nk;if(Math.abs(tz-k)<.001)tz=null}
  if(!pts.size){cx-=vx/k;cy-=vy/k;const f=Math.exp(-dt/220);vx*=f;vy*=f}
- ratchet(t);if(mode=='spectra'){k=Math.max(.8,k);cx=0}
+ if(!repo)ratchet(t);if(mode=='spectra'){k=Math.max(.8,k);cx=0}
  if(goal){k+=(goal.k-k)*ease;cx+=(goal.x-cx)*ease;cy+=(goal.y-cy)*ease;if(Math.abs(goal.k-k)<.01&&Math.hypot(goal.x-cx,goal.y-cy)<1)goal=null}
  const d=Math.min(2,devicePixelRatio),W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px'}
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
@@ -341,7 +506,7 @@ function show(n){document.body.append(brain);const from=n.el.getBoundingClientRe
  const list=(t,a)=>a.length?`<section><h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join('')+'</section>':'';
  const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
  const tiles=[['Words',n.words],['Minutes to read',Math.ceil(n.words/220)],['Links in',n.in.length],['Links out',n.out.length],['Images',n.imgs],['Audio or video',n.media],['Clicks from home',n.hops??'none'],['Commits',n.edits],['First commit',n.born||'none'],['Last commit',n.updated||'none'],['Size in KB',(n.size/1024).toFixed(1)],['Broken links',n.broken.length]];
- el.innerHTML=`<div><button id="back">Back to map${mobile?'':' (Esc)'}</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a> <button id="share">Copy link</button>
+ el.innerHTML=`<div><button id="back">Back to map${mobile?'':' (Esc)'}</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a> <button id="share">Copy link</button>${n.repos.map(x=>` <button class="dive" data-r="${esc(x)}">Zoom into repo: ${esc(x.split('/')[1])}</button>`).join('')}
  <section class="tiles">${tiles.map(([l,v])=>`<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</section>
  ${sec('Page profile',radar(n))}${sec('Frequent words',words(n,10))}
  ${sec('Outline',n.heads.map(([l,h])=>`<div style="padding-left:${(l-1)*14}px">${esc(h)}</div>`).join(''))}
@@ -352,10 +517,11 @@ function show(n){document.body.append(brain);const from=n.el.getBoundingClientRe
  el.querySelectorAll('section').forEach((x,i)=>x.style.animationDelay=i*70+'ms');
  const to=el.getBoundingClientRect();if(from.width&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{clipPath:`inset(${Math.max(0,from.top-to.top)}px ${Math.max(0,to.right-from.right)}px ${Math.max(0,to.bottom-from.bottom)}px ${Math.max(0,from.left-to.left)}px)`},{clipPath:'inset(0px 0px 0px 0px)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
  setHash('#'+url(n.path));
+ el.querySelectorAll('.dive').forEach(b=>b.onclick=()=>openRepo(b.dataset.r));
  $('#share').onclick=e=>navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Copied',()=>e.target.textContent=location.href);
  $('#back').onclick=close;if(mobile)$('#back').after(brain);learn(n);el.querySelectorAll('.row').forEach(b=>b.onclick=()=>show(N[b.dataset.i]))}
-function close(){if(!open)return;document.body.append(brain);document.body.classList.remove('reading');open=null;$('#full').hidden=true;setHash('');goal={k:2,x:sel.tx,y:sel.ty}}
-function zoom(f,x,y){if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3.2,Math.max(.05,(tz||k)*f));
+function close(){if(!open)return;closeRepo();document.body.append(brain);document.body.classList.remove('reading');open=null;$('#full').hidden=true;setHash('');goal={k:2,x:sel.tx,y:sel.ty}}
+function zoom(f,x,y){if(open&&f>1&&open.repos.length){openRepo(open.repos[0]);return}if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3.2,Math.max(.05,(tz||k)*f));
  if(f>1&&tz>2.7){const n=N.filter(n=>!gone(n)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
 function fit(){close();sel=null;const v=N.filter(n=>!gone(n));if(!v.length)return;
  if(mode=='spectra'){tz=null;goal={x:0,y:(innerHeight/2-90),k:1};return}tz=null;const X=v.map(n=>n.tx),Y=v.map(n=>n.ty),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
@@ -367,7 +533,7 @@ function fit(){close();sel=null;const v=N.filter(n=>!gone(n));if(!v.length)retur
   goal=tz=null;vx=vy=0;cy=Math.min(last,Math.max(0,cy+step/(k*(mobile?1.25:1))));return}
 zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
 const pts=new Map;let multi=false;let moved=0,down=null,last=[0,null];
-addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full,#brain,#health,#time'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
+addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full,#brain,#health,#time,#repo'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else if(down&&mode!='spectra'){down.tx=down.x+=dx/k;down.ty=down.y+=dy/k;if(mode=='stellar')down.home=[down.x,down.y]}
  else{if(down)down.ox=(down.ox||0)+dx;cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
@@ -384,11 +550,11 @@ $('#q').onkeydown=e=>{if(e.key!='Enter'||!q)return;const n=N.find(n=>(n.title+n.
 groups.forEach(name=>{const b=document.createElement('button');b.textContent=name;b.style.borderColor=color(name);b.style.borderStyle=['solid','dashed','dotted'][groups.indexOf(name)%3];b.onclick=()=>{off.has(name)?off.delete(name):off.add(name);b.classList.toggle('off');layout(mode)};$('#legend').append(b,' ')});
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{close();layout(b.dataset.m);fit()});
 $('#flight').onclick=()=>flight(!flying);$('#sfx').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off'};
-$('#full').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(e.deltaY>0)close()}},{passive:false});
+$('#full').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(e.deltaY>0)close();else if(open&&open.repos.length)openRepo(open.repos[0])}},{passive:false});
 addEventListener('wheel',()=>flight(false),{passive:true});
 if(mobile){const t=document.createElement('div');t.id='tools';
  const mk=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();buzz()};return b};
- t.append(mk('+',()=>zoom(1.45,innerWidth/2,innerHeight/2)),mk('−',()=>zoom(.69,innerWidth/2,innerHeight/2)),$('#fit'),mk('Surprise me',()=>{flight(false);hop()}),...document.querySelectorAll('#modes button'),$('#flight'),$('#sfx'),$('#hb'),$('#tb'),$('#legend'));
+ t.append(mk('+',()=>zoom(1.45,innerWidth/2,innerHeight/2)),mk('−',()=>zoom(.69,innerWidth/2,innerHeight/2)),$('#fit'),mk('Surprise me',()=>{flight(false);hop()}),...document.querySelectorAll('#modes button'),$('#flight'),$('#sfx'),$('#wb'),$('#hb'),$('#tb'),$('#legend'));
  $('footer').prepend(t);document.querySelectorAll('#tools button').forEach(b=>b.textContent=b.textContent.replace(/ \(.\)$/,''));
  $('#q').placeholder='Search pages';
  const hint=document.createElement('div');hint.id='toast';hint.textContent='Swipe to browse, pinch to zoom, tap a page, tap it again to open';document.body.append(hint)}
@@ -447,15 +613,66 @@ function toggleHealth(){health=!health;hp.hidden=!health;$('#hb').style.backgrou
  hp.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=N[b.dataset.n];off.delete(n.group);sel=n;tz=null;goal={k:1.6,x:n.tx,y:n.ty}})}
 // ---- timeline
 const days=[...new Set(N.map(n=>n.born).filter(Boolean))].sort();let playing=null;
-tl.innerHTML=`<button id="play">Play</button><input id="scrub" type="range" min="0" max="${Math.max(0,days.length-1)}" aria-label="Date"><span id="day"></span>`;
+tl.innerHTML=`<button id="play">Play</button><button id="loop">Loop: on</button><input id="scrub" type="range" min="0" max="${Math.max(0,days.length-1)}" aria-label="Date"><span id="day"></span>`;
 function setDay(i){const atEnd=i>=days.length-1;until=atEnd?'9999':days[i];$('#scrub').value=i;
  $('#day').textContent=days.length<2?'Needs more git history':`${days[i]}, ${N.filter(n=>(n.born||'9998')<=until).length} pages`;if(mode=='matrix'||mode=='spectra')layout(mode)}
+let looping=true;$('#loop').onclick=e=>{looping=!looping;e.target.textContent='Loop: '+(looping?'on':'off')};
 const stop=()=>{clearInterval(playing);playing=null;$('#play').textContent='Play'};
 $('#scrub').oninput=e=>{stop();setDay(+e.target.value)};
-$('#play').onclick=()=>{if(playing)return stop();let i=+$('#scrub').value;if(i>=days.length-1)i=0;setDay(i);$('#play').textContent='Pause';playing=setInterval(()=>{if(i>=days.length-1)return stop();setDay(++i)},180)};
+$('#play').onclick=()=>{if(playing)return stop();let i=+$('#scrub').value;if(i>=days.length-1)i=0;setDay(i);$('#play').textContent='Pause';let hold=0;playing=setInterval(()=>{if(i<days.length-1){hold=0;return setDay(++i)}if(!looping)return stop();if(++hold>8)setDay(i=0)},180)};
 function toggleTime(){tl.hidden=!tl.hidden;$('#tb').style.background=tl.hidden?'':'#555';stop();if(tl.hidden){until='9999';layout(mode)}else{close();fit();setDay(Math.max(0,days.length-1))}}
+$('#wb').onclick=openRing;addEventListener('keydown',e=>{if(e.target.id!='q'&&!e.metaKey&&!e.ctrlKey&&e.key=='w')openRing()});
 $('#hb').onclick=toggleHealth;$('#tb').onclick=toggleTime;
 addEventListener('keydown',e=>{if(e.target.id=='q'||e.metaKey||e.ctrlKey)return;if(e.key=='h')toggleHealth();if(e.key=='t')toggleTime()});
+
+// ---- deepest layer: a linked repo as a diagram
+const rp=document.createElement('div');rp.id='repo';rp.hidden=true;document.body.append(rp);
+let repo=null,view={x:0,y:0,z:1},fitZ=1,rmoved=0;const rpts=new Map;
+function closeRepo(){repo=null;rp.hidden=true;rpts.clear()}
+function place(){const g=rp.querySelector('#world');g.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.z})`);g.classList.toggle('near',view.z>1.25)}
+function rzoom(f,x,y){const z=view.z*f;if(z<fitZ*.6)return closeRepo();const nz=Math.min(4,z);view.x=x-(x-view.x)*nz/view.z;view.y=y-(y-view.y)*nz/view.z;view.z=nz;ratchet(performance.now(),nz);place()}
+function openRepo(slug){const R=D.repos[slug];if(!R)return;repo=R;rp.hidden=false;
+ const groups_={};R.nodes.forEach((n,i)=>(groups_[n.group]??=[]).push(i));const pos=[];let boxes='';
+ // wrap big folders into a grid, then pack the folder boxes into rows shaped like the screen
+ const G=Object.entries(groups_).map(([name,a])=>{const c=Math.ceil(Math.sqrt(a.length*Math.min(1,innerWidth/innerHeight)/2.5))||1;return{name,a,c,w:c*260-20,h:Math.ceil(a.length/c)*92+32}}).sort((p,q)=>q.h-p.h);
+ const limit=Math.max(...G.map(q=>q.w),Math.sqrt(G.reduce((t,q)=>t+(q.w+60)*(q.h+50),0)*innerWidth/innerHeight*1.3));let x0=0,y0=0,row=0,w=0;
+ G.forEach(q=>{if(x0&&x0+q.w>limit){x0=0;y0+=row+50;row=0}
+  boxes+=`<rect class="grp" x="${x0}" y="${y0}" width="${q.w}" height="${q.h}"/><text class="sub" x="${x0+8}" y="${y0+18}">${esc(q.name)}</text>`;
+  q.a.forEach((i,j)=>pos[i]=[x0+10+(j%q.c)*260,y0+28+Math.floor(j/q.c)*92]);w=Math.max(w,x0+q.w);row=Math.max(row,q.h);x0+=q.w+60});
+ const h=y0+row;
+ const wires=R.edges.map(([a,b])=>{const[x,y]=pos[a],[X,Y]=pos[b],right=X>x,x1=x+(right||X==x?220:0),x2=X+(right?0:220),bend=X==x?50:(x2-x1)/2;
+  return`<path class="wire" data-a="${a}" data-b="${b}" d="M${x1} ${y+34}C${x1+bend} ${y+34} ${X==x?x2+bend:x2-bend} ${Y+34} ${x2} ${Y+34}"/>`}).join('');
+ const files=R.nodes.map((n,i)=>{const[x,y]=pos[i],name=n.path.split('/').pop(),c=(a,b,dx,dy)=>`M${a} ${b+dy}v${-dy}h${dx}`;
+  return`<g class="file" data-i="${i}" transform="translate(${x} ${y})"><rect class="box" width="220" height="68"/><path d="${c(3,3,9,9)}${c(217,3,-9,9)}${c(3,65,9,-9)}${c(217,65,-9,-9)}" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="12" y="26">${esc(name.slice(0,30))}</text><text class="sub far" x="12" y="46">${n.lines} lines</text><g class="deep"><text class="sub" x="12" y="42">${n.lines} lines</text><text class="sub" x="12" y="58">${esc(n.symbols.join(', ').slice(0,44))}</text></g></g>`}).join('');
+ const gh='https://github.com/'+slug;
+ stage(boxes+wires+files,`<button id="rback">Back to page (Esc)</button><strong>${esc(slug)}</strong> <small>${R.total} files, ${R.nodes.length} shown, ${R.edges.length} connections</small> <a href="${gh}" target="_blank" rel="noopener">GitHub</a> · <a href="https://gitdiagram.com/${slug}" target="_blank" rel="noopener">AI version on GitDiagram</a>`,esc(R.readme)||'No README.',[0,0,w,h],i=>{const n=R.nodes[i];
+  $('#rinfo').innerHTML=`<strong>${esc(n.path)}</strong> <small>${n.lines} lines</small> <a href="${gh}/blob/${url(R.branch)}/${url(n.path)}" target="_blank" rel="noopener">Read the code</a><div>${esc(n.symbols.join(', '))}</div>`})}
+function stage(body,bar,info,[bx,by,w,h],pick){rp.hidden=false;rpts.clear();
+ rp.innerHTML=`<svg role="img" aria-label="Diagram"><g id="world">${body}</g></svg><div id="rbar">${bar}</div><div id="rinfo">${info}</div>`;
+ const top=innerWidth<700?110:70,room=innerHeight-top-innerHeight*.22;fitZ=Math.min(1.2,(innerWidth-30)/w,room/h);
+ view={z:fitZ,x:(innerWidth-w*fitZ)/2-bx*fitZ,y:top+Math.max(0,(room-h*fitZ)/2)-by*fitZ};place();$('#rback').onclick=closeRepo;
+ const svg=rp.querySelector('svg');svg.onwheel=e=>{e.preventDefault();rzoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)};
+ svg.onpointerdown=e=>{rpts.set(e.pointerId,e);rmoved=0};
+ svg.onpointermove=e=>{const p=rpts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;rmoved+=Math.abs(dx)+Math.abs(dy);rpts.set(e.pointerId,e);
+  const o=[...rpts.entries()].find(q=>q[0]!=e.pointerId)?.[1];if(o)rzoom(Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY)/(Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY)||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2);else{view.x+=dx;view.y+=dy;place()}};
+ svg.onpointercancel=e=>rpts.delete(e.pointerId);
+ svg.onpointerup=e=>{rpts.delete(e.pointerId);if(rmoved>10)return;const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.file');if(!hit)return;const i=+hit.dataset.i;
+  rp.querySelectorAll('.wire').forEach(q=>q.classList.toggle('on',+q.dataset.a==i||+q.dataset.b==i));pick(i)}}
+// ---- webring: you at the top, members around the circle in listed order, extra lines where sites link each other
+function openRing(){const S=D.ring.sites;if(!S.length)return;close();repo=D.ring;
+ // an oval: you at the top, members clockwise in listed order, names outward so they stay readable
+ const n=S.length,right=Math.ceil(n/2),left=n-right,rx=innerWidth<700?100:240,ry=Math.max(260,right*14+20),me=[0,-ry];
+ const at=i=>{if(i<0)return me;const side=i<right?1:-1,j=side>0?i:n-1-i,c=side>0?right:left,y=-ry+(j+1)*2*ry/(c+1);return[side*rx*Math.sqrt(1-(y/ry)**2),y]};
+ const curve=(a,b,cls)=>{const P=at(a),Q=at(b);return`<path class="${cls}" data-a="${a}" data-b="${b}" d="M${P}Q${(P[0]+Q[0])*.15} ${(P[1]+Q[1])*.15} ${Q}"/>`};
+ let body=`<polygon points="${[me,...S.map((q,i)=>at(i))].join(' ')}" fill="none" stroke="#fff" stroke-width="1.5"/>`+D.ring.edges.map(([a,b])=>curve(a,b,'wire')).join('')+S.map((q,i)=>q.back?curve(i,-1,'wire'):'').join('');
+ body+=S.map((q,i)=>{const[x,y]=at(i),side=x<0?-1:1,anchor=side<0?'end':'start',t=(cls,v)=>`<text class="${cls}" x="${side*12}" y="5" text-anchor="${anchor}">${esc(v.slice(0,34))}</text>`;
+  return`<g class="file" data-i="${i}" transform="translate(${x} ${y})"><rect x="${side<0?-230:-8}" y="-13" width="238" height="26" fill="transparent"/><circle class="box" r="5"${q.up?'':' stroke-dasharray="2 2"'}/>${t('far',q.name||q.url)}<g class="deep">${t('',(q.name||q.url)+' · '+(q.tag||q.section))}</g></g>`}).join('');
+ body+=`<circle cx="0" cy="${-ry}" r="9" fill="#fff"/><text x="0" y="${-ry-18}" text-anchor="middle">${esc(D.site)}, you are here</text>`;
+ const back=S.filter(q=>q.back).length;
+ stage(body,`<button id="rback">Back to map (Esc)</button><strong>Webring</strong> <small>${S.length} sites, ${back} link back, ${D.ring.edges.length} links between members</small>`,'Click a site for details, zoom for its category. A dashed dot did not answer when the map was built.',[-rx-240,-ry-40,2*rx+480,2*ry+60],i=>{if(i<0)return;const q=S[i];
+  $('#rinfo').innerHTML=`<strong>${esc(q.name)}</strong> <small>${esc(q.section)} · ${esc(q.tag)}</small> <a href="${esc(q.url)}" target="_blank" rel="noopener">Visit ${esc(q.url)}</a><div>${esc(q.title)}</div><div>${esc(q.about)}</div><small>${!q.up?'Did not answer at build time':q.back?'Links back to you':'No link back found'}</small>`})}
+addEventListener('keydown',e=>{if(repo&&e.key!='Tab'){e.stopImmediatePropagation();if(e.key=='Escape')closeRepo()}},true);
 </script></html>"""
 
 
@@ -463,11 +680,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--no-serve", action="store_true")
     ap.add_argument("--skip", default="")
+    ap.add_argument("--no-repos", action="store_true")
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
     site, nodes, edges = scan(set(args.skip.split(",")))
     if not nodes: raise SystemExit("No .html files here. cd into your site folder first.")
-    data = json.dumps(dict(site=site, nodes=nodes, edges=edges, css=CSS_MISSING)).replace("<", "\\u003c")
+    repos = {} if args.no_repos else add_repos(nodes, site)
+    if args.no_repos:
+        for n in nodes: n["repos"] = []
+    data = json.dumps(dict(ring=webring(site), repos=repos, site=site, nodes=nodes, edges=edges, css=CSS_MISSING)).replace("<", "\\u003c")
     with open("webmap.html", "w", encoding="utf-8") as fh: fh.write(TEMPLATE.replace("__DATA__", data))
     print(f"Wrote webmap.html: {len(nodes)} pages, {len(edges)} links")
     if args.no_serve: return
