@@ -53,8 +53,35 @@ def resolve(src, href, domain):
     return "int", p
 
 
+CSS_MISSING = []
+
+
+@functools.lru_cache(maxsize=None)
+def listing(folder):
+    try: return set(os.listdir(folder or "."))
+    except OSError: return set()
+
+
+def exists(path):
+    parts = path.split("/")
+    return os.path.isfile(path) and all(x in listing("/".join(parts[:i])) for i, x in enumerate(parts))
+
+
+def check_css(skip, domain):
+    for root, dirs, names in os.walk("."):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in skip and d != "node_modules"]
+        for name in names:
+            if not name.endswith(".css"): continue
+            f = posixpath.normpath(posixpath.join(root.replace(os.sep, "/"), name))
+            with open(f, encoding="utf-8", errors="replace") as fh: css = fh.read()
+            for ref in re.findall(r"""url\(\s*['"]?([^'")]+)""", css):
+                kind, target = resolve(f, ref, domain)
+                if kind == "int" and not exists(target): CSS_MISSING.append([f, target])
+
+
 def scan(skip):
     domain = open("CNAME").read().strip().removeprefix("www.") if os.path.exists("CNAME") else ""
+    check_css(skip, domain)
     files = []
     for root, dirs, names in os.walk("."):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in skip and d != "node_modules"]
@@ -76,7 +103,8 @@ def scan(skip):
             elif kind == "int" and t.endswith((".html", ".htm")): broken.append(t)
         img = next((t for k, t in (resolve(f, s, domain) for s in p.imgs) if k == "int" and os.path.isfile(t)), "")
         text = re.sub(r"\s+", " ", " ".join(p.text))
-        nodes.append(dict(path=f, title=" ".join(p.title.split()) or posixpath.basename(f),
+        missing = sorted({t for k, t in (resolve(f, x, domain) for x in p.imgs) if k == "int" and not exists(t)})
+        nodes.append(dict(missing=missing, path=f, title=" ".join(p.title.split()) or posixpath.basename(f),
             group=f.split("/")[0] if "/" in f else "root", text=text[:12000], words=len(text.split()),
             heads=[[l, " ".join(h.split())] for l, h in zip(p.levels, p.heads) if h.strip()][:40], media=p.media,
             pics=list(dict.fromkeys(t for k, t in (resolve(f, x, domain) for x in p.imgs) if k == "int" and os.path.isfile(t)))[:24], imgs=len(p.imgs), img=img,
@@ -87,7 +115,7 @@ def scan(skip):
         if seen[n["title"]] > 1: n["title"] = posixpath.splitext(n["path"])[0].removeprefix("wiki/")
     dates, day = {}, ""
     try:
-        log = subprocess.run(["git", "-c", "core.quotepath=off", "log", "--relative", "--format=@%cs", "--name-only"],
+        log = subprocess.run(["git", "-c", "core.quotepath=off", "log", "--relative", "--no-renames", "--format=@%cs", "--name-only"],
                              capture_output=True, text=True, errors="replace").stdout
     except OSError: log = ""
     for line in log.splitlines():
@@ -182,9 +210,14 @@ section img{width:84px;height:84px;object-fit:cover;margin:0 6px 6px 0}
 #brain.min>:not(#bhead){display:none}#brain.min{width:auto}#bhead{display:flex;gap:8px;justify-content:space-between;align-items:center}#bhead button{width:auto!important;margin:0!important}
 @media(min-width:900px){.desktop.reading #full{right:345px}}
 .mobile #brain{bottom:calc(130px + env(safe-area-inset-bottom))}.mobile #full #brain{position:static;width:100%;margin-top:10px}.mobile #brain button{min-height:40px}
+#health,#time{position:fixed;left:10px;z-index:6;background:#000;border:1px solid #fff;padding:10px}
+#health{top:56px;width:300px;max-height:60vh;overflow:auto}#health button{display:block;width:100%;text-align:left;margin-top:4px}#health h3{margin-top:10px}
+#time{bottom:56px;right:345px;display:flex;gap:10px;align-items:center}#time input{flex:1;accent-color:#fff}#health[hidden],#time[hidden]{display:none}
+.n.sick{outline:3px dashed #fff;outline-offset:3px}
+.mobile #health{top:110px;right:10px;width:auto;max-height:45vh}.mobile #time{right:10px;bottom:calc(130px + env(safe-area-inset-bottom));flex-wrap:wrap}
 </style>
 <canvas></canvas><div id="nodes"></div>
-<header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
+<header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><button id="hb">Health (H)</button><button id="tb">Timeline (T)</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
 <div id="full" hidden></div>
 <footer><button id="fit">Fit all (0)</button><span id="status">Scroll or pinch to zoom, drag to pan, click to pin, double-click to open.</span></footer>
 <script>
@@ -193,7 +226,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const url=p=>p.split('/').map(encodeURIComponent).join('/');
 const groups=[...new Set(N.map(n=>n.group))],PAL=['#ffffff','#c4c4c4','#969696','#e2e2e2','#adadad','#808080','#d2d2d2','#bbbbbb'];
 const color=g=>PAL[groups.indexOf(g)%PAL.length];
-const off=new Set;let k=1,cx=0,cy=0,sel=null,hov=null,open=null,q='',goal=null;
+const off=new Set;let until='9999',health=false;const gone=n=>off.has(n.group)||(n.born||'9998')>until,bad=n=>n.broken.length||n.missing.length||(!n.in.length&&n.path!='index.html');let k=1,cx=0,cy=0,sel=null,hov=null,open=null,q='',goal=null;
 N.forEach((n,i)=>{const g=groups.indexOf(n.group)/groups.length*6.283,r=40*Math.sqrt(i);
  n.x=Math.cos(g)*600+Math.cos(i*2.4)*r;n.y=Math.sin(g)*600+Math.sin(i*2.4)*r;n.in=[];n.out=[]});
 E.forEach(([a,b,l])=>{N[a].out.push([b,l]);N[b].in.push([a,l])});
@@ -230,7 +263,7 @@ function radar(n){const m=metrics(n),P=(i,r)=>[130+Math.cos(i*1.2566-1.5708)*r,9
 // layouts
 N.forEach(n=>{n.home=[n.x,n.y];n.tx=n.x;n.ty=n.y});
 let mode='stellar';
-function layout(m){mode=m;const v=N.filter(n=>!off.has(n.group));N.forEach(n=>n.ox=0);
+function layout(m){mode=m;const v=N.filter(n=>!gone(n));N.forEach(n=>n.ox=0);
  if(m=='spectra')ranked.filter(n=>v.includes(n)).forEach((n,i)=>{n.tx=0;n.ty=i*40});
  if(m=='stellar')N.forEach(n=>[n.tx,n.ty]=n.home);
  if(m=='matrix'){let row=0;groups.forEach(name=>{const a=v.filter(n=>n.group==name);a.forEach((n,i)=>{n.tx=(i%12)*300;n.ty=row+Math.floor(i/12)*280});if(a.length)row+=Math.ceil(a.length/12)*280+160})}
@@ -251,8 +284,8 @@ function ratchet(t){const s=Math.floor(Math.log(k)/.05);if(tooth!==null&&s!=toot
  if(tooth!==null&&s!=tooth)buzz();tooth=s}
 // flight: tour along real links
 let flying=null;const seen=[];
-function hop(){const next=(sel?sel.out.concat(sel.in).map(e=>N[e[0]]):N).filter(n=>!off.has(n.group)&&!seen.includes(n));
- const n=next[Math.random()*next.length|0]||N[Math.random()*N.length|0];if(off.has(n.group))return;sel=n;seen.push(n);if(seen.length>15)seen.shift();tz=null;goal={k:1.3,x:n.tx,y:n.ty};$('#status').textContent='Flying: '+n.path}
+function hop(){const next=(sel?sel.out.concat(sel.in).map(e=>N[e[0]]):N).filter(n=>!gone(n)&&!seen.includes(n));
+ const n=next[Math.random()*next.length|0]||N[Math.random()*N.length|0];if(gone(n))return;sel=n;seen.push(n);if(seen.length>15)seen.shift();tz=null;goal={k:1.3,x:n.tx,y:n.ty};$('#status').textContent='Flying: '+n.path}
 function flight(on){clearInterval(flying);flying=null;if(on){close();hop();flying=setInterval(hop,2600)}$('#flight').style.background=on?'#555':''}
 let tz=null,ax=0,ay=0,vx=0,vy=0,prev=0;
 const mobile=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100;
@@ -272,12 +305,12 @@ function frame(t){
  const d=Math.min(2,devicePixelRatio),W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px'}
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
  g.fillStyle='#ffffff18';const s=60*k<20?120:60*k;for(let x=(W/2-cx*k)%s;x<W;x+=s)for(let y=(H/2-cy*k)%s;y<H;y+=s)g.fillRect(x,y,1.5,1.5);
- const spec=mode=='spectra',vis=N.filter(n=>!off.has(n.group));let mid=null,extra=0;
+ const spec=mode=='spectra',vis=N.filter(n=>!gone(n));let mid=null,extra=0;
  if(spec){N.forEach(n=>n.py=(n.y-cy)*k*(mobile?1.25:1)+H/2);mid=vis.reduce((a,b)=>!a||Math.abs(b.py-H/2)<Math.abs(a.py-H/2)?b:a,null);
   const st=k<.95?'row':k<1.45?'card':k<1.95?'rich':'dossier';extra=(SIZE[st][1]-SIZE.row[1])/2;
   if(mid){const at=mid.py;mid.form=st;vis.forEach(n=>{if(n!=mid){n.form='row';n.py+=Math.sign(n.py-at)*extra}})}}
  const f=(spec?hov||mid:hov||sel),near=new Set(f?[f,...f.in.concat(f.out).map(e=>N[e[0]])]:[]);
- E.forEach(([i,j,l],m)=>{const a=N[i],b=N[j];if(off.has(a.group)||off.has(b.group))return;const hot=a==f||b==f;
+ E.forEach(([i,j,l],m)=>{const a=N[i],b=N[j];if(gone(a)||gone(b))return;const hot=a==f||b==f;
   const x=sx(a),y=sy(a),X=sx(b),Y=sy(b);g.beginPath();if(spec){const e=x+SIZE.row[0]/2+5,c=e+Math.min(W/2-230,30+Math.abs(Y-y)*.25);g.moveTo(e,y);g.bezierCurveTo(c,y,c,Y,X+SIZE.row[0]/2+5,Y)}else{g.moveTo(x,y);g.lineTo(X,Y)}
   g.strokeStyle=color(a.group)+(spec?(hot?'70':'08'):hot?'ff':f?'10':'38');g.lineWidth=hot?1.8:1;g.stroke();
   if(hot&&!spec){const p=matchMedia('(prefers-reduced-motion:reduce)').matches?.5:(t/1800+m*.13)%1;
@@ -291,12 +324,12 @@ function frame(t){
  const want=k<.35?'dot':k<.95?'chip':k<1.45?'card':k<1.95?'rich':'dossier',placed=[];
  const rank=n=>(n==f?1e6:0)+(near.has(n)?1e4:0)+(k<1.1?n.deg*50:0)-Math.hypot(sx(n)-W/2,sy(n)-H/2)/10;
  [...N].sort((a,b)=>rank(b)-rank(a)).forEach(n=>{const x=sx(n),y=sy(n);
-  if(off.has(n.group)||x<-200||x>W+200||y<-200||y>H+200){n.el.style.display='none';return}
+  if(gone(n)||x<-200||x>W+200||y<-200||y>H+200){n.el.style.display='none';return}
   let m,r,st=spec?-1:ORDER.indexOf(want);if(spec){m=n.form;const[w,h]=SIZE[m==='row'?'row':m];r=[x-w/2,y-h/2,w,h]}if(!spec&&n==f&&k>.35)st=Math.max(st,2);
   for(;st>=0;st--){m=ORDER[st];const[w,h]=SIZE[m];r=[x-w/2,y-h/2,w,h];if(!st||n==f||!placed.some(p=>r[0]<p[0]+p[2]+4&&r[0]+w+4>p[0]&&r[1]<p[1]+p[3]+4&&r[1]+h+4>p[1]))break}
   if(m!='dot')placed.push(r);
   if(n.drawn!=m){n.drawn=m;n.el.innerHTML=html(n,m)}
-  n.el.title=n.title;n.el.className=`n ${m}${n==sel?' sel':''}${n==f||n==mid?' hero':''}${!match(n)||(f&&!near.has(n))?' dim':''}`;
+  n.el.title=n.title;n.el.className=`n ${m}${n==sel?' sel':''}${n==f||n==mid?' hero':''}${health&&bad(n)?' sick':''}${!match(n)||(f&&!near.has(n))||(health&&!bad(n))?' dim':''}`;
   n.el.style.display='';n.el.style.zIndex=n==f?3:m=='dot'?0:1;n.el.style.translate=`${x}px ${y}px`});
  const c=f||vis.reduce((a,b)=>!a||Math.hypot(sx(b)-W/2,sy(b)-H/2)<Math.hypot(sx(a)-W/2,sy(a)-H/2)?b:a,null),
   msg=c?`${c.group} · ${c.code} ${c.title} · Σ ${score(c)} | ${flying?'flying':c==sel?'pinned':'in focus'} | ${placed.length||vis.length} of ${N.length} pages in view`:'No folders shown';
@@ -308,7 +341,7 @@ function show(n){document.body.append(brain);const from=n.el.getBoundingClientRe
  const list=(t,a)=>a.length?`<section><h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join('')+'</section>':'';
  const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
  const tiles=[['Words',n.words],['Minutes to read',Math.ceil(n.words/220)],['Links in',n.in.length],['Links out',n.out.length],['Images',n.imgs],['Audio or video',n.media],['Clicks from home',n.hops??'none'],['Commits',n.edits],['First commit',n.born||'none'],['Last commit',n.updated||'none'],['Size in KB',(n.size/1024).toFixed(1)],['Broken links',n.broken.length]];
- el.innerHTML=`<div><button id="back">Back to map${mobile?'':' (Esc)'}</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a>
+ el.innerHTML=`<div><button id="back">Back to map${mobile?'':' (Esc)'}</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a> <button id="share">Copy link</button>
  <section class="tiles">${tiles.map(([l,v])=>`<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</section>
  ${sec('Page profile',radar(n))}${sec('Frequent words',words(n,10))}
  ${sec('Outline',n.heads.map(([l,h])=>`<div style="padding-left:${(l-1)*14}px">${esc(h)}</div>`).join(''))}
@@ -318,21 +351,23 @@ function show(n){document.body.append(brain);const from=n.el.getBoundingClientRe
  ${sec('Broken links',n.broken.map(esc).join('<br>'))}${sec('Full text',`<p>${esc(n.text)}</p>`)}</div><iframe sandbox="allow-same-origin" title="Page preview" src="${url(n.path)}"></iframe>`;
  el.querySelectorAll('section').forEach((x,i)=>x.style.animationDelay=i*70+'ms');
  const to=el.getBoundingClientRect();if(from.width&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{clipPath:`inset(${Math.max(0,from.top-to.top)}px ${Math.max(0,to.right-from.right)}px ${Math.max(0,to.bottom-from.bottom)}px ${Math.max(0,from.left-to.left)}px)`},{clipPath:'inset(0px 0px 0px 0px)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
+ setHash('#'+url(n.path));
+ $('#share').onclick=e=>navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Copied',()=>e.target.textContent=location.href);
  $('#back').onclick=close;if(mobile)$('#back').after(brain);learn(n);el.querySelectorAll('.row').forEach(b=>b.onclick=()=>show(N[b.dataset.i]))}
-function close(){if(!open)return;document.body.append(brain);document.body.classList.remove('reading');open=null;$('#full').hidden=true;goal={k:2,x:sel.tx,y:sel.ty}}
+function close(){if(!open)return;document.body.append(brain);document.body.classList.remove('reading');open=null;$('#full').hidden=true;setHash('');goal={k:2,x:sel.tx,y:sel.ty}}
 function zoom(f,x,y){if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz=Math.min(3.2,Math.max(.05,(tz||k)*f));
- if(f>1&&tz>2.7){const n=N.filter(n=>!off.has(n.group)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
-function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.length)return;
+ if(f>1&&tz>2.7){const n=N.filter(n=>!gone(n)).sort((p,q)=>Math.hypot(sx(p)-x,sy(p)-y)-Math.hypot(sx(q)-x,sy(q)-y))[0];if(n&&Math.hypot(sx(n)-x,sy(n)-y)<220)show(n)}}
+function fit(){close();sel=null;const v=N.filter(n=>!gone(n));if(!v.length)return;
  if(mode=='spectra'){tz=null;goal={x:0,y:(innerHeight/2-90),k:1};return}tz=null;const X=v.map(n=>n.tx),Y=v.map(n=>n.ty),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
  goal={x:(a+b)/2,y:(c+d)/2,k:Math.min(1.3,(innerWidth-80)/(b-a+100),(innerHeight-140)/(d-c+100))}}
 [box,cv].forEach(el=>el.addEventListener('wheel',e=>{e.preventDefault();
  // Spectra: wheel over the list zooms, wheel beside it scrolls (pinch zooms anywhere)
  if(mode=='spectra'&&!open&&!e.ctrlKey&&Math.abs(e.clientX-innerWidth/2)>SIZE.row[0]/2){
-  const step=e.deltaY*(e.deltaMode?16:1),last=(N.filter(n=>!off.has(n.group)).length-1)*40;
+  const step=e.deltaY*(e.deltaMode?16:1),last=(N.filter(n=>!gone(n)).length-1)*40;
   goal=tz=null;vx=vy=0;cy=Math.min(last,Math.max(0,cy+step/(k*(mobile?1.25:1))));return}
 zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
 const pts=new Map;let multi=false;let moved=0,down=null,last=[0,null];
-addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full,#brain'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
+addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full,#brain,#health,#time'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else if(down&&mode!='spectra'){down.tx=down.x+=dx/k;down.ty=down.y+=dy/k;if(mode=='stellar')down.home=[down.x,down.y]}
  else{if(down)down.ox=(down.ox||0)+dx;cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
@@ -353,7 +388,7 @@ $('#full').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(e.de
 addEventListener('wheel',()=>flight(false),{passive:true});
 if(mobile){const t=document.createElement('div');t.id='tools';
  const mk=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();buzz()};return b};
- t.append(mk('+',()=>zoom(1.45,innerWidth/2,innerHeight/2)),mk('−',()=>zoom(.69,innerWidth/2,innerHeight/2)),$('#fit'),mk('Surprise me',()=>{flight(false);hop()}),...document.querySelectorAll('#modes button'),$('#flight'),$('#sfx'),$('#legend'));
+ t.append(mk('+',()=>zoom(1.45,innerWidth/2,innerHeight/2)),mk('−',()=>zoom(.69,innerWidth/2,innerHeight/2)),$('#fit'),mk('Surprise me',()=>{flight(false);hop()}),...document.querySelectorAll('#modes button'),$('#flight'),$('#sfx'),$('#hb'),$('#tb'),$('#legend'));
  $('footer').prepend(t);document.querySelectorAll('#tools button').forEach(b=>b.textContent=b.textContent.replace(/ \(.\)$/,''));
  $('#q').placeholder='Search pages';
  const hint=document.createElement('div');hint.id='toast';hint.textContent='Swipe to browse, pinch to zoom, tap a page, tap it again to open';document.body.append(hint)}
@@ -399,6 +434,28 @@ $('#bmin').onclick=()=>brain.classList.toggle('min');
 $('#breset').onclick=()=>{net=fresh();replay=[];todo=0;cur=guess=null;probs=[];shown=Array(8).fill(0);net.loss=[];save();$('#bguess').textContent=''};
 brain.addEventListener('pointerdown',e=>e.stopPropagation());
 requestAnimationFrame(draw);
+
+// ---- shareable links: webmap.html#wiki/textiles.html
+function setHash(h){if(location.hash!==h)try{history.pushState(null,'',h||location.pathname+location.search)}catch(e){}}
+function fromHash(){let want='';try{want=decodeURIComponent(location.hash.slice(1))}catch(e){}const n=N.find(n=>n.path==want);if(!n)return close();if(n!=open){off.delete(n.group);show(n)}}
+addEventListener('popstate',fromHash);addEventListener('hashchange',fromHash);setTimeout(fromHash,150);
+// ---- site health
+const hp=document.createElement('div'),tl=document.createElement('div');hp.id='health';tl.id='time';hp.hidden=tl.hidden=true;document.body.append(hp,tl);
+function toggleHealth(){health=!health;hp.hidden=!health;$('#hb').style.background=health?'#555':'';if(!health)return;close();
+ const sec=(t,a,info)=>`<h3>${t} (${a.length})</h3>`+a.map(n=>`<button data-n="${N.indexOf(n)}">${esc(n.path)} <small>${esc(info(n))}</small></button>`).join('');
+ hp.innerHTML='<strong>Site health</strong>'+sec('Broken page links',N.filter(n=>n.broken.length),n=>n.broken.join(', '))+sec('Missing images',N.filter(n=>n.missing.length),n=>n.missing.join(', '))+sec('Nothing links here',N.filter(n=>!n.in.length&&n.path!='index.html'),()=>'')+`<h3>Missing in stylesheets (${D.css.length})</h3>`+D.css.map(([f,t])=>`<div>${esc(f)}: ${esc(t)}</div>`).join('');
+ hp.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=N[b.dataset.n];off.delete(n.group);sel=n;tz=null;goal={k:1.6,x:n.tx,y:n.ty}})}
+// ---- timeline
+const days=[...new Set(N.map(n=>n.born).filter(Boolean))].sort();let playing=null;
+tl.innerHTML=`<button id="play">Play</button><input id="scrub" type="range" min="0" max="${Math.max(0,days.length-1)}" aria-label="Date"><span id="day"></span>`;
+function setDay(i){const atEnd=i>=days.length-1;until=atEnd?'9999':days[i];$('#scrub').value=i;
+ $('#day').textContent=days.length<2?'Needs more git history':`${days[i]}, ${N.filter(n=>(n.born||'9998')<=until).length} pages`;if(mode=='matrix'||mode=='spectra')layout(mode)}
+const stop=()=>{clearInterval(playing);playing=null;$('#play').textContent='Play'};
+$('#scrub').oninput=e=>{stop();setDay(+e.target.value)};
+$('#play').onclick=()=>{if(playing)return stop();let i=+$('#scrub').value;if(i>=days.length-1)i=0;setDay(i);$('#play').textContent='Pause';playing=setInterval(()=>{if(i>=days.length-1)return stop();setDay(++i)},180)};
+function toggleTime(){tl.hidden=!tl.hidden;$('#tb').style.background=tl.hidden?'':'#555';stop();if(tl.hidden){until='9999';layout(mode)}else{close();fit();setDay(Math.max(0,days.length-1))}}
+$('#hb').onclick=toggleHealth;$('#tb').onclick=toggleTime;
+addEventListener('keydown',e=>{if(e.target.id=='q'||e.metaKey||e.ctrlKey)return;if(e.key=='h')toggleHealth();if(e.key=='t')toggleTime()});
 </script></html>"""
 
 
@@ -410,7 +467,7 @@ def main():
     args = ap.parse_args()
     site, nodes, edges = scan(set(args.skip.split(",")))
     if not nodes: raise SystemExit("No .html files here. cd into your site folder first.")
-    data = json.dumps(dict(site=site, nodes=nodes, edges=edges)).replace("<", "\\u003c")
+    data = json.dumps(dict(site=site, nodes=nodes, edges=edges, css=CSS_MISSING)).replace("<", "\\u003c")
     with open("webmap.html", "w", encoding="utf-8") as fh: fh.write(TEMPLATE.replace("__DATA__", data))
     print(f"Wrote webmap.html: {len(nodes)} pages, {len(edges)} links")
     if args.no_serve: return
