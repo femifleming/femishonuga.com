@@ -113,7 +113,7 @@ def scan(skip):
 
 
 TEMPLATE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Web map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Web map</title>
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#000;color:#fff;font:13px 'Times New Roman',Times,serif;overflow:hidden;height:100vh}
@@ -159,6 +159,24 @@ section img{width:84px;height:84px;object-fit:cover;margin:0 6px 6px 0}
 .hero::after{content:"";position:absolute;inset:2px;pointer-events:none;--l:linear-gradient(#fff,#fff);background:var(--l) 0 0/10px 2px,var(--l) 0 0/2px 10px,var(--l) 100% 0/10px 2px,var(--l) 100% 0/2px 10px,var(--l) 0 100%/10px 2px,var(--l) 0 100%/2px 10px,var(--l) 100% 100%/10px 2px,var(--l) 100% 100%/2px 10px;background-repeat:no-repeat}
 @media(max-width:700px){.n.row{width:300px}}
 #nodes{user-select:none;-webkit-user-select:none}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:130px;z-index:6;background:#fff;color:#000;padding:10px 16px;border-radius:20px;font-size:15px;width:max-content;max-width:90vw;text-align:center;pointer-events:none;animation:toast 5s forwards}
+@keyframes toast{0%{opacity:0;translate:-50% 12px}8%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
+.mobile header{flex-wrap:wrap;padding-top:calc(8px + env(safe-area-inset-top));white-space:nowrap}
+.mobile #q{flex:1 1 100%;order:9;font-size:16px}.mobile #gauge{width:50px}
+.mobile footer{flex-wrap:wrap;gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom));overflow:visible}
+.mobile #tools{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}
+.mobile #tools button{min-height:44px;min-width:44px;flex:none;border-radius:22px;font-size:15px;padding:4px 14px}
+.mobile #tools button:active{scale:.92;background:#fff;color:#000}
+.mobile #legend{display:contents}.mobile #status{width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.mobile #full{display:block;overflow:auto;inset:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));z-index:7;padding:12px;overscroll-behavior:contain}
+.mobile #full[hidden]{display:none}.mobile #full>div{overflow:visible}
+.mobile #back{position:sticky;top:0;z-index:2;width:100%;min-height:44px;background:#fff;color:#000;font-size:16px}
+.mobile iframe{height:60vh;margin-top:16px}
+.mobile .tiles{grid-template-columns:1fr 1fr}
+.mobile .n.row{width:var(--roww);height:var(--rowh)}
+.mobile .n.card{width:var(--cardw);height:var(--cardh)}
+.mobile .n.rich{width:var(--richw);height:var(--richh)}
+.mobile .n.dossier{width:var(--dossierw);height:var(--dossierh)}
 </style>
 <canvas></canvas><div id="nodes"></div>
 <header><strong id="site"></strong><span id="count"></span><input id="q" placeholder="Search pages ( / )" aria-label="Search pages"><span id="modes"><button data-m="stellar">Stellar (1)</button> <button data-m="orbit">Orbit (2)</button> <button data-m="matrix">Matrix (3)</button> <button data-m="spectra">Spectra (4)</button></span><button id="flight">Flight (F)</button><button id="sfx">Sound on</button><span id="legend"></span><span id="level"></span><span id="gauge"><i id="depth"></i></span></header>
@@ -219,20 +237,26 @@ function layout(m){mode=m;const v=N.filter(n=>!off.has(n.group));N.forEach(n=>n.
 // ratchet sound: one tooth per 5% of zoom
 let ac,noise,sound=true,tooth=null,lastTick=0;
 function unlock(){ac??=new AudioContext;if(ac.state=='suspended')ac.resume()}
-['pointerdown','keydown'].forEach(t=>addEventListener(t,unlock,true));
+['pointerdown','keydown','touchend','click'].forEach(t=>addEventListener(t,unlock,true));
 function ratchet(t){const s=Math.floor(Math.log(k)/.05);if(tooth!==null&&s!=tooth&&sound&&ac?.state=='running'&&t-lastTick>22){lastTick=t;
  if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.022,ac.sampleRate);const d=noise.getChannelData(0);d.forEach((_,i)=>d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.12)))}
  const now=ac.currentTime,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),vol=ac.createGain(),o=ac.createOscillator(),ov=ac.createGain();
  src.buffer=noise;src.playbackRate.value=.9+Math.random()*.2;bp.type='bandpass';bp.Q.value=4;bp.frequency.value=1500+500*Math.log(k+1)+(s&1)*350;vol.gain.value=.5;src.connect(bp).connect(vol).connect(ac.destination);src.start();
  o.type='triangle';o.frequency.setValueAtTime(190+(s&1)*40,now);ov.gain.setValueAtTime(.12,now);ov.gain.exponentialRampToValueAtTime(.001,now+.025);o.connect(ov).connect(ac.destination);o.start();o.stop(now+.03)}
- tooth=s}
+ if(tooth!==null&&s!=tooth)buzz();tooth=s}
 // flight: tour along real links
 let flying=null;const seen=[];
 function hop(){const next=(sel?sel.out.concat(sel.in).map(e=>N[e[0]]):N).filter(n=>!off.has(n.group)&&!seen.includes(n));
  const n=next[Math.random()*next.length|0]||N[Math.random()*N.length|0];if(off.has(n.group))return;sel=n;seen.push(n);if(seen.length>15)seen.shift();tz=null;goal={k:1.3,x:n.tx,y:n.ty};$('#status').textContent='Flying: '+n.path}
 function flight(on){clearInterval(flying);flying=null;if(on){close();hop();flying=setInterval(hop,2600)}$('#flight').style.background=on?'#555':''}
 let tz=null,ax=0,ay=0,vx=0,vy=0,prev=0;
+const mobile=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100;
+document.body.classList.add(mobile?'mobile':'desktop');
+const buzz=()=>{if(mobile&&sound&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(8)};
 const SIZE={dot:[10,10],chip:[170,28],row:[420,30],card:[270,170],rich:[300,320],dossier:[350,520]},ORDER=['dot','chip','card','rich','dossier'];
+function fitSizes(){if(!mobile)return;const w=innerWidth,h=Math.max(200,innerHeight-250);
+ SIZE.row=[Math.min(420,w-56),38];SIZE.card=[Math.min(270,w-40),170];SIZE.rich=[Math.min(300,w-40),Math.min(320,h)];SIZE.dossier=[Math.min(350,w-32),Math.min(520,h)];
+ for(const[m,[x,y]]of Object.entries(SIZE))if(m!='dot'&&m!='chip')document.documentElement.style.setProperty('--'+m+'w',x+'px'),document.documentElement.style.setProperty('--'+m+'h',y+'px')}
 function frame(t){
  const dt=Math.min(50,t-prev||16),ease=1-Math.exp(-dt/110);prev=t;
  N.forEach(n=>{n.x+=(n.tx-n.x)*ease*.6;n.y+=(n.ty-n.y)*ease*.6});
@@ -240,22 +264,22 @@ function frame(t){
  if(!pts.size){cx-=vx/k;cy-=vy/k;const f=Math.exp(-dt/220);vx*=f;vy*=f}
  ratchet(t);if(mode=='spectra'){k=Math.max(.8,k);cx=0}
  if(goal){k+=(goal.k-k)*ease;cx+=(goal.x-cx)*ease;cy+=(goal.y-cy)*ease;if(Math.abs(goal.k-k)<.01&&Math.hypot(goal.x-cx,goal.y-cy)<1)goal=null}
- const d=devicePixelRatio,W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px'}
+ const d=Math.min(2,devicePixelRatio),W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px'}
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
  g.fillStyle='#ffffff18';const s=60*k<20?120:60*k;for(let x=(W/2-cx*k)%s;x<W;x+=s)for(let y=(H/2-cy*k)%s;y<H;y+=s)g.fillRect(x,y,1.5,1.5);
  const spec=mode=='spectra',vis=N.filter(n=>!off.has(n.group));let mid=null,extra=0;
- if(spec){N.forEach(n=>n.py=(n.y-cy)*k+H/2);mid=vis.reduce((a,b)=>!a||Math.abs(b.py-H/2)<Math.abs(a.py-H/2)?b:a,null);
-  const st=k<.95?'row':k<1.45?'card':k<1.95?'rich':'dossier';extra=(SIZE[st][1]-30)/2;
+ if(spec){N.forEach(n=>n.py=(n.y-cy)*k*(mobile?1.25:1)+H/2);mid=vis.reduce((a,b)=>!a||Math.abs(b.py-H/2)<Math.abs(a.py-H/2)?b:a,null);
+  const st=k<.95?'row':k<1.45?'card':k<1.95?'rich':'dossier';extra=(SIZE[st][1]-SIZE.row[1])/2;
   if(mid){const at=mid.py;mid.form=st;vis.forEach(n=>{if(n!=mid){n.form='row';n.py+=Math.sign(n.py-at)*extra}})}}
  const f=(spec?hov||mid:hov||sel),near=new Set(f?[f,...f.in.concat(f.out).map(e=>N[e[0]])]:[]);
  E.forEach(([i,j,l],m)=>{const a=N[i],b=N[j];if(off.has(a.group)||off.has(b.group))return;const hot=a==f||b==f;
-  const x=sx(a),y=sy(a),X=sx(b),Y=sy(b);g.beginPath();if(spec){const e=x+215,c=e+Math.min(W/2-230,30+Math.abs(Y-y)*.25);g.moveTo(e,y);g.bezierCurveTo(c,y,c,Y,X+215,Y)}else{g.moveTo(x,y);g.lineTo(X,Y)}
+  const x=sx(a),y=sy(a),X=sx(b),Y=sy(b);g.beginPath();if(spec){const e=x+SIZE.row[0]/2+5,c=e+Math.min(W/2-230,30+Math.abs(Y-y)*.25);g.moveTo(e,y);g.bezierCurveTo(c,y,c,Y,X+SIZE.row[0]/2+5,Y)}else{g.moveTo(x,y);g.lineTo(X,Y)}
   g.strokeStyle=color(a.group)+(spec?(hot?'70':'08'):hot?'ff':f?'10':'38');g.lineWidth=hot?1.8:1;g.stroke();
   if(hot&&!spec){const p=matchMedia('(prefers-reduced-motion:reduce)').matches?.5:(t/1800+m*.13)%1;
    g.fillStyle='#fff';g.beginPath();g.arc(x+(X-x)*p,y+(Y-y)*p,2.5,0,7);g.fill();
    if(l&&k>.35&&f.deg<=14){g.font='11px Times New Roman,serif';const w=g.measureText(l).width+10,mx=(x+X)/2,my=(y+Y)/2;
     g.fillStyle='#000';g.fillRect(mx-w/2,my-9,w,18);g.strokeRect(mx-w/2,my-9,w,18);g.fillStyle=color(a.group);g.fillText(l,mx-w/2+5,my+4)}}});
- if(spec){g.font='11px Times New Roman,serif';vis.forEach(n=>{const x=W/2-300;g.fillStyle='#888';g.fillText(String(n.rank).padStart(2,'0'),x,n.py+4);g.fillRect(x+22,n.py-1,4+50*n.deg/maxDeg,2)})}
+ if(spec){g.font='11px Times New Roman,serif';vis.forEach(n=>{const x=Math.max(2,W/2-SIZE.row[0]/2-(mobile?24:90));g.fillStyle='#888';g.fillText(String(n.rank).padStart(2,'0'),x,n.py+4);if(!mobile)g.fillRect(x+22,n.py-1,4+50*n.deg/maxDeg,2)})}
  else groups.forEach(name=>{const a=vis.filter(n=>n.group==name);if(a.length<2)return;g.font='italic 14px Times New Roman,serif';g.fillStyle='#777';g.textAlign='center';
   g.fillText(name+' · '+a.length,a.reduce((t,n)=>t+sx(n),0)/a.length,Math.max(60,a.reduce((t,n)=>t+sy(n),0)/a.length-30));g.textAlign='left'});
  const want=k<.35?'dot':k<.95?'chip':k<1.45?'card':k<1.95?'rich':'dossier',placed=[];
@@ -278,7 +302,7 @@ function show(n){const from=n.el.getBoundingClientRect();open=sel=n;tz=null;goal
  const list=(t,a)=>a.length?`<section><h2>${t} (${a.length})</h2>`+a.map(([i,l])=>`<button class="row" data-i="${i}" style="--k:${color(N[i].group)}">${esc(N[i].title)} <small>${esc(l||N[i].path)}</small></button>`).join('')+'</section>':'';
  const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
  const tiles=[['Words',n.words],['Minutes to read',Math.ceil(n.words/220)],['Links in',n.in.length],['Links out',n.out.length],['Images',n.imgs],['Audio or video',n.media],['Clicks from home',n.hops??'none'],['Commits',n.edits],['First commit',n.born||'none'],['Last commit',n.updated||'none'],['Size in KB',(n.size/1024).toFixed(1)],['Broken links',n.broken.length]];
- el.innerHTML=`<div><button id="back">Back to map (Esc)</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a>
+ el.innerHTML=`<div><button id="back">Back to map${mobile?'':' (Esc)'}</button><h1>${esc(n.title)}</h1><small>${esc(n.path)}</small> <a href="${url(n.path)}" target="_blank">Open this page</a>
  <section class="tiles">${tiles.map(([l,v])=>`<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</section>
  ${sec('Page profile',radar(n))}${sec('Frequent words',words(n,10))}
  ${sec('Outline',n.heads.map(([l,h])=>`<div style="padding-left:${(l-1)*14}px">${esc(h)}</div>`).join(''))}
@@ -295,15 +319,20 @@ function zoom(f,x,y){if(open&&f<1){close();return}goal=null;vx=vy=0;ax=x;ay=y;tz
 function fit(){close();sel=null;const v=N.filter(n=>!off.has(n.group));if(!v.length)return;
  if(mode=='spectra'){tz=null;goal={x:0,y:(innerHeight/2-90),k:1};return}tz=null;const X=v.map(n=>n.tx),Y=v.map(n=>n.ty),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
  goal={x:(a+b)/2,y:(c+d)/2,k:Math.min(1.3,(innerWidth-80)/(b-a+100),(innerHeight-140)/(d-c+100))}}
-[box,cv].forEach(el=>el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
-const pts=new Map;let moved=0,down=null,last=[0,null];
-addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full'))return;pts.set(e.pointerId,e);moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
+[box,cv].forEach(el=>el.addEventListener('wheel',e=>{e.preventDefault();
+ // Spectra: wheel over the list zooms, wheel beside it scrolls (pinch zooms anywhere)
+ if(mode=='spectra'&&!open&&!e.ctrlKey&&Math.abs(e.clientX-innerWidth/2)>SIZE.row[0]/2){
+  const step=e.deltaY*(e.deltaMode?16:1),last=(N.filter(n=>!off.has(n.group)).length-1)*40;
+  goal=tz=null;vx=vy=0;cy=Math.min(last,Math.max(0,cy+step/(k*(mobile?1.25:1))));return}
+zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false}));
+const pts=new Map;let multi=false;let moved=0,down=null,last=[0,null];
+addEventListener('pointerdown',e=>{if(e.target.closest('header,footer,#full'))return;pts.set(e.pointerId,e);if(pts.size==1)multi=false;else multi=true;moved=0;vx=vy=0;flight(false);down=N.find(n=>n.el.contains(e.target));goal=null});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(pts.size==2){const o=[...pts.values()].find(v=>v!=p),was=Math.hypot(p.clientX-o.clientX,p.clientY-o.clientY),is=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);zoom(is/(was||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else if(down&&mode!='spectra'){down.tx=down.x+=dx/k;down.ty=down.y+=dy/k;if(mode=='stellar')down.home=[down.x,down.y]}
  else{if(down)down.ox=(down.ox||0)+dx;cx-=dx/k;cy-=dy/k;vx=dx;vy=dy}
  pts.set(e.pointerId,e)});
-addEventListener('pointerup',e=>{if(!pts.delete(e.pointerId)||moved>6)return;const hit=e.target.closest?.('[data-go]');if(hit){down=N[hit.dataset.go];sel=down;tz=null;goal={k:2.2,x:down.tx,y:down.ty};return}sel=down||null;if(mode=='orbit'&&down){layout('orbit');goal={k:Math.max(k,.6),x:down.tx,y:down.ty}}
- if(down){if(last[1]==down&&e.timeStamp-last[0]<400)show(down);last=[e.timeStamp,down]}
+addEventListener('pointerup',e=>{if(!pts.delete(e.pointerId)||multi||moved>(mobile?14:6))return;const hit=e.target.closest?.('[data-go]');if(hit){down=N[hit.dataset.go];sel=down;tz=null;goal={k:2.2,x:down.tx,y:down.ty};return}sel=down||null;if(mode=='orbit'&&down){layout('orbit');goal={k:Math.max(k,.6),x:down.tx,y:down.ty}}
+ if(down){buzz();if(last[1]==down&&e.timeStamp-last[0]<(mobile?8000:400))show(down);last=[e.timeStamp,down]}
  $('#status').textContent=sel?`Pinned: ${sel.path}, ${sel.deg} connections`:'Scroll or pinch to zoom, drag to pan, click to pin, double-click to open.'});
 addEventListener('pointercancel',e=>pts.delete(e.pointerId));
 addEventListener('keydown',e=>{if(e.key=='Escape'){close();$('#q').blur()}if(e.target.id=='q'||e.metaKey||e.ctrlKey)return;
@@ -316,7 +345,14 @@ document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{close();lay
 $('#flight').onclick=()=>flight(!flying);$('#sfx').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off'};
 $('#full').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(e.deltaY>0)close()}},{passive:false});
 addEventListener('wheel',()=>flight(false),{passive:true});
-layout('stellar');
+if(mobile){const t=document.createElement('div');t.id='tools';
+ const mk=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();buzz()};return b};
+ t.append(mk('+',()=>zoom(1.45,innerWidth/2,innerHeight/2)),mk('−',()=>zoom(.69,innerWidth/2,innerHeight/2)),$('#fit'),mk('Surprise me',()=>{flight(false);hop()}),...document.querySelectorAll('#modes button'),$('#flight'),$('#sfx'),$('#legend'));
+ $('footer').prepend(t);document.querySelectorAll('#tools button').forEach(b=>b.textContent=b.textContent.replace(/ \(.\)$/,''));
+ $('#q').placeholder='Search pages';
+ const hint=document.createElement('div');hint.id='toast';hint.textContent='Swipe to browse, pinch to zoom, tap a page, tap it again to open';document.body.append(hint)}
+fitSizes();addEventListener('resize',fitSizes);
+layout(mobile?'spectra':'stellar');
 $('#site').textContent=D.site;$('#count').textContent=N.length+' HTML pages';$('#fit').onclick=fit;fit();if(goal){({k,x:cx,y:cy}=goal);goal=null}requestAnimationFrame(frame);
 </script></html>"""
 
