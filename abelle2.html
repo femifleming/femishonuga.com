@@ -1,13 +1,26 @@
 <!DOCTYPE html>
 <html>
-<head?
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 body {
 color: white;
-max-width: 900px;
+max-width: 400px;
+transition: max-width 2s;
 background:url('wiki/links/abellebg.gif');
+  margin: 0 auto;
+  padding: 20px;
+}
+body:hover{
+max-width: 800px;
+}
+.hearts {
+background-color: rgba(0,0,0,0.8);
+}
+article {
+background-image:url('wiki/links/heartclouds.gif');
+padding: 40px;
 }
 marquee {
 background-color: black;
@@ -18,14 +31,19 @@ marquee:hover {
 transform: rotate(180deg);
 }
   .ogg-player {
-    max-width: 100%;
-    margin: 1rem;
+    max-width: 20%;
+transition: background 1s, max-width 1.5s;
+    margin: 1rem auto;
     padding: 0.5rem;
     background: #000;
     color: #fff;
     font: 11px/1.4 Helvetica, Arial, sans-serif;
     letter-spacing: 0.08em;
   }
+.ogg-player:hover {
+background-image:url('wiki/links/BCOQCTLFKNOJUE72MZMVEANJOMUR3K6V.gif');
+max-width: 120%;
+}
   .ogg-player figure {
     margin: 0;
     padding: 0.25rem;
@@ -66,21 +84,31 @@ transform: rotate(180deg);
     z-index: 2147483647;
     animation: fall linear forwards;
   }
+.heartfloat {
+background-image:url('wiki/links/heartsdivbg.gif');
+padding: 10px;
+}
   @keyframes fall {
     to { transform: translate(var(--drift), calc(100vh + 80px)) rotate(var(--turn)); }
   }
 img {
-transition: border-width 1s ease, transform 1s ease, border-radius 1s ease;
+transition: margin-left 1s, border-color 1s, border-width 1s, transform 1s, border-radius 1s;
 transform: scale(1);
-border-radius: 0;
+border-radius: 20px;
 border-width: 0px;
 border-color: white;
 border-style: solid;
+margin-left: 0;
+align-content: center;
+
 }
 img:hover {
 border-radius: 50%;
+margin-left: -25%;
+align-content: center;
 border-width: 200px;
 transform: rotate(180deg) scale(0.6);
+border-color: pink;
 }
 .poo {
   display: block;
@@ -112,8 +140,15 @@ transform: rotate(180deg) scale(0.6);
 @keyframes record {
   to { transform: rotate(360deg); }
 }
+marquee:hover::after{
+content: "smoooooch";
+}
 </style>
+</head>
 <body>
+<article>
+<div class="hearts">
+	<div class="heartfloat">
 <marquee style="font-size: 1.4em">This is the fan page for Abelle &lt3 one my fav DJs! [heart eyes] &lt3 &lt3</marquee>
 <div class="poo">
 <p><img src="wiki/links/newabelle.gif" width="100%"></p>
@@ -136,7 +171,8 @@ transform: rotate(180deg) scale(0.6);
     <audio controls preload="metadata" src="https://audio.femishonuga.com/audio/abelle08.mp3"></audio>
   </figure>
 </div>
-
+	</div>
+</div>
 <script>
   const colors = ['#e25563', '#f08a9b', '#c9384a'];
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -156,6 +192,25 @@ transform: rotate(180deg) scale(0.6);
     heart.addEventListener('animationend', () => heart.remove());
     document.body.appendChild(heart);
   }, 250);   // smaller number = more hearts
+</script>
+<marquee style="background-color:black;"><img src="wiki/links/heartsbanner.gif"></marquee>
+</article>
+<script>
+  const backgrounds = [
+    'wiki/links/abellebg.gif',
+    'wiki/links/abelle1.gif',
+    'wiki/links/abelle3.gif'
+  ];
+  backgrounds.forEach(src => new Image().src = src);
+  let currentBg = backgrounds[0];
+  document.querySelectorAll('body img').forEach(img => {
+    // listen on the container, which stays put while the image moves
+    img.parentElement.addEventListener('mouseenter', () => {
+      const others = backgrounds.filter(bg => bg !== currentBg);
+      currentBg = others[Math.floor(Math.random() * others.length)];
+      document.body.style.backgroundImage = `url('${currentBg}')`;
+    });
+  });
 </script>
 </body>
 </html>
