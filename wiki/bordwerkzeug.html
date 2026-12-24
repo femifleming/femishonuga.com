@@ -5,129 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bordwerkzeug — Femi Shonuga-Fleming</title>
     <style>
-    @font-face {
-        font-family: "Hina-Mincho-Regular";
-        src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype");
-    }
+    @font-face { font-family: "Hina-Mincho-Regular"; src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
     * { box-sizing: border-box; }
-    body {
-        background: #000;
-        color: #eee;
-        max-width: 600px;
-        margin: 35px auto 80px;
-        padding: 20px;
-        font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif;
-        font-size: 13px;
-        line-height: 1.65;
-        -webkit-font-smoothing: antialiased;
-    }
-    a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-style: dotted;
-        text-underline-offset: 3px;
-    }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.65; }
+    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     a:hover { color: #888; }
-    .header { margin-bottom: 28px; }
-    .header .index {
-        font-family: monospace;
-        font-size: 10px;
-        letter-spacing: 0.08em;
-        color: #777;
-        margin-bottom: 12px;
-    }
-    h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
-    h2 {
-        font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em;
-        margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px;
-    }
+    .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
     figure { margin: 28px 0; }
     figure img { display: block; width: 100%; max-width: 500px; height: auto; }
-    figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
+    figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
     li { margin: 8px 0; }
-    .features {
-        background: #111;
-        border-left: 4px solid #888;
-        padding: 16px;
-        margin: 25px 0;
-    }
-    .features h3 { font-size: 14px; margin: 0 0 10px 0; }
-    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
-    .footer {
-        margin-top: 45px;
-        padding-top: 12px;
-        border-top: 1px solid #444;
-        font-family: monospace;
-        font-size: 10px;
-        color: #777;
-    }
-    .footer a { color: #888; }
-    .metadata {
-        display: grid;
-        grid-template-columns: 105px 1fr;
-        gap: 12px;
-        margin: 25px 0;
-        font-size: 11px;
-    }
+    .metadata { display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 12px; }
     .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
     .meta-value { color: #ddd; }
-    @media all {
-        .dodark { display:block !important }
-        .nodark { display:none !important }
-    }
+    .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
+    .features h3 { font-size: 15px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
     </style>
 </head>
 <body>
-    <header class="header">
+    <header>
         <div class="index">SOFTWARE / 2026</div>
         <h1>Bordwerkzeug</h1>
     </header>
 
     <figure>
-        <img src="links/bordwerkzeug.png"
-             loading="lazy"
-             alt="Bordwerkzeug interface">
-        <figcaption>The modular toolkit interface</figcaption>
+        <img src="links/bordwerkzeug.png" loading="lazy" alt="Bordwerkzeug Flugschreiber">
+        <figcaption>Tool kit - Flugschreiber board view</figcaption>
     </figure>
 
-    <p>
-    Bordwerkzeug is the tool kit carried on board: notes, an audio router, a cleaner, a
-    Dutch course and a coding workbench, all in one look.
-    </p>
-
-    <p>
-    All tools share a unified interface design and are built to be used together on the go.
-    </p>
+    <p>Bordwerkzeug is a tool kit including a notes app that helps you apply to residencies, fellowships and grants (Flugschreiber), an internal audio router inspired by Audio Hijack, a Mac and Windows cleaner, an app that teaches you Dutch (Tongval), and an app that teaches you electronics (Wirewood).</p>
 
     <h2>Features</h2>
     <div class="metadata">
-        <div class="meta-row">
-            <span class="meta-label">platforms</span>
-            <span class="meta-value">macOS, Windows, Linux</span>
-        </div>
-        <div class="meta-row">
-            <span class="meta-label">type</span>
-            <span class="meta-value">native apps</span>
-        </div>
+        <div><span class="meta-label">platforms</span><br><span class="meta-value">macOS, Windows</span></div>
+        <div><span class="meta-label">components</span><br><span class="meta-value">Flugschreiber, Putz, Tongval, Umleitung, Wirewood</span></div>
+        <div><span class="meta-label">license</span><br><span class="meta-value">MIT</span></div>
     </div>
 
     <div class="features">
         <h3>Key Features:</h3>
         <ul>
-            <li>Notes app for residency, fellowship and grant applications</li>
-            <li>Internal audio router inspired by Audio Hijack</li>
-            <li>Mac / Windows cleaner inspired by CCleaner</li>
-            <li>Dutch language learning tool</li>
-            <li>Coding workbench with syntax highlighting</li>
+            <li>Flugschreiber - notes app for residencies, fellowships and grants</li>
+            <li>Putz - Mac and Windows system cleaner</li>
+            <li>Tongval - Dutch language learning app</li>
+            <li>Umleitung - internal audio router (free alternative to Audio Hijack)</li>
+            <li>Wirewood - electronics education app</li>
         </ul>
     </div>
 
-    <footer class="footer">
-        <p>SOFTWARE ARCHIVE / 2026</p>
-        <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>
-        <p style="margin-top:8px;"><a href="https://github.com/femifleming/bordwerkzeug">github.com/femifleming/bordwerkzeug</a></p>
-    </footer>
+    <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/bordwerkzeug">github.com/femifleming/bordwerkzeug</a></p>
 </body>
 </html>

@@ -5,496 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SleepCousonique — Femi Shonuga-Fleming</title>
     <style>
-    /* ==========================================
-       SLEEPCOUSONIQUE PROJECT PAGE
-       Inspired by instsh.html style
-    ========================================== */
-
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        background: #000;
-        color: #eee;
-        width: calc(100% - 32px);
-        max-width: 600px;
-        margin: 35px auto 80px;
-        padding: 0;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 13px;
-        line-height: 1.65;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-style: dotted;
-        text-underline-offset: 3px;
-    }
-
-    a:hover {
-        color: #888;
-    }
-
-    .header {
-        margin-bottom: 28px;
-    }
-
-    .header .index {
-        font-family: monospace;
-        font-size: 10px;
-        letter-spacing: 0.08em;
-        color: #777;
-        margin-bottom: 12px;
-    }
-
-    h1 {
-        font-size: 21px;
-        line-height: 1.2;
-        font-weight: normal;
-        letter-spacing: -0.045em;
-        margin: 0;
-    }
-
-    .hero-image {
-        margin: 28px 0 35px;
-    }
-
-    .hero-image img {
-        display: block;
-        width: 100%;
-        height: auto;
-    }
-
-    .hero-image figcaption {
-        color: #666;
-        font-family: monospace;
-        font-size: 9px;
-        margin-top: 5px;
-    }
-
-    .metadata {
-        border-top: 1px solid #555;
-        border-bottom: 1px solid #555;
-        padding: 13px 0;
-        margin: 25px 0 30px;
-    }
-
-    .meta-row {
-        display: grid;
-        grid-template-columns: 105px 1fr;
-        gap: 12px;
-        margin: 3px 0;
-        font-size: 11px;
-        line-height: 1.7;
-    }
-
-    .meta-label {
-        color: #777;
-        font-family: monospace;
-        text-transform: lowercase;
-    }
-
-    .meta-value {
-        color: #ddd;
-    }
-
-    .description {
-        margin: 30px 0;
-    }
-
-    .description p {
-        margin: 0 0 17px;
-        max-width: 570px;
-    }
-
-    .code-block {
-        background: #111;
-        border: 1px solid #333;
-        border-left: 4px solid #888;
-        padding: 12px 16px;
-        margin: 28px 0;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 11px;
-        line-height: 1.5;
-        overflow-x: auto;
-    }
-
-    .code-block pre {
-        margin: 0;
-        color: #ccc;
-    }
-
-    .code-block .keyword {
-        color: #888;
-    }
-
-    .code-block .comment {
-        color: #555;
-    }
-
-    .image-gallery {
-        margin: 28px 0;
-    }
-
-    .image-gallery figcaption {
-        color: #666;
-        font-family: monospace;
-        font-size: 9px;
-        margin-top: 5px;
-    }
-
-    .gallery-row {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-
-    .gallery-row img {
-        flex: 1;
-        width: 100%;
-        height: auto;
-        display: block;
-    }
-
-    .gallery-single img {
-        width: 100%;
-        height: auto;
-        display: block;
-    }
-
-    .footer {
-        margin-top: 45px;
-        padding-top: 12px;
-        border-top: 1px solid #444;
-        font-family: monospace;
-        font-size: 10px;
-        color: #777;
-    }
-
-    .quote {
-        margin: 30px 0;
-        padding: 18px;
-        background: #111;
-        border-left: 4px solid #888;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 11px;
-        line-height: 1.6;
-    }
-
-    .quote p:first-child {
-        margin: 0;
-        color: #aaa;
-    }
-
-    @media (max-width: 480px) {
-        body {
-            margin-top: 22px;
-        }
-
-        h1 {
-            font-size: 19px;
-        }
-
-        .meta-row {
-            grid-template-columns: 75px 1fr;
-            gap: 8px;
-        }
-
-        .gallery-row {
-            flex-direction: column;
-            gap: 12px;
-        }
-    }
+    @font-face { font-family: "Hina-Mincho-Regular"; src: url("../../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
+    * { box-sizing: border-box; }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.65; }
+    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+    a:hover { color: #888; }
+    .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
+    figure { margin: 28px 0; }
+    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
+    p { margin: 0 0 15px 0; max-width: 560px; }
+    ul { margin: 15px 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    code { background: #111; border: 1px solid #333; border-left: 4px solid #888; padding: 4px 8px; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #ccc; }
+    pre { background: #111; border: 1px solid #333; border-left: 4px solid #888; padding: 12px 16px; margin: 28px 0; font-family: 'Courier New', Courier, monospace; font-size: 11px; line-height: 1.5; overflow-x: auto; color: #ccc; }
+    .code-comment { color: #555; }
+    .code-keyword { color: #888; }
+    .metadata { display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 12px; }
+    .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
+    .meta-value { color: #ddd; }
+    .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
+    .features h3 { font-size: 15px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+    .gallery { margin: 28px 0; }
+    .gallery img { display: block; width: 100%; max-width: 500px; height: auto; margin-bottom: 12px; }
+    .gallery-row { display: flex; gap: 12px; margin-bottom: 12px; }
+    .gallery-row img { flex: 1; }
+    .quote { margin: 30px 0; padding: 18px; background: #111; border-left: 4px solid #888; font-family: 'Courier New', Courier, monospace; font-size: 11px; line-height: 1.6; }
+    .quote p { margin: 0; color: #aaa; }
     </style>
 </head>
-
 <body>
+    <header>
+        <div class="index">SOFTWARE / 2026</div>
+        <h1>SleepCousonique</h1>
+    </header>
 
-<!-- HEADER -->
-
-<header class="header">
-    <div class="index">SOFTWARE / 2026</div>
-    <h1>SleepCousonique</h1>
-</header>
-
-
-<!-- FIRST IMAGE -->
-
-<figure class="hero-image">
-    <img src="./sleepcousonique-icon.png"
-         loading="lazy"
-         alt="SleepCousonique icon">
-    <figcaption>A dream-journal patch language and modular editor</figcaption>
-</figure>
-
-
-<!-- DESCRIPTION -->
-
-<div class="description">
+    <figure>
+        <img src="./sleepcousonique-icon.png" loading="lazy" alt="SleepCousonique icon">
+        <figcaption>A dream-journal patch language and modular editor</figcaption>
+    </figure>
 
     <p>
-    SleepCousonique is a dream-journal patch language and modular editor for the Teenage Engineering 
-    <strong>SP-1</strong>, and (since 1.5.0) for Meng Qi's <strong>Wingie2</strong>: one editor, one language, 
-    switch instruments in the Device menu. Patch it on the computer, flash the firmware once (boot mode, 
-    in the browser), send dreams from the editor as often as you like (no boot mode), then play the patch 
+    SleepCousonique is a dream-journal patch language and modular editor for the Teenage Engineering
+    <strong>SP-1</strong>, and (since 1.5.0) for Meng Qi's <strong>Wingie2</strong>: one editor, one language,
+    switch instruments in the Device menu. Patch it on the computer, flash the firmware once (boot mode,
+    in the browser), send dreams from the editor as often as you like (no boot mode), then play the patch
     on the SP-1 alone: its faders, track buttons, rocker and LEDs do whatever your dream says.
     </p>
-    
+
     <p>
-    The editor runs on macOS (Apple silicon and Intel), Windows, and Linux. Once flashed, the firmware 
-    allows for complex signal routing, granular synthesis, spectral processing, time manipulation, and 
+    The editor runs on macOS (Apple silicon and Intel), Windows, and Linux. Once flashed, the firmware
+    allows for complex signal routing, granular synthesis, spectral processing, time manipulation, and
     colour transformations - all controlled through a simple text-based "dream" format.
     </p>
 
-</div>
-
-
-<!-- THEMES SECTION -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Themes & Visuals</h2>
-
-<div class="description">
+    <h2>Themes & Visuals</h2>
 
     <p>
-    SleepCousonique offers four visual themes: Journal (dream-like notebook), OpenProcess (inspired by 
-    modular synth interfaces), Quell (minimalist dark mode), and Faltung (light/dark variants). 
+    SleepCousonique offers four visual themes: Journal (dream-like notebook), OpenProcess (inspired by
+    modular synth interfaces), Quell (minimalist dark mode), and Faltung (light/dark variants).
     The editor renders the actual instrument, with CPU and memory meters.
     </p>
 
-</div>
-
-<div class="image-gallery">
-
-    <div class="gallery-row">
-        <img src="./sleepcousonique-screenshot.png" alt="SleepCousonique editor screenshot">
+    <div class="gallery">
+        <img src="./sleepcousonique-screenshot.png" loading="lazy" alt="SleepCousonique editor screenshot">
+        <div class="gallery-row">
+            <img src="./sleepcousonique-themes.png" loading="lazy" alt="Journal theme">
+            <img src="./sleepcousonique-modular.png" loading="lazy" alt="Modular theme">
+        </div>
+        <div class="gallery-row">
+            <img src="./sleepcousonique-faltung-dark.png" loading="lazy" alt="Faltung dark theme">
+            <img src="./sleepcousonique-faltung-light.png" loading="lazy" alt="Faltung light theme">
+        </div>
+        <img src="./sleepcousonique-wingie-journal-light.png" loading="lazy" alt="Wingie2 interface">
     </div>
 
-    <div class="gallery-row">
-        <img src="./sleepcousonique-themes.png" alt="Journal theme">
-        <img src="./sleepcousonique-modular.png" alt="Modular theme">
-    </div>
-
-    <div class="gallery-row">
-        <img src="./sleepcousonique-faltung-dark.png" alt="Faltung dark theme">
-        <img src="./sleepcousonique-faltung-light.png" alt="Faltung light theme">
-    </div>
-
-    <div class="gallery-row">
-        <img src="./sleepcousonique-wingie-journal-light.png" alt="Wingie2 interface">
-    </div>
-
-</div>
-
-
-<!-- DOCUMENTATION -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Documentation</h2>
-
-<div class="description">
+    <h2>Documentation</h2>
 
     <p>Full documentation available as PDF: <a href="https://video.femishonuga.com/Sleepcousonique-Manual.pdf">SleepCousonique_Manual.pdf</a></p>
-    
+
     <p>Also available: <a href="./FLASHING.md">FLASHING.md</a> (flashing guide), <a href="./README.md">README.md</a> (project overview).</p>
 
-</div>
+    <h2>Key Features</h2>
 
-
-<!-- FEATURES SECTION -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Key Features</h2>
-
-<div class="metadata">
-
-    <div class="meta-row">
-        <span class="meta-label">version</span>
-        <span class="meta-value">1.5.0</span>
+    <div class="metadata">
+        <div><span class="meta-label">version</span><br><span class="meta-value">1.5.0</span></div>
+        <div><span class="meta-label">platform</span><br><span class="meta-value">macOS, Windows, Linux</span></div>
+        <div><span class="meta-label">instruments</span><br><span class="meta-value">SP-1, Wingie2</span></div>
+        <div><span class="meta-label">license</span><br><span class="meta-value">MIT (firmware), GPLv3 (Wingie)</span></div>
     </div>
 
-    <div class="meta-row">
-        <span class="meta-label">platform</span>
-        <span class="meta-value">macOS, Windows, Linux</span>
+    <div class="features">
+        <h3>Key Features:</h3>
+        <ul>
+            <li><strong>131 places</strong> from across modular history (Moog, Buchla, Serge, Doepfer, Ciat-Lonbarde, Hordijk, the DX7...), bare and lite versions for big patches, <code>samplerate=</code> on every one.</li>
+            <li><strong>difference tones</strong> (after Alex Chechile), a <strong>quantizer</strong> with 38 scales plus any Scala <code>.scl</code> file in your scales folder.</li>
+            <li><strong>knobs on the modules:</strong> a panel knob on every control input (time, feedback, cutoff, rate...), tune and attenuverters, live while you drag; undo / redo for everything.</li>
+            <li><strong>snapshots and a timeline</strong> (after openprocess): keep what's sounding, cut or glide between snapshots, sequence them.</li>
+            <li><strong>cables:</strong> fat braided audio, thin CV; hanging or routed around the boards like Max, opacity, slack, room light with glow.</li>
+        </ul>
     </div>
 
-    <div class="meta-row">
-        <span class="meta-label">instruments</span>
-        <span class="meta-value">SP-1, Wingie2</span>
-    </div>
+    <h2>Example Dream</h2>
 
-    <div class="meta-row">
-        <span class="meta-label">license</span>
-        <span class="meta-value">MIT (firmware), GPLv3 (Wingie)</span>
-    </div>
-
-</div>
-
-
-<!-- PLACES / FEATURES LIST -->
-
-<div class="description">
-
-    <p><strong>131 places</strong> from across modular history (Moog, Buchla, Serge, Doepfer, Ciat-Lonbarde,
-    Hordijk, the DX7...), bare and lite versions for big patches, <code>samplerate=</code> on every one.</p>
-    
-    <p><strong>difference tones</strong> (after Alex Chechile), a <strong>quantizer</strong> with 38 scales plus any Scala
-    <code>.scl</code> file in your scales folder (La Monte Young, ragas, Carlos, Stockhausen, Riley...).</p>
-    
-    <p><strong>knobs on the modules:</strong> a panel knob on every control input (time, feedback, cutoff, rate...), 
-    tune and attenuverters, live while you drag; undo / redo for everything.</p>
-    
-    <p><strong>snapshots and a timeline</strong> (after openprocess): keep what's sounding, cut or glide between snapshots, 
-    sequence them.</p>
-    
-    <p><strong>cables:</strong> fat braided audio, thin CV; hanging or routed around the boards like Max, opacity, slack, 
-    room light with glow.</p>
-
-</div>
-
-
-<!-- EXAMPLE DREAM -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Example Dream</h2>
-
-<div class="code-block">
-<pre>
-<span class="comment">; first night — a tour of Sleepcousonique</span>
-<span class="comment">; faders fader1-fader4, track buttons button1-button4,</span>
-<span class="comment">; the rocker is rocker, PLAY is play, •• is dots</span>
-<span class="comment">; change scene: hold the dots and press the rocker</span>
+    <pre>
+<span class="code-comment">; first night — a tour of Sleepcousonique</span>
+<span class="code-comment">; faders fader1-fader4, track buttons button1-button4,</span>
+<span class="code-comment">; the rocker is rocker, PLAY is play, •• is dots</span>
+<span class="code-comment">; change scene: hold the dots and press the rocker</span>
 drift 3
 
 2026-11-13
 ----------
-<span class="comment">; a fountain, a fold, a lamp on a photocell</span>
-<span class="keyword">the voice</span> is crossfm 3
-<span class="keyword">the peaks</span> are folder
-<span class="keyword">the window</span> is lpg
-<span class="keyword">the stairs</span> are slope
-<span class="keyword">the dice</span> are steprandom 2
+<span class="code-comment">; a fountain, a fold, a lamp on a photocell</span>
+<span class="code-keyword">the voice</span> is crossfm 3
+<span class="code-keyword">the peaks</span> are folder
+<span class="code-keyword">the window</span> is lpg
+<span class="code-keyword">the stairs</span> are slope
+<span class="code-keyword">the dice</span> are steprandom 2
 
-stairs.end -> stairs.trig          <span class="comment">; the staircase climbs forever</span>
-stairs.end >| window.level          <span class="comment">; each landing pings the window: bongo</span>
-dice => peaks.fold                  <span class="comment">; random folding, through water</span>
+stairs.end -> stairs.trig          <span class="code-comment">; the staircase climbs forever</span>
+stairs.end >| window.level          <span class="code-comment">; each landing pings the window: bongo</span>
+dice => peaks.fold                  <span class="code-comment">; random folding, through water</span>
 fader1 -> voice.index
 fader2 -> stairs.rise stairs.fall
-<span class="keyword">voice</span> -> peaks -> window -> out leds
-</pre>
-</div>
+<span class="code-keyword">voice</span> -> peaks -> window -> out leds
+    </pre>
 
-<div class="quote">
-    <p>
-    "Sending a dream is not flashing. Two different jobs, done in two different places:
-    the editor puts a dream (your patch) on the SP-1; the browser updater installs the 
-    Sleepcousonique firmware."
-    </p>
-</div>
+    <div class="quote">
+        <p>
+        "Sending a dream is not flashing. Two different jobs, done in two different places:
+        the editor puts a dream (your patch) on the SP-1; the browser updater installs the
+        Sleepcousonique firmware."
+        </p>
+    </div>
 
-
-<!-- INSTALLATION -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Installation</h2>
-
-<div class="description">
+    <h2>Installation</h2>
 
     <p><strong>macOS</strong> (11+, Apple silicon and Intel):</p>
-    
-    <div class="code-block">
-<pre>
+    <pre>
 brew tap femifleming/tap
 brew install --cask femifleming/tap/sleepcousonique
-</pre>
-    </div>
-    
-    <p>or download <code>sleepcousonique-macOS.zip</code> from 
-    <a href="https://github.com/femifleming/sleepcousonique/releases">releases</a>.</p>
+    </pre>
 
-    <p><strong>Windows</strong> (10/11, 64-bit): download <code>sleepcousonique-Windows.zip</code> from
-    <a href="https://github.com/femifleming/sleepcousonique/releases">releases</a>, unzip, run <code>Sleepcousonique.exe</code>.</p>
+    <p>or download <code>sleepcousonique-macOS.zip</code> from <a href="https://github.com/femifleming/sleepcousonique/releases">releases</a>.</p>
 
-</div>
+    <p><strong>Windows</strong> (10/11, 64-bit): download <code>sleepcousonique-Windows.zip</code> from <a href="https://github.com/femifleming/sleepcousonique/releases">releases</a>, unzip, run <code>Sleepcousonique.exe</code>.</p>
 
+    <h2>Architecture</h2>
 
-<!-- DEVELOPMENT -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Development</h2>
-
-<div class="description">
-
-    <p>Build the editor:</p>
-    
-    <div class="code-block">
-<pre>
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target Sleepcousonique ScqTests ScqSerialTest fakesp1 scqtool
-./build/ScqTests_artefacts/Release/ScqTests
-./build/ScqSerialTest_artefacts/Release/ScqSerialTest
-./tools/test_send.sh
-./build/scqtool stats examples/first-night.dream
-</pre>
+    <div class="metadata">
+        <div><span class="meta-label">engine</span><br><span class="meta-value">freestanding C, shared by the editor and the SP-1</span></div>
+        <div><span class="meta-label">app</span><br><span class="meta-value">desktop editor (JUCE): journal, tapestry, SP-1 hands, sending over USB</span></div>
+        <div><span class="meta-label">firmware</span><br><span class="meta-value">SP-1 firmware: the engine on Wakes' hardware layer (Zephyr 4.3.1)</span></div>
+        <div><span class="meta-label">firmware-wingie</span><br><span class="meta-value">Wingie2 firmware: the engine on Meng Qi's hardware code (GPLv3)</span></div>
+        <div><span class="meta-label">examples</span><br><span class="meta-value">dream files demonstrating different techniques</span></div>
+        <div><span class="meta-label">docs</span><br><span class="meta-value">the language reference, the places, the manual</span></div>
     </div>
 
-    <p>Build the firmware: See <code>firmware/README.md</code>.</p>
-
-</div>
-
-
-<!-- ARCHITECTURE -->
-
-<h2 style="font-size:18px; margin-top:35px; margin-bottom:15px;">Architecture</h2>
-
-<div class="metadata">
-
-    <div class="meta-row">
-        <span class="meta-label">folder</span>
-        <span class="meta-value">the engine: freestanding C, shared by the editor and the SP-1</span>
-    </div>
-
-    <div class="meta-row">
-        <span class="meta-label">app</span>
-        <span class="meta-value">the desktop editor (JUCE): journal, tapestry, SP-1 hands, sending over USB</span>
-    </div>
-
-    <div class="meta-row">
-        <span class="meta-label">firmware</span>
-        <span class="meta-value">the SP-1 firmware: the engine on Wakes' hardware layer (Zephyr 4.3.1)</span>
-    </div>
-
-    <div class="meta-row">
-        <span class="meta-label">firmware-wingie</span>
-        <span class="meta-value">the Wingie2 firmware: the engine on Meng Qi's hardware code (GPLv3)</span>
-    </div>
-
-    <div class="meta-row">
-        <span class="meta-label">examples</span>
-        <span class="meta-value">dream files demonstrating different techniques</span>
-    </div>
-
-    <div class="meta-row">
-        <span class="meta-label">docs</span>
-        <span class="meta-value">the language reference, the places, the manual</span>
-    </div>
-
-</div>
-
-
-<!-- FOOTER -->
-
-<footer class="footer">
-    <p>
-        SOFTWARE ARCHIVE / 2026
-    </p>
-    
-    <p>
-        <a href="../instsh.html">← BACK TO SOUND WORK</a>
-    </p>
-    
-    <p style="margin-top:8px; color:#666;">
-        <a href="https://github.com/femifleming/sleepcousonique">github.com/femifleming/sleepcousonique</a> • 
-        <a href="https://solderless.engineering">solderless.engineering</a>
-    </p>
-</footer>
-
+    <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/sleepcousonique">github.com/femifleming/sleepcousonique</a></p>
 </body>
 </html>

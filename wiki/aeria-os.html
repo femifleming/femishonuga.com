@@ -5,130 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>aeria-os — Femi Shonuga-Fleming</title>
     <style>
-    @font-face {
-        font-family: "Hina-Mincho-Regular";
-        src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype");
-    }
+    @font-face { font-family: "Hina-Mincho-Regular"; src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
     * { box-sizing: border-box; }
-    body {
-        background: #000;
-        color: #eee;
-        max-width: 600px;
-        margin: 35px auto 80px;
-        padding: 20px;
-        font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif;
-        font-size: 13px;
-        line-height: 1.65;
-        -webkit-font-smoothing: antialiased;
-    }
-    a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-style: dotted;
-        text-underline-offset: 3px;
-    }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.65; }
+    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     a:hover { color: #888; }
-    .header { margin-bottom: 28px; }
-    .header .index {
-        font-family: monospace;
-        font-size: 10px;
-        letter-spacing: 0.08em;
-        color: #777;
-        margin-bottom: 12px;
-    }
-    h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
-    h2 {
-        font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em;
-        margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px;
-    }
+    .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
     figure { margin: 28px 0; }
     figure img { display: block; width: 100%; max-width: 500px; height: auto; }
-    figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
+    figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
     li { margin: 8px 0; }
-    .features {
-        background: #111;
-        border-left: 4px solid #888;
-        padding: 16px;
-        margin: 25px 0;
-    }
-    .features h3 { font-size: 14px; margin: 0 0 10px 0; }
-    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
-    .footer {
-        margin-top: 45px;
-        padding-top: 12px;
-        border-top: 1px solid #444;
-        font-family: monospace;
-        font-size: 10px;
-        color: #777;
-    }
-    .footer a { color: #888; }
-    .metadata {
-        display: grid;
-        grid-template-columns: 105px 1fr;
-        gap: 12px;
-        margin: 25px 0;
-        font-size: 11px;
-    }
+    .metadata { display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 12px; }
     .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
     .meta-value { color: #ddd; }
-    @media all {
-        .dodark { display:block !important }
-        .nodark { display:none !important }
-    }
+    .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
+    .features h3 { font-size: 15px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
     </style>
 </head>
 <body>
-    <header class="header">
+    <header>
         <div class="index">SOFTWARE / 2026</div>
-        <h1>aeria os</h1>
+        <h1>aeria-os</h1>
     </header>
 
     <figure>
-        <img src="links/aeria-os.png"
-             loading="lazy"
-             alt="aeria os interface">
-        <figcaption>Weather-driven sequencing interface</figcaption>
+        <img src="links/aeria-os.png" loading="lazy" alt="aeria-os">
+        <figcaption>Weather-driven 8-track sequencer OS for Elektron Octatrack MKII</figcaption>
     </figure>
 
-    <p>
-    aeria os is a weather-driven multi-effect and 8-track sequencer operating system for
-    the Elektron Octatrack MKII, by sadnoise.
-    </p>
-
-    <p>
-    Real-world weather data becomes a creative input: pressure, wind and humidity drive
-    effect parameters and the sequencer, so the performance is partly composed by the sky.
-    Currently in beta.
-    </p>
+    <p>aeria-os is a weather-driven 8-track sequencer OS for the Elektron Octatrack MKII. It responds to atmospheric conditions, driving generative sequencers that react to wind, pressure, temperature and humidity.</p>
 
     <h2>Features</h2>
     <div class="metadata">
-        <div class="meta-row">
-            <span class="meta-label">platform</span>
-            <span class="meta-value">Elektron Octatrack MKII</span>
-        </div>
-        <div class="meta-row">
-            <span class="meta-label">status</span>
-            <span class="meta-value">beta</span>
-        </div>
+        <div><span class="meta-label">platform</span><br><span class="meta-value">Elektron Octatrack MKII</span></div>
+        <div><span class="meta-label">tracks</span><br><span class="meta-value">8</span></div>
+        <div><span class="meta-label">drives</span><br><span class="meta-value">Wind, pressure, temperature, humidity</span></div>
     </div>
 
     <div class="features">
         <h3>Key Features:</h3>
         <ul>
-            <li>Weather data drives effect parameters and sequencing</li>
-            <li>8-track sequencer for the Octatrack MKII</li>
-            <li>Multi-effect processing chain</li>
-            <li>Tight integration with the Elektron hardware</li>
+            <li>Weather-driven 8-track generative sequencer</li>
+            <li>Reacts to wind, pressure, temperature and humidity</li>
+            <li>Runs on Elektron Octatrack MKII</li>
+            <li>Generative, ambient sound design</li>
         </ul>
     </div>
 
-    <footer class="footer">
-        <p>SOFTWARE ARCHIVE / 2026</p>
-        <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>
-        <p style="margin-top:8px;"><a href="https://github.com/femifleming/aeria-os">github.com/femifleming/aeria-os</a></p>
-    </footer>
+    <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/aeria-os">github.com/femifleming/aeria-os</a></p>
 </body>
 </html>

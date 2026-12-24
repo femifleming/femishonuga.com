@@ -7,64 +7,56 @@
     <style>
     @font-face { font-family: "Hina-Mincho-Regular"; src: url("../fonts/Hina-Mincho-Regular.ttf") format("truetype"); }
     * { box-sizing: border-box; }
-    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: "Hina-Mincho-Regular", Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.65; }
     a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     a:hover { color: #888; }
-    .header .index { font-family: monospace; font-size: 10px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
-    h1 { font-size: 21px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
-    h2 { font-size: 18px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
+    .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
     figure { margin: 28px 0; }
     figure img { display: block; width: 100%; max-width: 500px; height: auto; }
-    figcaption { color: #666; font-family: monospace; font-size: 10px; margin-top: 8px; }
+    figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
     li { margin: 8px 0; }
-    code { background: #111; border: 1px solid #333; border-left: 4px solid #888; padding: 4px 8px; font-family: monospace; font-size: 11px; }
-    .footer { margin-top: 45px; padding-top: 12px; border-top: 1px solid #444; font-family: monospace; font-size: 10px; color: #777; }
-    .footer a { color: #888; }
-    @media all { .dodark { display:block !important } .nodark { display:none !important } }
+    .metadata { display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 12px; }
+    .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
+    .meta-value { color: #ddd; }
+    .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
+    .features h3 { font-size: 15px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
     </style>
 </head>
 <body>
-    <header class="header">
+    <header>
         <div class="index">SOFTWARE / 2026</div>
         <h1>Pinkiepiesballoonshop</h1>
     </header>
-    
+
     <figure>
-        <img src="links/ppbs2.jpg"
-             loading="lazy"
-             alt="Pinkiepiesballoonshop interface">
-        <figcaption>Blow up balloons to create sound effects</figcaption>
+        <img src="links/pinkiepiesballoonshop.png" loading="lazy" alt="Pinkiepiesballoonshop interface">
+        <figcaption>Multi-effect you play as balloons, with granular synthesis and multichannel audio</figcaption>
     </figure>
-    
-    <p>
-    Pinkiepiesballoonshop is a multi-effect you play as balloons, with granular synthesis 
-    and multichannel audio output. Inspired by the whimsical world of My Little Pony, designed 
-    as a creative sound design tool.
-    </p>
-    
+
+    <p>Pinkiepiesballoonshop is a multi-effect plugin you play as balloons — each balloon is a sound source with granular synthesis and multichannel audio. A playful interface for building rich layered textures.</p>
+
     <h2>Features</h2>
-    <div style="display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 11px;">
-        <span style="color: #777; font-family: monospace; text-transform: lowercase;">platforms</span>
-        <span style="color: #ddd;">macOS, Windows, Linux</span><br>
-        <span style="color: #777; font-family: monospace; text-transform: lowercase;">formats</span>
-        <span style="color: #ddd;">AU, VST3, LV2</span>
+    <div class="metadata">
+        <div><span class="meta-label">platforms</span><br><span class="meta-value">macOS, Windows, Linux</span></div>
+        <div><span class="meta-label">formats</span><br><span class="meta-value">VST3, Audio Unit, Standalone</span></div>
+        <div><span class="meta-label">features</span><br><span class="meta-value">Granular synthesis, multichannel audio</span></div>
     </div>
-    
-    <div style="background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; font-size: 14px;">
-        <ul style="margin: 8px 0 0 0; padding-left: 20px;">
-            <li>Play multiple "balloons" simultaneously for layered effects</li>
-            <li>Granular synthesis engine with spatial positioning</li>
-            <li>Multi-channel audio output</li>
-            <li>Cartoon-inspired UI with playful aesthetics</li>
+
+    <div class="features">
+        <h3>Key Features:</h3>
+        <ul>
+            <li>Multi-effect you play as balloons</li>
+            <li>Granular synthesis with multichannel audio</li>
+            <li>Playful and intuitive interface</li>
+            <li>VST3, AU and standalone formats</li>
         </ul>
     </div>
-    
-    <footer class="footer">
-        <p>SOFTWARE ARCHIVE / 2026</p>
-        <p><a href="instsh.html">← BACK TO SOUND WORK</a></p>
-        <p style="margin-top:8px;"><a href="https://github.com/femifleming/pinkiepiesballoonshop">github.com/femifleming/pinkiepiesballoonshop</a></p>
-    </footer>
+
+    <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/pinkiepiesballoonshop">github.com/femifleming/pinkiepiesballoonshop</a></p>
 </body>
 </html>
