@@ -6,14 +6,14 @@
     <title>orca_seaflake — Femi Shonuga-Fleming</title>
     <style>
     * { box-sizing: border-box; }
-    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
+    body { background-image:url('../images/ogif.gif'); color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
     a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     a:hover { color: #888; }
     .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
     h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
     h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
     figure { margin: 28px 0; }
-    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figure img { display: block; width: 100%; height: auto; }
     figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
     p { margin: 0 0 15px 0; max-width: 560px; }
     ul { margin: 15px 0; padding-left: 20px; }
@@ -24,21 +24,28 @@
     .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
     .features h3 { font-size: 15px; margin: 0 0 10px 0; }
     .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+.br {
+background-color:rgba(0,0,0,0.9);
+padding: 10px;
+}
     </style>
 </head>
 <body>
+<div class="br">
     <header>
         <div class="index">SOFTWARE / 2026</div>
         <h1>orca_seaflake</h1>
     </header>
 
     <figure>
-        <img src="links/orca_seaflake.png" loading="lazy" alt="orca_seaflake patch">
+        <img src="links/orca_seaflake.png" width="100%" loading="lazy" alt="orca_seaflake patch">
         <figcaption>Port of the 100r Orca Livecode MIDI tool with song mode and new operands</figcaption>
     </figure>
 
     <p>orca_seaflake is a port of the 100r Orca Livecode MIDI tool with a song mode and new operands. It's a generative, Autechre-inspired tool for live performance and composition.</p>
-
+<h2>Monome Teletype Port:</h2>
+<p>teletype/ is Orca Seaflake as firmware for the monome Teletype Eurorack module: the grid, song mode and patches run on the module itself, and play the Teletype's TR/CV jacks, a Disting EX (MIDI and its functions), an ER-301 and Just Friends over I²C (the Just Friends support is in beta, not yet tested on a real Just Friends). A Mac app, Orca Seaflake TT, is its emulator, flasher and help.</p>
+<p><img src="links/screensaver-train-real-speed.gif" width="100%"></p>
     <h2>Features</h2>
     <div class="metadata">
         <div><span class="meta-label">base</span><br><span class="meta-value">100r Orca Livecode MIDI tool</span></div>
@@ -55,7 +62,24 @@
             <li>Generative, Autechre-inspired</li>
         </ul>
     </div>
+<h2>Seaflake Operands:</h2>
+<ul>
+    <li><code>^</code> <strong>probability</strong>(chance): Passes a bang at random. <code>z</code> always passes, <code>0</code> never does.</li>
+    <li><code>&amp;</code> <strong>phase</strong>(<em>rate</em> length, phase above): Bangs on one chosen step of a repeating cycle.</li>
+    <li><code>~</code> <strong>burst</strong>(repeats division multiplication): Turns one bang into a timed run of bangs.</li>
+    <li><code>|</code> <strong>mute</strong>(<em>width</em> <em>height</em>): Each bang hashes out the block below it, or un-hashes it, to mute and unmute a section.</li>
+    <li><code>+</code> <strong>scale</strong>(<em>key</em> C C# D D# E F F# G G# A A# B): Stores a 12-note scale (<code>1</code> = in, <code>0</code> = out) in a variable.</li>
+    <li><code>)</code> <strong>scale note</strong>(channel octave degree scale velocity length): Sends a MIDI note picked from a stored scale.</li>
+    <li><code>(</code> <strong>just note</strong>(channel octave note velocity length): Sends a MIDI note in just intonation.</li>
+    <li><code>@</code> <strong>envelope</strong>(channel octave note velocity shape repeats duration pulsewidth): Sends a shaped run of MIDI notes.</li>
+</ul>
 
+<h2>Song Mode:</h2>
+<p>Song Mode chains patches into a song. Store a patch in a slot, give each slot a length and tempo, and Song Mode plays the slots in order, in reverse or at random.
+
+Each slot lasts LEN × MUL frames, and one frame is one 16th note. LEN 16, MUL 1 is one bar; LEN 16, MUL 4 is four bars.
+Each slot remembers its own BPM. A $bpm:140 command inside a patch overrides it while that slot plays.
+Songs save as .song files in Documents/Orca Seaflake/songs. The desktop app and the terminal version use the same files and the same keys.</p>
     <div class="git-diagram" style="margin:30px 0;padding:16px;background:#111;border-left:4px solid #888;">
       <div style="font-family:monospace;font-size:11px;color:#777;margin-bottom:12px;">architecture: <a href="https://gitdiagram.com/femifleming/orca_seaflake" style="color:inherit;text-decoration:underline dotted;">gitdiagram.com/femifleming/orca_seaflake</a></div>
       <img src="links/orca_seaflake_diagram.png" width="100%" loading="lazy" alt="orca_seaflake architecture diagram (gitdiagram.com)" style="display:block;">
@@ -111,5 +135,6 @@
     
 
     <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/orca_seaflake">github.com/femifleming/orca_seaflake</a></p>
+</div>
 </body>
 </html>
