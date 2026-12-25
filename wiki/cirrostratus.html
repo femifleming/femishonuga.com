@@ -24,6 +24,9 @@
     .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
     .features h3 { font-size: 15px; margin: 0 0 10px 0; }
     .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+th {
+text-align: left;
+}
     </style>
 </head>
 <body>
@@ -52,7 +55,69 @@
             <li>New firmware for Mutable Instruments Stages</li>
         </ul>
     </div>
-
+<h2>Monsoon and Typhoon Modes</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Bank 1</th>
+      <th></th>
+      <th>Bank 2</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><strong>SPRING</strong>: a spring reverb tank</td><td>16</td><td><strong>QUELL</strong>: resonance suppressor</td></tr>
+    <tr><td>2</td><td><strong>SPECTRAL</strong>: spectral freeze / resynthesis, with SMEAR</td><td>17</td><td><strong>LEITNER</strong>: spatial path panner</td></tr>
+    <tr><td>3</td><td><strong>CONVOLVE</strong>: freeze captures the impulse response</td><td>18</td><td><strong>TANTRI</strong>: tabla and tanpura</td></tr>
+    <tr><td>4</td><td><strong>RESONATOR</strong>: sympathetic strings with jawari</td><td>19</td><td><strong>HARMONIZER</strong>: scale harmonizer</td></tr>
+    <tr><td>5</td><td><strong>DIFFERENCE</strong>: difference tones</td><td>20</td><td><strong>PUTZ</strong>: spectral cleaner</td></tr>
+    <tr><td>6</td><td><strong>CROSS</strong>: left/right spectral morph</td><td>21</td><td><strong>ENSEMBLE</strong>: string-machine ensemble</td></tr>
+    <tr><td>7</td><td><strong>STRETCH</strong>: extreme time-stretch</td><td>22</td><td><strong>BARBERPOLE</strong>: frequency-shift spirals</td></tr>
+    <tr><td>8</td><td><strong>SPREEK</strong>: voice</td><td>23</td><td><strong>SPECDELAY</strong>: spectral delay</td></tr>
+    <tr><td>9</td><td><strong>CAPTURE</strong>: captured wavetable voice</td><td>24</td><td><strong>CHOIR</strong>: formant choir</td></tr>
+    <tr><td>10</td><td><strong>GENDY</strong>: dynamic stochastic synthesis</td><td>25</td><td><strong>FOLDER</strong>: wavefolder + low-pass gate</td></tr>
+    <tr><td>11</td><td><strong>SHIMMER</strong>: shimmer cascade</td><td>26</td><td><strong>HALL</strong>: big reverb</td></tr>
+    <tr><td>12</td><td><strong>TAPE</strong>: multi-head tape echo</td><td>27</td><td><strong>BLOOM</strong>: swells and reverse blooms</td></tr>
+    <tr><td>13</td><td><strong>PLATES</strong>: sympathetic plates</td><td>28</td><td><strong>GAMELAN</strong>: metallophones</td></tr>
+    <tr><td>14</td><td><strong>CHLOE</strong>: the Chloaelis strip</td><td>29</td><td><strong>MIRROR</strong>: spectral warping</td></tr>
+    <tr><td>15</td><td><strong>FALTUNG</strong>: eight rooms, a built-in space library</td><td>30</td><td><strong>POLISH</strong>: mastering chain</td></tr>
+  </tbody>
+</table>
+<h2>Stages Firmware</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Flavours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Random</strong></td>
+      <td>uniform, gaussian, Xenakis walk, pink 1/f, quantised, kin, orbit, weather</td>
+    </tr>
+    <tr>
+      <td><strong>Chaos</strong></td>
+      <td>Turing loop, logistic map, Lorenz, cellular automaton, coin gates, dust, stair row</td>
+    </tr>
+    <tr>
+      <td><strong>Envelope</strong></td>
+      <td>attack and decay in one segment, with curve, loop and 1 to 4 ratchets</td>
+    </tr>
+    <tr>
+      <td><strong>Oscillator</strong></td>
+      <td>morph, 16-wave bank, additive, difference pair, fold, FM from the left, Gendy, wave-rider (built-in VCA option)</td>
+    </tr>
+    <tr>
+      <td><strong>Processor</strong></td>
+      <td>envelope follower, transient gate, slew, crush/fold, gesture looper, quantiser (38 scales), sample/track and hold, comparator/window</td>
+    </tr>
+    <tr>
+      <td><strong>Effect</strong></td>
+      <td>filter, VCA / low-pass gate, ring mod, comb, chorus/flanger, echo, drive/fold, lo-fi</td>
+    </tr>
+  </tbody>
+</table>
     <div class="git-diagram" style="margin:30px 0;padding:16px;background:#111;border-left:4px solid #888;">
       <div style="font-family:monospace;font-size:11px;color:#777;margin-bottom:12px;">architecture: <a href="https://gitdiagram.com/femifleming/cirrostratus" style="color:inherit;text-decoration:underline dotted;">gitdiagram.com/femifleming/cirrostratus</a></div>
       <img src="links/cirrostratus_diagram.png" width="100%" loading="lazy" alt="cirrostratus architecture diagram (gitdiagram.com)" style="display:block;">

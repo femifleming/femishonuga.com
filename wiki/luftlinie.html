@@ -38,22 +38,25 @@
     .live-indicator.pulse { animation: pulse 1.5s ease infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
     .status { margin-top: 20px; padding: 12px; background: #1a1a1a; border-radius: 4px; font-size: 12px; }
-    .status good { color: #0f0; }
-    .status warning { color: #ff8c00; }
-    .status error { color: #f44; }
+    .status.good { color: #0f0; }
+    .status.warning { color: #ff8c00; }
+    .status.error { color: #f44; }
+        .radar-btn { position: fixed; right: 20px; bottom: 20px; z-index: 101; background: #000; color: #eee; border: 1px solid #555; padding: 8px 12px; font: 11px monospace; cursor: pointer; }
+    .radar-info { display: none; position: fixed; left: 12px; bottom: 12px; z-index: 100; max-width: calc(100% - 150px); max-height: 45vh; overflow: auto; background: rgba(0,0,0,0.85); border: 1px solid #333; padding: 10px 12px; font: 11px/1.6 monospace; color: #bbb; white-space: pre; }
+    body.radar > :not(canvas, .radar-btn, .radar-info, .live-indicator) { display: none; }
+    body.radar .radar-info { display: block; }
     </style>
 </head>
 <body>
 
     <div class="live-indicator">
-        <span class="pulse">LIVE</span>
-        <span style="margin-left:8px; color:#777;">Loading LHR traffic...</span>
+        <span>Connecting</span>
     </div>
 
     <header>
         <div class="index">SOFTWARE / 2026</div>
         <h1>Luftlinie</h1>
-        <div class="status good" id="status">Connected to London Heathrow traffic feed</div>
+        <div class="status" id="status" role="status">Connecting to the Heathrow traffic feed</div>
     </header>
 
     <figure>
@@ -93,395 +96,271 @@
 
     <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/luftlinie">github.com/femifleming/luftlinie</a></p>
 
-    <script type="text/javascript">
-      // =====================
-      // London Heathrow Live Traffic Visualization
-      // Uses real OpenSky Network state vector format
-      // =====================
+    <script>
+(() => {
+  // Where the relay lives. Use a full URL if the page is hosted somewhere else.
+  // CHANGE THIS to your own Vercel address
+  const RELAY = location.hostname === 'localhost' ? '/api/traffic'
+    : 'https://webluftline-relay-vercel.vercel.app/api/traffic';
+  const LHR = { lat: 51.47, lon: -0.4543 };
+  const RANGE_NM = 40, POLL_MS = 10000;
 
-      let flights = [];
-      let flightEls = [];
-      let svg = null;
-      let flightGroup = null;
-      let liveIndicator = null;
-      let flightCount = 0;
-      let showTrails = true;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  const indicator = document.querySelector('.live-indicator');
+  const status = document.getElementById('status');
+  const planes = new Map();
+  let lastOk = 0, source = '', selected = null;
+  const routes = new Map();
+  const info = document.createElement('div');
+  info.className = 'radar-info';
+  const button = document.createElement('button');
+  button.className = 'radar-btn';
+  button.textContent = 'Open radar';
+  document.body.append(info, button);
+  button.onclick = () => {
+    const on = document.body.classList.toggle('radar');
+    button.textContent = on ? 'Close radar' : 'Open radar';
+    canvas.style.pointerEvents = on ? 'auto' : 'none';
+    canvas.style.zIndex = on ? 0 : -1;
+    draw();
+  };
+  canvas.onclick = e => {
+    let best = 20;
+    selected = null;
+    for (const [id, p] of planes) {
+      const d = Math.hypot(p.sx - e.clientX, p.sy - e.clientY);
+      if (d < best) { best = d; selected = id; }
+    }
+    draw();
+  };
 
-      // OpenSky state format indices (hex, callsign, origin_country, first_seen, last_contact, lon, lat, altitude, on_ground, velocity, true_track, vertical_rate, sensor)
-      const STATE_HEX = 0;
-      const STATE_CALLSIGN = 1;
-      const STATE_ORIGIN = 2;
-      const STATE_FIRST_SEEN = 3;
-      const STATE_LAST_CONTACT = 4;
-      const STATE_LON = 5;
-      const STATE_LAT = 6;
-      const STATE_ALTITUDE = 7;
-      const STATE_ON_GROUND = 8;
-      const STATE_VELOCITY = 9;
-      const STATE_TRACK = 10;
-      const STATE_VERTICAL_RATE = 11;
-      const STATE_SENSOR = 12;
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
 
-      // =====================
-      // London Heathrow Seed Data (real OpenSky state vectors)
-      // =====================
-      const LHR_SEED = [
-        ["4cad7e","EIN3YR  ",51.4117,-0.4764,1250,141.17,282.42,13.98],
-        ["4b180a","SWR316T ",51.3117,-0.4086,2134,145.31,266.75,0],
-        ["896462","ETD1VT  ",51.4766,-0.7420,823,86.95,91.02,-4.55],
-        ["405a49","BAW446  ",51.5928,-0.2394,1623,144.5,27.57,4.23],
-        ["4cad7d","EIN7EG  ",51.3091,-0.6002,2743,119.87,89.75,0],
-        ["c02cf1","ACA859  ",51.4594,-0.8207,2850,150.29,271.77,14.96],
-        ["39d2af","AFR026  ",51.4567,-0.8206,10973,250.11,295.72,0.33],
-        ["34608f","IBE07HA ",51.3516,-0.7697,1966,123.68,286.93,-4.55],
-        ["39e688","AFR49ZB ",51.4288,-0.8397,1105,111.8,336.97,-4.23],
-        ["40097d","SHT7Y   ",51.7058,-0.5597,2423,123.28,194.5,-2.28],
-        ["4d2264","RYR26GP ",51.6615,-0.1747,4145,157.85,25.48,-9.43],
-        ["3c76ef","KLM86N  ",51.5719,-0.8790,8839,214.87,75.3,0],
-        ["4cad39","RYR392E ",51.3123,-0.8823,11278,240.56,142.91,0],
-        ["71000c","HZCMJ   ",51.5172,-0.9940,3071,154.89,278.21,-7.48],
-        ["4d2342","FJO62L  ",51.8026,-0.5876,2918,135.7,319.3,-3.9],
-        ["494118","NJE983A ",51.2618,-0.9061,1349,113.88,124.7,0],
-        ["4adf2","RYR6DK  ",51.1084,-0.4738,922,92.74,72.57,-5.2],
-        ["4ca76f","EIN52N  ",51.6448,-0.9823,11285,231.71,141.4,0],
-        ["43c6fa","RRR2229 ",51.2306,0.0273,6096,206.78,289.02,0],
-        ["ab9639","CMB506  ",51.0895,-0.3416,12497,239.95,87.54,0],
-        ["406c80","EXS68M  ",51.8633,-0.3956,6523,161.43,17.05,-4.88],
-        ["406d92","EZY84HN ",51.0733,-0.3407,10676,227.67,138.02,0.65],
-        ["406668","EZY86ZG ",51.0378,-0.5240,1478,103.3,296.95,-6.18],
-        ["440209","EJU49UG ",51.1811,0.0795,2012,141.48,68.01,15.93],
-        ["7608eb","PIA758  ",51.3935,0.2539,3551,165.84,103.09,14.31],
-        ["4ca9cf","RYR4MA  ",51.8000,0.0462,556,89.59,132.21,-3.9],
-        ["40755f","AWC852P ",51.9227,-0.2817,5189,195.9,317.55,-1.63],
-        ["80166c","AIC27J  ",51.6449,0.2521,2446,147.15,271,-1.95],
-      ];
+  // Nautical miles east and north of Heathrow
+  const toNm = (lat, lon) => ({
+    x: (lon - LHR.lon) * 60 * Math.cos(LHR.lat * Math.PI / 180),
+    y: (lat - LHR.lat) * 60
+  });
 
-      function init() {
-        // Create SVG background with range rings and elevation contours
-        const bgSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        bgSVG.setAttribute('viewBox', '0 0 1440 900');
-        bgSVG.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-        bgSVG.setAttribute('class', 'atco-bg');
-        bgSVG.setAttribute('aria-hidden', 'true');
-        bgSVG.style.position = 'fixed';
-        bgSVG.style.top = '0';
-        bgSVG.style.left = '0';
-        bgSVG.style.width = '100%';
-        bgSVG.style.height = '100%';
-        bgSVG.style.pointerEvents = 'none';
+  const color = (alt, a) =>
+    alt < 20000 ? `rgba(255,140,0,${a})` :
+    alt < 30000 ? `rgba(0,255,100,${a})` : `rgba(0,180,255,${a})`;
 
-        // Faint range rings, like a radar scope
-        const rings = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        rings.setAttribute('stroke', '#1a1a1a');
-        rings.setAttribute('fill', 'none');
-        rings.setAttribute('stroke-width', '1');
+  function draw() {
+    const w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2;
+    const scale = Math.max(w, h) / 2 / RANGE_NM; // pixels per nautical mile
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    ctx.font = '9px monospace';
 
-        [180, 340, 520, 720].forEach(r => {
-          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('cx', '720');
-          circle.setAttribute('cy', '450');
-          circle.setAttribute('r', r.toString());
-          circle.setAttribute('stroke', '#1a1a1a');
-          circle.setAttribute('fill', 'none');
-          circle.setAttribute('stroke-width', '1');
-          rings.appendChild(circle);
-        });
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.fillStyle = '#444';
+    for (const r of [10, 20, 30, 40]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * scale, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.fillText(r + ' nm', cx + 4, cy - r * scale + 12);
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+    ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+    ctx.stroke();
+    ctx.fillText('LHR', cx + 4, cy - 14);
+    const at = (lat, lon) => { const n = toNm(lat, lon); return [cx + n.x * scale, cy - n.y * scale]; };
+    for (const [w1, e1, west, east] of [
+      [[51.4775, -0.4894], [51.4777, -0.4333], '09L', '27R'],
+      [[51.4648, -0.4823], [51.4655, -0.4341], '09R', '27L']]) {
+      const a = at(...w1), b = at(...e1);
+      ctx.strokeStyle = '#999';
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      ctx.strokeStyle = '#333';
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.moveTo(a[0] - 10 * scale, a[1]); ctx.lineTo(...a);
+      ctx.moveTo(...b); ctx.lineTo(b[0] + 10 * scale, b[1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (document.body.classList.contains('radar')) {
+        ctx.fillText(west, a[0] - 22, a[1] + 3);
+        ctx.fillText(east, b[0] + 4, b[1] + 3);
+      }
+    }
+    for (const [name, lat, lon] of [['LGW', 51.148, -0.19], ['LCY', 51.505, 0.055], ['LTN', 51.875, -0.368],
+      ['NHT', 51.553, -0.418], ['FAB', 51.276, -0.776], ['BQH', 51.331, 0.033]]) {
+      const [ax, ay] = at(lat, lon);
+      ctx.strokeStyle = '#555';
+      ctx.strokeRect(ax - 3, ay - 3, 6, 6);
+      ctx.fillText(name, ax + 6, ay + 3);
+    }
+    for (let deg = 0; deg < 360; deg += 10) {
+      const a = deg * Math.PI / 180, r = 30 * scale;
+      ctx.fillText(String(deg).padStart(3, '0'), cx + Math.sin(a) * r - 8, cy - Math.cos(a) * r + 3);
+    }
 
-        // Crosshairs
-        const crosshairs = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        crosshairs.setAttribute('stroke', '#141414');
-        crosshairs.setAttribute('stroke-width', '1');
-        const hLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        hLine.setAttribute('x1', '720'); hLine.setAttribute('y1', '0'); hLine.setAttribute('x2', '720'); hLine.setAttribute('y2', '900');
-        const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        vLine.setAttribute('x1', '0'); vLine.setAttribute('y1', '450'); vLine.setAttribute('x2', '1440'); vLine.setAttribute('y2', '450');
-        crosshairs.appendChild(hLine);
-        crosshairs.appendChild(vLine);
+    const now = Date.now();
+    for (const p of planes.values()) {
+      // Estimate movement since the last report, for at most 30 seconds
+      const dt = Math.min(30, (now - p.time) / 1000);
+      const rad = p.track * Math.PI / 180;
+      const d = p.speed * dt / 3600;
+      const x = cx + (p.x + Math.sin(rad) * d) * scale;
+      const y = cy - (p.y + Math.cos(rad) * d) * scale;
 
-        // Elevation contours, very faint
-        const contours = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        contours.setAttribute('stroke', '#181818');
-        contours.setAttribute('stroke-width', '1');
-        contours.setAttribute('stroke-dasharray', '3 6');
+      ctx.strokeStyle = color(p.alt, 0.25);
+      ctx.beginPath();
+      p.trail.forEach(t => ctx.lineTo(cx + t.x * scale, cy - t.y * scale));
+      ctx.lineTo(x, y);
+      ctx.stroke();
 
-        // Contour 1
-        const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        c1.setAttribute('d', 'M 0 620 C 240 560, 480 500, 720 520 S 1200 590, 1440 540');
-        contours.appendChild(c1);
-        // Contour 2
-        const c2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        c2.setAttribute('d', 'M 0 430 C 260 470, 520 380, 780 400 S 1240 330, 1440 380');
-        contours.appendChild(c2);
-        // Contour 3
-        const c3 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        c3.setAttribute('d', 'M 0 250 C 300 290, 560 180, 840 210 S 1260 140, 1440 190');
-        contours.appendChild(c3);
-
-        // Elevation labels
-        const labels = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        labels.setAttribute('font-family', 'monospace');
-        labels.setAttribute('font-size', '10');
-        labels.setAttribute('fill', '#2c2c2c');
-        const l1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        l1.setAttribute('x', '60'); l1.setAttribute('y', '640'); l1.textContent = 'fl180';
-        const l2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        l2.setAttribute('x', '1180'); l2.setAttribute('y', '412'); l2.textContent = 'fl260';
-        const l3 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        l3.setAttribute('x', '200'); l3.setAttribute('y', '272'); l3.textContent = 'fl340';
-        labels.appendChild(l1);
-        labels.appendChild(l2);
-        labels.appendChild(l3);
-
-        // Assemble SVG
-        bgSVG.appendChild(rings);
-        bgSVG.appendChild(crosshairs);
-        bgSVG.appendChild(contours);
-        bgSVG.appendChild(labels);
-
-        bgSVG.style.position = 'fixed';
-        bgSVG.style.top = '0';
-        bgSVG.style.left = '0';
-        bgSVG.style.width = '100%';
-        bgSVG.style.height = '100%';
-        bgSVG.style.pointerEvents = 'none';
-        bgSVG.style.zIndex = '-1';
-        document.body.insertBefore(bgSVG, document.body.firstChild);
-        svg = bgSVG;
-        liveIndicator = document.querySelector('.live-indicator');
-        updateLiveIndicator('initializing');
+      ctx.strokeStyle = ctx.fillStyle = color(p.alt, 0.7);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      if (p.hasTrack) ctx.lineTo(x + Math.sin(rad) * 14, y - Math.cos(rad) * 14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, 2 * Math.PI);
+      ctx.fill();
+      p.sx = x; p.sy = y;
+      if (p.id === selected || p.emergency) {
+        ctx.strokeStyle = p.emergency ? '#f44' : '#eee';
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.stroke();
       }
 
-      function mapLatLonToXY(lat, lon, width = 1440, height = 900) {
-        // Convert latitude/longitude to SVG coordinates
-        // OpenSky uses: lat in degrees north, lon in degrees east
-        const x = ((lon + 180) / 360) * width;
-        const y = ((90 - lat) / 180) * height;
-        return { x, y };
+      ctx.fillStyle = color(p.alt, 0.5);
+      const level = p.alt >= 6000 ? 'FL' + String(Math.round(p.alt / 100)).padStart(3, '0') : Math.round(p.alt) + 'ft';
+      const trend = p.rate > 300 ? ' ↑' : p.rate < -300 ? ' ↓' : '';
+      const route = routes.get(p.callsign);
+      [`${p.callsign} ${p.type}`, `${level}${trend} ${Math.round(p.speed)}kt`,
+        `${p.hasTrack ? Math.round(p.track) + '° ' : ''}${p.squawk}`, route || '']
+        .forEach((line, i) => ctx.fillText(line, x + 8, y - 2 + i * 10));
+    }
+    panel();
+  }
+
+  function panel() {
+    if (!document.body.classList.contains('radar')) return;
+    const all = [...planes.values()];
+    const p = planes.get(selected);
+    const top = key => all.reduce((a, b) => b[key] > a[key] ? b : a, all[0]);
+    const val = (v, unit = '') => v === undefined || v === '' ? 'not reported' : v + unit;
+    let lines = [new Date().toISOString().slice(11, 19) + ' UTC',
+      `aircraft    ${all.length}`,
+      `climbing    ${all.filter(a => a.rate > 300).length}`,
+      `descending  ${all.filter(a => a.rate < -300).length}`,
+      `emergencies ${all.filter(a => a.emergency).length}`,
+      `data age    ${lastOk ? Math.round((Date.now() - lastOk) / 1000) + 's' : 'no data'}`];
+    if (all.length) lines.push(`highest     ${top('alt').callsign} ${top('alt').alt}ft`,
+      `fastest     ${top('speed').callsign} ${Math.round(top('speed').speed)}kt`);
+    if (p) {
+      const r = p.raw;
+      lines.push('', `${p.callsign}   ${routes.get(p.callsign) || 'route unknown'}`,
+        `registration ${val(r.r)}`, `type         ${val(r.desc || r.t)}`,
+        `hex          ${p.id}`, `altitude     ${p.alt}ft`,
+        `GPS altitude ${val(r.alt_geom, 'ft')}`, `selected alt ${val(r.nav_altitude_mcp, 'ft')}`,
+        `ground speed ${Math.round(p.speed)}kt`, `airspeed     ${val(r.ias, 'kt')}`,
+        `mach         ${val(r.mach)}`, `vertical     ${p.rate}ft/min`,
+        `track        ${val(r.track, '°')}`, `squawk       ${val(r.squawk)}`,
+        `QNH          ${val(r.nav_qnh, ' hPa')}`, `from LHR     ${Math.hypot(p.x, p.y).toFixed(1)}nm`,
+        `position     ${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}`, `signal       ${val(r.rssi, ' dBFS')}`);
+    } else lines.push('', 'Click an aircraft for details');
+    info.textContent = lines.join('\n');
+  }
+
+  // Look up one new route at a time, to go easy on the free service
+  async function lookup() {
+    const p = planes.get(selected) && !routes.has(planes.get(selected).callsign)
+      ? planes.get(selected) : [...planes.values()].find(a => !routes.has(a.callsign));
+    if (!p || document.hidden) return;
+    const cs = p.callsign;
+    routes.set(cs, '');
+    try {
+      const r = await fetch('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(cs));
+      if (!r.ok) return;
+      const f = (await r.json()).response.flightroute;
+      routes.set(cs, `${f.origin.iata_code}→${f.destination.iata_code}`);
+    } catch (e) { console.warn('Route lookup:', e); }
+  }
+  setInterval(lookup, 2000);
+
+  function ingest(list) {
+    const now = Date.now(), seen = new Set();
+    for (const a of list) {
+      // Skip aircraft with no position or altitude, on the ground, or stale
+      if (typeof a.lat !== 'number' || typeof a.lon !== 'number' ||
+          typeof a.alt_baro !== 'number' || a.seen_pos > 30) continue;
+      const pos = toNm(a.lat, a.lon);
+      const old = planes.get(a.hex);
+      const trail = old ? old.trail : [];
+      const last = trail[trail.length - 1];
+      if (!last || last.x !== pos.x || last.y !== pos.y) trail.push(pos);
+      if (trail.length > 30) trail.shift();
+      planes.set(a.hex, {
+        ...pos, trail,
+        id: a.hex, raw: a,
+        type: a.t || '',
+        squawk: a.squawk || '',
+        rate: a.baro_rate ?? a.geom_rate ?? 0,
+        emergency: ['7500', '7600', '7700'].includes(a.squawk),
+        alt: a.alt_baro,
+        speed: a.gs || 0,
+        track: a.track || 0,
+        hasTrack: typeof a.track === 'number',
+        callsign: (a.flight || a.r || a.hex).trim(),
+        time: now - (a.seen_pos || 0) * 1000
+      });
+      seen.add(a.hex);
+    }
+    for (const id of planes.keys()) if (!seen.has(id)) planes.delete(id);
+  }
+
+  function report(live, note, message) {
+    indicator.classList.toggle('live', live);
+    indicator.innerHTML = `<span class="${live ? 'pulse' : ''}">${live ? 'LIVE' : 'OFFLINE'}</span><span style="margin-left:8px;color:#777"></span>`;
+    indicator.lastChild.textContent = note;
+    status.className = 'status ' + (live ? 'good' : 'error');
+    status.textContent = message;
+  }
+
+  async function poll() {
+    if (!document.hidden) {
+      try {
+        const r = await fetch(RELAY, { signal: AbortSignal.timeout(15000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        ingest(data.ac);
+        source = data.source;
+        lastOk = Date.now();
+        report(true, planes.size + ' aircraft', 'Live Heathrow traffic, ADS-B data from ');
+        const link = document.createElement('a');
+        link.href = 'https://' + source;
+        link.textContent = source;
+        status.append(link);
+      } catch (e) {
+        console.warn('Traffic feed:', e);
+        if (Date.now() - lastOk > 30000) planes.clear();
+        report(false, 'No feed', 'Live traffic is unavailable right now. Retrying.');
       }
+      draw();
+    }
+    setTimeout(poll, POLL_MS);
+  }
 
-      function getFlightColor(alt) {
-        if (alt < 20000) return 'rgba(255,140,0,0.70)'; // orange - low
-        if (alt < 30000) return 'rgba(0,255,100,0.65)'; // green - mid
-        return 'rgba(0,180,255,0.70)'; // cyan - high
-      }
-
-      function formatCallsign(cs) {
-        if (!cs) return '???';
-        return cs.trim().replace(/ /g, '').substring(0, 6);
-      }
-
-      function updateLiveIndicator(status) {
-        if (!liveIndicator) return;
-        switch(status) {
-          case 'initializing':
-            liveIndicator.innerHTML = '<span class="pulse">LIVE</span><span style="margin-left:8px; color:#777;">Loading LHR traffic...</span>';
-            break;
-          case 'active':
-            liveIndicator.innerHTML = '<span class="pulse">LIVE</span><span style="margin-left:8px; color:#777;">%d aircraft</span>'.format(flightCount);
-            break;
-          case 'no data':
-            liveIndicator.innerHTML = '<span class="pulse">LIVE</span><span style="margin-left:8px; color:#777;">No data</span>';
-            break;
-        }
-      }
-
-      function parseLHRSeedData() {
-        flights = LHR_SEED.map(state => {
-          const hex = state[STATE_HEX];
-          const callsign = formatCallsign(state[STATE_CALLSIGN]);
-          const lat = parseFloat(state[STATE_LAT]);
-          const lon = parseFloat(state[STATE_LON]);
-          const altitude = parseFloat(state[STATE_ALTITUDE]) || 0; // feet
-          const velocity = parseFloat(state[STATE_VELOCITY]) || 0; // ground speed, knots
-          const track = parseFloat(state[STATE_TRACK]) || 0; // degrees
-          const verticalRate = parseFloat(state[STATE_VERTICAL_RATE]) || 0; // feet/min
-
-          // Determine flight level for label
-          const flightLevel = Math.round(altitude / 100);
-
-          return {
-            id: hex || callsign,
-            callsign,
-            lat,
-            lon,
-            alt: altitude,
-            speed: velocity,
-            heading: track,
-            verticalRate,
-            active: true,
-            lastSeen: Date.now(),
-            flightLevel: flightLevel,
-            hasTrail: true
-          };
-        });
-
-        flightCount = flights.length;
-        updateLiveIndicator('active');
-        renderFlights();
-      }
-
-      function latLonToSVGCoords(lat, lon) {
-        return mapLatLonToXY(lat, lon, 1440, 900);
-      }
-
-      function renderFlights() {
-        if (!svg) return;
-
-        // Create or update flight group
-        if (!flightGroup) {
-          flightGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          flightGroup.setAttribute('id', 'flight-group');
-          svg.appendChild(flightGroup);
-        }
-
-        // Update live indicator
-        if (liveIndicator) {
-          liveIndicator.innerHTML = '<span class="pulse">LIVE</span><span style="margin-left:8px; color:#777;">%d aircraft</span>'.format(flightCount);
-        }
-
-        // Process each flight
-        flights.forEach((flight, i) => {
-          const { x, y } = latLonToSVGCoords(flight.lat, flight.lon);
-
-          let flightEl = flightEls[i];
-
-          if (!flightEl) {
-            // Create new flight group element
-            flightEl = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            flightGroup.appendChild(flightEl);
-
-            // Aircraft dot
-            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            dot.setAttribute('cx', x);
-            dot.setAttribute('cy', y);
-            dot.setAttribute('r', '3.5');
-            dot.setAttribute('stroke', getFlightColor(flight.alt));
-            dot.setAttribute('stroke-width', '1');
-            dot.setAttribute('data-id', flight.id);
-            dot.setAttribute('data-alt', flight.alt);
-            flightEl.appendChild(dot);
-
-            // Flight level text next to dot
-            const ftText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            ftText.setAttribute('x', x + 10);
-            ftText.setAttribute('y', y + 4);
-            ftText.setAttribute('font-family', 'monospace');
-            ftText.setAttribute('font-size', '9');
-            ftText.setAttribute('fill', 'rgba(255,255,255,0.7)');
-            ftText.textContent = 'FL' + flight.flightLevel;
-            flightEl.appendChild(ftText);
-
-            // Heading line
-            const headingLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            const headingX = x + Math.cos(flight.heading * Math.PI / 180) * 25;
-            const headingY = y + Math.sin(flight.heading * Math.PI / 180) * 25;
-            headingLine.setAttribute('x1', x);
-            headingLine.setAttribute('y1', y);
-            headingLine.setAttribute('x2', headingX);
-            headingLine.setAttribute('y2', headingY);
-            headingLine.setAttribute('stroke', getFlightColor(flight.alt));
-            headingLine.setAttribute('stroke-width', '1.5');
-            headingLine.setAttribute('stroke-linecap', 'round');
-            flightEl.appendChild(headingLine);
-
-            // Trail path (curve showing direction)
-            if (showTrails) {
-              const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-              trail.setAttribute('fill', 'none');
-              trail.setAttribute('stroke', getFlightColor(flight.alt));
-              trail.setAttribute('stroke-width', '1.2');
-              trail.setAttribute('stroke-opacity', '0.4');
-              flightEl.appendChild(trail);
-            }
-
-            flightEls.push({ el: flightEl, dot, ftText, headingLine });
-          }
-
-          // Update position
-          flightEl.el.setAttribute('cx', x);
-          flightEl.el.setAttribute('cy', y);
-
-          // Update heading line
-          const headingX = x + Math.cos(flight.heading * Math.PI / 180) * 25;
-          const headingY = y + Math.sin(flight.heading * Math.PI / 180) * 25;
-          flightEl.headingLine.setAttribute('x2', headingX);
-          flightEl.headingLine.setAttribute('y2', headingY);
-
-          // Update color based on altitude
-          const color = getFlightColor(flight.alt);
-          flightEl.dot.setAttribute('fill', color);
-          flightEl.dot.setAttribute('stroke', color);
-          if (flightEl.ftText) {
-            flightEl.ftText.setAttribute('fill', color);
-          }
-        });
-
-        // Remove stale flight elements beyond current count
-        if (flightGroup && flightEls.length > flights.length) {
-          // Clean up excess
-          const excess = flightEls.slice(flights.length);
-          excess.forEach(e => { if (e.el && e.el.parentNode) e.el.parentNode.removeChild(e.el); });
-          flightEls = flightEls.slice(0, flights.length);
-        }
-      }
-
-      function animateFlights(timestamp) {
-        if (!flights.length || !flightGroup) {
-          requestAnimationFrame(animateFlights);
-          return;
-        }
-
-        flights.forEach((flight, i) => {
-          if (!flight.active) return;
-
-          // Smooth movement: advance slightly along track
-          const speedFactor = flight.speed / 200; // normalize for SVG scale
-          const angle = (flight.heading * Math.PI / 180);
-
-          // Move forward a small amount based on speed
-          // Scale factor: ~5nm per refresh cycle looks good
-          const moveDistance = speedFactor * 0.8;
-
-          // New position along the heading
-          const newLat = flight.lat + (Math.sin(angle) * moveDistance * 1.8);
-          const newLon = flight.lon + (Math.cos(angle) * moveDistance * 1.8);
-
-          // Keep within reasonable bounds (roughly UK area)
-          flight.lat = Math.max(48, Math.min(60, newLat));
-          flight.lon = ((newLon + 180) % 360) - 180;
-
-          // Update display
-          const { x, y } = latLonToSVGCoords(flight.lat, flight.lon);
-          const el = flightEls[i];
-          if (el) {
-            el.el.setAttribute('cx', x);
-            el.el.setAttribute('cy', y);
-
-            // Update heading line
-            const headingX = x + Math.cos(flight.heading * Math.PI / 180) * 25;
-            const headingY = y + Math.sin(flight.heading * Math.PI / 180) * 25;
-            el.headingLine.setAttribute('x2', headingX);
-            el.headingLine.setAttribute('y2', headingY);
-          }
-        });
-
-        requestAnimationFrame(animateFlights);
-      }
-
-      function toggleTrails() {
-        showTrails = !showTrails;
-        flights.forEach((flight, i) => {
-          const el = flightEls[i];
-          if (el && el.ftText) {
-            el.ftText.parentNode.style.display = showTrails ? 'block' : 'none';
-          }
-        });
-      }
-
-      // Start everything
-      init();
-      parseLHRSeedData();
-      requestAnimationFrame(animateFlights);
-    </script>
+  addEventListener('resize', resize);
+  resize();
+  poll();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) setInterval(() => { if (!document.hidden) draw(); }, 100);
+})();
+</script>
 </body>
 </html>
