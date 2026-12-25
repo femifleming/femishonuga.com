@@ -238,6 +238,13 @@
         bgSVG.appendChild(contours);
         bgSVG.appendChild(labels);
 
+        bgSVG.style.position = 'fixed';
+        bgSVG.style.top = '0';
+        bgSVG.style.left = '0';
+        bgSVG.style.width = '100%';
+        bgSVG.style.height = '100%';
+        bgSVG.style.pointerEvents = 'none';
+        bgSVG.style.zIndex = '-1';
         document.body.insertBefore(bgSVG, document.body.firstChild);
         svg = bgSVG;
         liveIndicator = document.querySelector('.live-indicator');
