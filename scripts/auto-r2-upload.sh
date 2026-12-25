@@ -81,9 +81,7 @@ upload_to_r2() {
     local key="$3"
     
     echo "  Uploading $key to $bucket..."
-    cf r2 objects put --bucket-name "$bucket" --key "$key" --body "$file_path" 2>&1 | head -5
-    
-    if [ $? -eq 0 ]; then
+    if cf r2 objects put "$key" --bucket-name "$bucket" --file "$file_path" --content-type "$(file -b --mime-type "$file_path")"; then
         echo -e "  ${GREEN}✓ Uploaded: $key${NC}"
         return 0
     else

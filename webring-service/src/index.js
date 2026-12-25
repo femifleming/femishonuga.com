@@ -1,137 +1,163 @@
-const MEMBERS = [
-  { name: "riftiee", url: "https://riftiee.com/", tags: ["artist"] },
+/**
+ * aelrsty webring — ring service
+ *
+ * Endpoints:
+ *   GET /                  member directory (JSON)
+ *   GET /lookup?url=<site> JSON: member, prev, next, position
+ *   GET /prev?url=<site>  302 to previous member
+ *   GET /next?url=<site>  302 to next member
+ *   GET /random           302 to a random member (?url=<site> is never picked)
+ *   GET /widget.js        embeddable widget script
+ */
+
+// Ring order: hosts first, then confirmed members.
+// Keep in sync with the Official Webring list in webring.html, then redeploy.
+const RING = [
+  { name: "femishonuga", url: "https://femishonuga.com", tags: ["host"] },
+  { name: "redeel", url: "https://redeel.org", tags: ["host"] },
+  { name: "riftiee", url: "https://riftiee.com", tags: ["artist"] },
   { name: "cancelled.work", url: "https://cancelled.work", tags: ["community"] },
-  { name: "Proto", url: "https://proto.garden/", tags: ["sound"] },
-  { name: "Tayla P. Roberge", url: "https://taylaproberge.cargo.site/", tags: ["sound"] },
+  { name: "Proto", url: "https://proto.garden", tags: ["sound"] },
+  { name: "Tayla P. Roberge", url: "https://taylaproberge.cargo.site", tags: ["sound"] },
   { name: "William Hazard", url: "https://williamhazard.co", tags: ["sound"] },
-  { name: "jaxter184", url: "https://wiki.jaxter184.net/", tags: ["sound", "code"] },
-  { name: "Kelly Yan", url: "https://www.xkely.space/", tags: ["digital garden", "sound"] },
-  { name: "Sacred Web", url: "https://sacred-web.vercel.app/", tags: ["digital ritual"] }
+  { name: "jaxter184", url: "https://wiki.jaxter184.net", tags: ["sound/code"] },
+  { name: "Kelly Yan", url: "https://www.xkely.space", tags: ["digital garden/sound"] },
+  { name: "Sacred Web", url: "https://sacred-web.vercel.app", tags: ["digital ritual"] }
 ];
 
-const DOMAIN = "femishonuga.com";
-
-function corsResponse(body, opts = {}) {
-  const defaults = {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    },
-  };
-  const resp = { ...defaults, ...opts };
-  resp.headers = { ...defaults.headers, ...resp.headers };
-  return new Response(body, resp);
+// Hostname for matching: lowercase, strip "www.", ignore path/search.
+function hostOf(input) {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  try {
+    // Members may leave out the scheme: "riftiee.com/", "riftiee.com:443".
+    const h = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s).hostname;
+    return h.startsWith("www.") ? h.slice(4) : h;
+  } catch {
+    return null;
+  }
 }
 
+function findIndex(input) {
+  const h = hostOf(input);
+  if (!h) return -1;
+  for (let i = 0; i < RING.length; i++) {
+    if (hostOf(RING[i].url) === h) return i;
+  }
+  return -1;
+}
+
+function memberAt(i) {
+  return RING[i];
+}
+
+const WIDGET_CODE = `(function(){
+  var s = document.currentScript || document.querySelector('script[src*="ring.femishonuga.com/widget.js"]');
+  var member = (s && s.getAttribute('data-member')) || location.href;
+  var base = (s && s.src) ? s.src.replace(/widget\\.js.*$/, '') : 'https://ring.femishonuga.com/';
+  fetch(base + 'lookup?url=' + encodeURIComponent(member), { method: 'GET' })
+    .then(function(r){ if (!r.ok) return null; return r.json(); })
+    .then(function(d){
+      if (!d || !d.member) return; // not a ring member: render nothing
+      var bar = document.createElement('div');
+      bar.style.cssText = 'font-size:0.8em;color:#888;margin:0.5em 0';
+      function link(href, label, title){
+        var a = document.createElement('a');
+        a.href = href; a.textContent = label; a.title = title;
+        a.style.cssText = 'color:inherit;text-decoration:none';
+        a.onmouseover = function(){ this.style.textDecoration = 'underline'; };
+        a.onmouseout = function(){ this.style.textDecoration = 'none'; };
+        return a;
+      }
+      bar.appendChild(link(base + 'prev?url=' + encodeURIComponent(d.member.url), '\\u2039 prev', 'Previous in the aelrsty webring'));
+      bar.appendChild(document.createTextNode(' \\u00b7 '));
+      bar.appendChild(link(base + 'random?url=' + encodeURIComponent(d.member.url), 'random', 'Random member'));
+      bar.appendChild(document.createTextNode(' \\u00b7 '));
+      bar.appendChild(link(base + 'next?url=' + encodeURIComponent(d.member.url), 'next \\u203a', 'Next in the aelrsty webring'));
+      // Show the bar where the member put the script; a script in <head> has no place on the page.
+      if (s && s.parentNode && !(document.head && document.head.contains(s))) s.parentNode.insertBefore(bar, s.nextSibling);
+      else (document.body || document.documentElement).appendChild(bar);
+    })
+    .catch(function(){});
+})();`;
+
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
-    const pathname = url.pathname;
+    const path = url.pathname;
     const method = request.method;
 
-    // CORS preflight
     if (method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
-        },
+        headers: corsHeaders({ "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" })
       });
     }
-
-    // Only handle GET
-    if (method !== "GET") {
+    if (method !== "GET" && method !== "HEAD") {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    // Get member info from URL
-    // Routes:
-    //   /           - list all members as JSON
-    //   /?url=...   - get index of specific member
-    //   /next       - redirect to next member (requires ?url=callback or header)
-    //   /prev       - redirect to previous member
-    //   /random     - redirect to random member
-
-    // Check for URL-encoded member in query param
-    const memberUrl = url.searchParams.get("url");
-
-    // Full member list
-    if (pathname === "/" || pathname === "/members") {
-      if (memberUrl) {
-        const decoded = decodeURIComponent(memberUrl);
-        return corsResponse(JSON.stringify({
-          ...indexOf(decoded),
-          members: MEMBERS.map((m, i) => ({ name: m.name, position: i, tags: m.tags }))
-        }));
-      }
-      return corsResponse(JSON.stringify({ members: MEMBERS }));
+    // Directory
+    if (path === "/" || path === "/members") {
+      return json({
+        name: "aelrsty webring",
+        hosts: RING.slice(0, 2),
+        members: RING.map((m, i) => ({ ...m, position: i, of: RING.length }))
+      });
     }
 
-    // Random redirect
-    if (pathname === "/random") {
-      const member = MEMBERS[Math.floor(Math.random() * MEMBERS.length)];
-      return Response.redirect(member.url, 302);
+    // Membership lookup (used by the widget to verify + get prev/next)
+    if (path === "/lookup") {
+      const i = findIndex(url.searchParams.get("url") || "");
+      if (i === -1) return json({ found: false, member: null }, 404);
+      return json({
+        found: true,
+        position: i,
+        of: RING.length,
+        member: RING[i],
+        prev: memberAt((i - 1 + RING.length) % RING.length),
+        next: memberAt((i + 1) % RING.length)
+      });
     }
 
-    // Next member redirect
-    if (pathname === "/next") {
-      if (!memberUrl) {
-        return new Response("Missing url parameter", { status: 400 });
-      }
-      const idx = indexOf(decodeURIComponent(memberUrl));
-      if (!idx) return new Response("Member not found", { status: 404 });
-      const next = MEMBERS[(idx.pos + 1) % MEMBERS.length];
-      return Response.redirect(next.url, 302);
+    // Navigation redirects
+    if (path === "/random") {
+      const from = findIndex(url.searchParams.get("url") || "");
+      const others = RING.filter((_, i) => i !== from);
+      return Response.redirect(others[Math.floor(Math.random() * others.length)].url, 302);
+    }
+    if (path === "/prev" || path === "/next") {
+      const i = findIndex(url.searchParams.get("url") || "");
+      if (i === -1) return new Response("Member not found", { status: 404 });
+      const delta = path === "/next" ? 1 : -1;
+      return Response.redirect(memberAt((i + delta + RING.length) % RING.length).url, 302);
     }
 
-    // Previous member redirect
-    if (pathname === "/prev") {
-      if (!memberUrl) {
-        return new Response("Missing url parameter", { status: 400 });
-      }
-      const idx = indexOf(decodeURIComponent(memberUrl));
-      if (!idx) return new Response("Member not found", { status: 404 });
-      const prev = MEMBERS[(idx.pos - 1 + MEMBERS.length) % MEMBERS.length];
-      return Response.redirect(prev.url, 302);
-    }
-
-    // Index lookup for a URL
-    const idx = indexOf(decodeURIComponent(memberUrl || url.pathname));
-    if (idx) {
-      return corsResponse(JSON.stringify({
-        position: idx.pos,
-        prev: MEMBERS[(idx.pos - 1 + MEMBERS.length) % MEMBERS.length],
-        next: MEMBERS[(idx.pos + 1) % MEMBERS.length],
-        member: MEMBERS[idx.pos]
-      }));
+    // Embeddable widget script
+    if (path === "/widget.js") {
+      return new Response(WIDGET_CODE, {
+        headers: {
+          "Content-Type": "text/javascript; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+          ...corsHeaders()
+        }
+      });
     }
 
     return new Response("Not found", { status: 404 });
-  },
+  }
 };
 
-function indexOf(targetUrl) {
-  const normalized = normalize(targetUrl);
-  for (let i = 0; i < MEMBERS.length; i++) {
-    if (normalize(MEMBERS[i].url) === normalized || MEMBERS[i].name === normalized) {
-      return { pos: i, url: normalized };
-    }
-  }
-  return null;
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj, null, 1), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders() }
+  });
 }
 
-function normalize(input) {
-  try {
-    const url = new URL(input);
-    url.search = "";
-    url.hash = "";
-    return url.toString().replace(/\/$/, "");
-  } catch {
-    return input.replace(/[\/\?#].*$/, "");
-  }
+function corsHeaders(extra = {}) {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    ...extra
+  };
 }

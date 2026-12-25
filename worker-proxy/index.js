@@ -4,80 +4,59 @@
  * OpenSky Network API: https://opensky-network.org/api/states/all
  */
 
+const OPENSKY_URL = 'https://opensky-network.org/api/states/all';
+
+// Sent on every response, errors included, so the page can read what went wrong.
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': 'https://femishonuga.com',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '86400',
+};
+
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    
-    // Only handle GET requests
-    if (request.method !== 'GET') {
-      return new Response('Method not allowed', { status: 405 });
+  async fetch(request) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
-    
-    // Build the OpenSky API URL - fetch all current states
-    const openskyUrl = 'https://opensky-network.org/api/states/all';
-    
+    if (request.method !== 'GET') {
+      return new Response('Method not allowed', { status: 405, headers: CORS_HEADERS });
+    }
+
     try {
-      const response = await fetch(openskyUrl, {
+      const response = await fetch(OPENSKY_URL, {
         headers: {
           'Accept': 'application/json',
           'User-Agent': 'Luftlinie/1.0 (live flight visualization)'
         }
       });
-      
-      const responseText = await response.text();
-      
-      let data;
+      const body = await response.text();
+
+      let isJson = true;
       try {
-        data = JSON.parse(responseText);
-      } catch (e) {
-        return new Response(responseText, {
-          status: response.status,
-          headers: { 'Content-Type': 'application/json' }
-        });
+        JSON.parse(body);
+      } catch {
+        isJson = false;
       }
-      
-      // Build CORS-enabled response
-      const corsHeaders = {
-        'Access-Control-Allow-Origin': 'https://femishonuga.com',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        'Access-Control-Max-Age': '86400',
-      };
-      
-      // Forward relevant headers from OpenSky, adding CORS
-      const enhancedHeaders = new Headers({
-        ...Object.fromEntries(response.headers.entries()),
-        'Access-Control-Allow-Origin': 'https://femishonuga.com',
-        'Cache-Control': 'public, max-age=30', // Cache for 30 seconds
-      });
-      
-      // Remove headers that shouldn't be forwarded
-      enhancedHeaders.delete('transfer-encoding');
-      enhancedHeaders.delete('content-length');
-      
-      return new Response(JSON.stringify(data), {
+
+      return new Response(body, {
         status: response.status,
-        headers: enhancedHeaders,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': isJson ? 'application/json' : 'text/plain; charset=utf-8',
+          // Only cache good data, so an OpenSky error isn't kept for 30 seconds.
+          'Cache-Control': response.ok && isJson ? 'public, max-age=30' : 'no-store',
+        },
       });
-      
     } catch (error) {
       console.error('Proxy error:', error);
       return new Response(
         JSON.stringify({ error: 'Failed to fetch from OpenSky Network', message: error.message }),
-        { status: 502, headers: { 'Content-Type': 'application/json' } }
+        {
+          status: 502,
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        }
       );
     }
-  },
-  
-  // Handle OPTIONS requests for CORS preflight
-  async options(request) {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': 'https://femishonuga.com',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      },
-    });
   },
 };

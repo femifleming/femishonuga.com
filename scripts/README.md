@@ -42,7 +42,7 @@ Upload files AND fix HTML references in one command.
 
 ```bash
 # Recommended workflow:
-./scripts/fix-r2-links.sh --check    # First, check what needs fixing
+./scripts/fix-r2-links.sh            # First, check what needs fixing
 ./scripts/fix-r2-links.sh --all      # Then upload and fix
 
 # Or just check:

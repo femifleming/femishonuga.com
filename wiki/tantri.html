@@ -1,53 +1,87 @@
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="main.css" type="text/css" rel="stylesheet">
-<title>Tantri — Femi Shonuga-Fleming</title></head><body>
-<header><a href="index.html"><img src="links/clogo.png" width="120px" loading="lazy" alt="Codex logo"></a></header>
-<nav>
-<ul>
-<li><a href="audio.html">audio</a></li>
-<li><a href="textiles.html">textiles</a></li>
-<li><a href="arch.html">architecture</a></li>
-<li><a href="visual.html">visual</a></li>
-<li><a href="research.html">research</a></li>
-<li><a href="meta.html">internal</a></li>
-</ul>
-<ul>
-<li><a href="sadnoise.html">sadnoise</a></li>
-<li><a href="instsh.html">sound work</a></li>
-<li><a href="hardware.html">hardware</a></li>
-<li><a href="software.html">software</a></li>
-<li><a href="scores.html">scores</a></li>
-<li><a href="sonuga.html">sonuga</a></li>
-</ul>
-</nav>
-<main><h2>&nbsp;</h2>
-	<h2>Tantri — Physical Modeling Instruments</h2>
-	<p><a href="https://github.com/femifleming/tantri">tantri on GitHub</a> — Physically modeled sitar, tabla and tanpura in just shruti tuning. Also Tantri Akasha: the same in Ambisonic space (VST3/AU/VST2, macOS + Windows).</p>
-	
-	<figure>
-	<img src="links/tantri.webp" loading="lazy" alt="Tantri interface">
-	figcaption>Physical modeling interface with shruti tuning</figcaption>
-	</figure>
-	
-	<p>Features:</p>
-	<ul>
-	<li>Physically modeled Indian instruments (sitar, tabla, tanpura)</li>
-<li>Just intonation shruti tuning system</li>
-<li>Ambisonics spatialization (Tantri Akasha)</li>
-<li>VST3/AU/VST2 plugin formats</li>
-	</ul>
-	
-	<p><strong>Platforms:</strong> VST3, AU, VST2 on macOS and Windows</p>
+<!DOCTYPE html>
+<!-- a dream, 2026-02-07
 
-<style>
-@media all {
-    .dodark { display:block !important }
-        .nodark { display:none !important }
-}
-</style>
-<ul></ul></main>
-<footer>femi.fleming@gmail.com - updated 2026-12-23</footer>
+I had a dream there was a house show where martins band was playing and I was
+playing after him and looking for tables in the basement to set my stuff up and
+Connor had built a huge wooden structure attached at the bottom to a recliner
+chair with a weight hanging from it that he climbed and it swung back and forth
+like a trebuchet. I had found a box with a weird wet pufferfish type fish full
+of water with gills that were quantized notes that you brushed your fingers
+across and it played notes and I was trying to figure out how to use it to play
+it in my performance but it was too hard to play and too wet and drippy and
+droopy so I put it back in its box and carried the table I found upstairs. At
+some point in the next few days I was texting my professor who was sitting next
+to me in class pictures of Connor's basement and her being like wow that's
+crazy. And somehow she found the album cover with the balloon girls and looked
+at me and rolled her eyes.
+
+from the dream journal: https://femishonuga.com/dd.html -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tantri — Femi Shonuga-Fleming</title>
+<meta name="description" content="Physically modeled sitar, tabla and tanpura in just shruti tuning, also in ambisonic space.">
+<meta property="og:title" content="Tantri — Femi Shonuga-Fleming">
+<meta property="og:description" content="Physically modeled sitar, tabla and tanpura in just shruti tuning, also in ambisonic space.">
+<meta property="og:image" content="https://femishonuga.com/wiki/links/tantri.webp">
+<meta name="keywords" content="instruments, spatial sound">
+<meta name="page-type" content="software">
+<meta name="year" content="2026">
+    <style>
+    * { box-sizing: border-box; }
+    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
+    a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+    a:hover { color: #888; }
+    .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
+    h1 { font-size: 22px; line-height: 1.2; font-weight: normal; letter-spacing: -0.045em; margin: 0 0 15px 0; }
+    h2 { font-size: 19px; line-height: 1.3; font-weight: normal; letter-spacing: -0.04em; margin: 35px 0 15px 0; border-bottom: 1px solid #555; padding-bottom: 8px; }
+    figure { margin: 28px 0; }
+    figure img { display: block; width: 100%; max-width: 500px; height: auto; }
+    figcaption { color: #666; font-family: monospace; font-size: 11px; margin-top: 8px; }
+    p { margin: 0 0 15px 0; max-width: 560px; }
+    ul { margin: 15px 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    .metadata { display: grid; grid-template-columns: 105px 1fr; gap: 12px; margin: 25px 0; font-size: 12px; }
+    .meta-label { color: #777; font-family: monospace; text-transform: lowercase; }
+    .meta-value { color: #ddd; }
+    .features { background: #111; border-left: 4px solid #888; padding: 16px; margin: 25px 0; }
+    .features h3 { font-size: 15px; margin: 0 0 10px 0; }
+    .features ul { margin: 8px 0 0 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="index">SOFTWARE / 2026</div>
+        <h1>Tantri</h1>
+    </header>
+
+    <figure>
+        <img src="links/tantri.webp" loading="lazy" alt="Tantri interface">
+        <figcaption>Physical modeling interface with shruti tuning</figcaption>
+    </figure>
+
+    <p>Tantri is a physically modeled sitar, tabla and tanpura in just shruti tuning. Tantri Akasha is the same instrument in Ambisonic space, and Tantri Akasha FX makes it an effect.</p>
+
+    <h2>Features</h2>
+    <div class="metadata">
+        <span class="meta-label">platform</span><span class="meta-value">macOS, Windows, Linux</span>
+        <span class="meta-label">version</span><span class="meta-value"><a href="https://github.com/femifleming/tantri/releases">1.3.0</a></span>
+        <span class="meta-label">manual</span><span class="meta-value"><a href="links/books/Tantri_Manual.pdf">Tantri manual</a></span>
+        <span class="meta-label">source</span><span class="meta-value"><a href="https://github.com/femifleming/tantri">github.com/femifleming/tantri</a></span>
+        <span class="meta-label">formats</span><span class="meta-value">VST3, Audio Unit, Standalone (Akasha also CLAP)</span>
+        <span class="meta-label">related</span><span class="meta-value incoming"><a href="ritual.html">ritual</a>, <a href="leitner.html">leitner</a>, <a href="sondugrande.html">sondugrande</a></span>
+    </div>
+
+    <div class="features">
+        <h3>Key Features:</h3>
+        <ul>
+            <li>Physically modeled Indian instruments (sitar, tabla, tanpura)</li>
+            <li>Just intonation shruti tuning system</li>
+            <li>Ambisonics spatialization from 1st to 7th order (Tantri Akasha)</li>
+            <li>Tantri Akasha FX: your input rings the sitar's sympathetic strings</li>
+        </ul>
+    </div>
 
     <div class="git-diagram" style="margin:30px 0;padding:16px;background:#111;border-left:4px solid #888;">
       <div style="font-family:monospace;font-size:11px;color:#777;margin-bottom:12px;">architecture: <a href="https://gitdiagram.com/femifleming/tantri" style="color:inherit;text-decoration:underline dotted;">gitdiagram.com/femifleming/tantri</a></div>
@@ -91,4 +125,7 @@
       </svg>
       <div style="font-family:monospace;font-size:11px;color:#666;margin-top:12px;padding-top:8px;border-top:1px solid #333;">10 commits · 3 tags · <a href="https://github.com/femifleming/tantri" style="color:#888;text-decoration:underline dotted;">repo ↗</a></div>
     </div>
-</body></html>
+
+    <p style="font-size:12px; color:#777; margin-top:40px; border-top:1px solid #444; padding-top:12px;"><span class="meta-label">github:</span><br><a href="https://github.com/femifleming/tantri">github.com/femifleming/tantri</a></p>
+</body>
+</html>

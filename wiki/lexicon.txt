@@ -7,9 +7,12 @@
 #   - A page listed in two places: start the extra listing with "= ".
 #     Its sidebar follows the listing without "=".
 #   - "~ " at the start of a line: show it on the sitemap but not in sidebars.
+#   - "! " at the start of a line: leave the page off the sitemap.
 #   - Lines starting with "#" are notes and are ignored.
 # Paths are relative to the wiki/ folder ("../" = the main site).
-# After editing, run:   python3 wiki/build.py
+# A page that isn't listed here still gets on the sitemap, under the first page that
+# links to it. Add a line when you want it somewhere else or in the sidebars.
+# After editing, run:   python3 build.py   (or just push: GitHub runs it too)
 # See wiki/README.md for more.
 
 ../index.html  home
@@ -57,6 +60,28 @@
           misc.html  misc
         ../da/index.html  digital/analog
       software.html  software
+        ~ surialeuis.html  sürialeuis | sürialeuis
+        ~ cirrostratus.html  cirrostratus | Cirrostratus
+        ~ sleepcousonique/index.html  sleepcousonique | SleepCousonique
+        ~ wingie-alt.html  wingie-alt | Wingie-alt
+        ~ aeria-os.html  aeria-os | aeria-os
+        ~ neurosonde.html  neurosonde | Neurosonde
+        ~ nurosonde.html  neurosonde research log | Neurosonde Research Log
+        ~ chloaelis.html  chloaelis | Chloaelis
+        ~ faltung.html  faltung | Faltung
+        ~ pinkiepiesballoonshop.html  pinkiepiesballoonshop | Pinkiepiesballoonshop
+        ~ sondugrande.html  sondugrande | Sondugrande
+        ~ partials.html  partials | Partials
+        ~ nabra.html  nabra | NABRA
+        ~ kaats.html  kaats | Kaats
+        ~ leitner.html  leitner | Leitner
+        ~ ex-gf.html  ex-gf | ex-gf
+        ~ poppsphere-bundle.html  poppsphere bundle | POppSphere Bundle
+        ~ tantri.html  tantri | Tantri
+        ~ luftlinie.html  luftlinie | Luftlinie
+        ~ spreekbuis.html  spreekbuis | Spreekbuis
+        ~ orca_seaflake.html  orca_seaflake | orca_seaflake
+        ~ bordwerkzeug.html  bordwerkzeug | Bordwerkzeug
       scores.html  scores
         ba.html  block acoustica | Block Acoustica, 2026
         modulo.html  four bit modulo | Four Bit Modulo Phase Triplex for Violin, Piano and Cello, 2023
@@ -90,7 +115,7 @@
         sh.html  slaughterhouse 2025 | Slaughterhouse 2025
         gt.html  georgia trip 2025 | Georgia 2025 - AMIS
         fc.html  farm colony 2024 | Farm Colony 2024 - NY
-        ft.html  fort tilden 2020 | Fort Tilden 2020 - NY
+        ft.html  fort tilden 2021 | Fort Tilden 2021 - NY
         nigeria.html  nigeria 2020 | Nigeria 2020
         london.html  london 2019 | London 2019
       ../redeelinstallations/index.html  red eel installations (archive) | Red Eel Installations (archive)
@@ -109,11 +134,11 @@
       code.html  computation
       ps.html  places and spaces
       lbse.html  dream state sonification
-        dd.html  dream journal
-        ../dd.html  dream journal (old) | The Dream Journal
+        ../dd.html  dream journal | The Dream Journal
       ../meh.html  multi entry horns | Multi Entry Horns
       ~ mm.html  drink menu | Marriott Marquis NYC 1986 Drink Menu
     meta.html  internal
+      all.html  index
       sitemap.html  sitemap
       inventory.html  inventory
       ck.html  code kaizen
@@ -121,3 +146,4 @@
       dh.html  digital hygiene
   ../webring.html  webring
   ../log.html  log
+! links/html.html

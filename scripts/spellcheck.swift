@@ -27,7 +27,7 @@
 // capitalization is fine. A line like `rule:PASSIVE_VOICE` turns off a
 // LanguageTool rule (the rule id is shown next to each grammar issue).
 //
-// The wiki <nav> sidebar and the sitemap tree that wiki/build.py generates are
+// The wiki <nav> sidebar and the sitemap tree that build.py generates are
 // never checked or changed: they stay lowercase. Names on the pages in
 // KEEP_LOWERCASE_PATHS (the discography's titles) stay lowercase too.
 
@@ -51,7 +51,7 @@ let KEEP_LOWERCASE_PATHS = [
 // Content inside these tags is never checked or changed.
 let SKIP_CONTENT_TAGS: Set<String> = ["script", "style", "code", "pre", "svg", "noscript", "textarea", "nav"]
 
-// The page tree wiki/build.py writes into the sitemap (lowercase lexicon labels).
+// The page tree build.py writes into the sitemap (lowercase lexicon labels).
 let SITEMAP_START = "<!-- sitemap:"
 let SITEMAP_END = "<!-- /sitemap -->"
 

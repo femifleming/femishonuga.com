@@ -1,4 +1,4 @@
-# Builds the web map from the latest pages, then deploys the site to GitHub Pages
+# Builds the sitemap, index, link previews, dreams and web map (build.py), then deploys the site to GitHub Pages
 name: Deploy static content to Pages
 
 on:
@@ -27,8 +27,9 @@ jobs:
         with:
           fetch-depth: 0       # commit dates, for the timeline
           filter: blob:none    # without downloading every old file
-      - name: Build web map
-        run: python3 webmap.py --no-serve
+      - name: Build site
+        run: python3 build.py
+        continue-on-error: true    # if a part fails, still publish the pages as pushed
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

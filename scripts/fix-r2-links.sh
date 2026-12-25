@@ -119,8 +119,8 @@ if [ "$UPLOAD" = true ]; then
         fi
         
         echo "  Uploading $rel_path to $bucket..."
-        cf r2 objects put --bucket-name "$bucket" --key "$rel_path" --body "$file" 2>&1 | head -2
-    done
+        cf r2 objects put "$rel_path" --bucket-name "$bucket" --file "$file" --content-type "$(file -b --mime-type "$file")" </dev/null || { echo "  ❌ Failed to upload $rel_path"; exit 1; }
+    done || { echo "❌ Upload stopped"; exit 1; }
     echo "✅ Upload complete"
 fi
 

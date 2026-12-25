@@ -1,13 +1,16 @@
 # How the wiki works
 
-The wiki pages are still plain HTML files that you edit by hand. Two things are
-no longer typed by hand:
+The pages are still plain HTML files that you edit by hand. These parts are not typed by hand:
 
-- the **sidebar** (the `<nav>` columns next to the logo), and
-- the **page tree on `sitemap.html`**.
+- the **sidebar** (the `<nav>` columns next to the logo) and the **page tree on
+  `sitemap.html`**, which come from **`wiki/lexicon.txt`**,
+- the **index** (`all.html`) and the **link previews**, which come from the `<meta>` tags
+  at the top of each page,
+- the **dream** in the comment at the top of every page, which comes from `dd.html` and
+  `lbse.html`,
+- **`html-list.txt`** and the **web map**.
 
-Both come from one file, **`wiki/lexicon.txt`**. A small script, **`wiki/build.py`**,
-reads it and writes the sidebars and the sitemap into the HTML files for you.
+One script, **`build.py`** in the main folder, writes all of them.
 
 The idea comes from [XXIIVV's oscean](https://github.com/XXIIVV/oscean): one list of
 pages, where each page's place in the list decides its sidebar.
@@ -17,23 +20,64 @@ pages, where each page's place in the list decides its sidebar.
 ## The everyday routine
 
 1. Edit your pages and/or `wiki/lexicon.txt`.
-2. In Terminal:
-
-   ```sh
-   cd ~/Desktop/femishonuga.com
-   python3 wiki/build.py
-   ```
-
-3. Look at the pages in your browser.
-4. Commit and push like you always have:
+2. Commit and push like you always have:
 
    ```sh
    git add -A && git commit -m "update wiki" && git push
    ```
 
-The script edits the HTML files themselves. There is no `dist/` folder, and GitHub
-publishes exactly what you push. If you forget to run the script, nothing breaks:
-the sidebars just stay the way they were last time.
+GitHub runs `build.py` on every push and publishes the result, so the live site is
+always up to date.
+
+To see the result first, or to update the copies on your computer, run it yourself:
+
+```sh
+cd ~/Desktop/femishonuga.com
+python3 build.py             # everything
+python3 build.py --no-map    # everything but the web map (takes under a second)
+python3 build.py --serve     # everything, then open the web map
+```
+
+It edits the HTML files themselves. There is no `dist/` folder. GitHub does not send its
+copies back to you, so your files change only when you run it.
+
+---
+
+## The tags at the top of a page
+
+```html
+<title>codex &mdash; steel horn</title>
+<meta name="description" content="One line about the page.">
+<meta name="keywords" content="speakers, architecture">
+<meta name="page-type" content="sound work">
+<meta name="year" content="2026">
+<meta name="status" content="archive">
+```
+
+- **title** and **description** are what search results and link previews show. The preview
+  picture is the first image on the page that isn't a logo.
+- **keywords** are the themes: `ritual`, `spatial sound`, `speakers`, `dreams`,
+  `cybernetics`, `instruments`, `architecture`. Use as many as fit, or leave the line out.
+- **page-type** puts the page on the index. A page without it stays off. The types so far:
+  architecture, log, music, photography, research, software, sound work, visual, wiki,
+  workshop, writing.
+- **year** and **status** are optional. `archive` marks the page as archived on the index.
+
+Don't edit the `og:` lines. They are copies of the title and description.
+
+## Incoming links
+
+Type these by hand, at most 3 per page, near the end of the page:
+
+```html
+<p class="incoming"><b>incoming</b> <a href="sadnoise.html">sadnoise</a></p>
+```
+
+## Dreams
+
+Every page gets one dream from `dd.html` or `lbse.html`. A page keeps its dream until you
+write a new one that wins the draw, so a new entry changes only a few pages. Entries that
+aren't dreams are left out with `SKIP_DREAMS` near the top of `build.py`.
 
 ---
 
@@ -100,6 +144,12 @@ under the `visual` category.
     ~ speakerstuff.html  Speaker DIY inspiration
   ```
 
+- **Left off the sitemap.** Start the line with `! `:
+
+  ```
+  ! links/html.html
+  ```
+
 - **Paths** are relative to the `wiki/` folder. Use `../` for pages on the main site
   (`../speakers.html`) and `folder/page.html` for pages in a subfolder. Anchors
   (`places.html#sac`) and other files (`oya.pdf`) are fine too. They show up as
@@ -110,7 +160,8 @@ under the `visual` category.
 ## Adding a new wiki page
 
 1. Copy `wiki/_template.html` and rename it, for example `wiki/newthing.html`.
-2. Fill in the title and content. Leave `<nav></nav>` empty; the script fills it in.
+2. Fill in the title, the `<meta>` tags and the content. Leave `<nav></nav>` empty; the
+   script fills it in.
 3. Add one line to `lexicon.txt`, indented under its parent:
 
    ```
@@ -119,11 +170,14 @@ under the `visual` category.
          newthing.html  new thing
    ```
 
-4. Run `python3 wiki/build.py`.
+4. Push, or run `python3 build.py`.
 
 The new page gets its sidebar. Martin Baggarly's sidebar and its sibling pages'
 sidebars now link to it, and it shows up on the sitemap. You never open those
 other files.
+
+If you skip step 3, the page still gets on the sitemap, under the first page that links
+to it. It just isn't in any sidebar.
 
 **Moving a page** means changing its indentation or moving its line. **Removing a
 page** from the wiki means deleting its line. Then run the script.
@@ -134,19 +188,18 @@ page** from the wiki means deleting its line. Then run the script.
 
 Each time it runs, the script prints:
 
-- **Updated N page(s):** which files it changed. Running it twice in a row changes nothing.
+- **Updated N file(s):** which files it changed. Running it twice in a row changes nothing.
 - **Broken links:** any link on a wiki page to a file that doesn't exist.
-- **Wiki pages not in lexicon.txt:** pages that get no sidebar and aren't on
-  the sitemap. Some of these are on purpose, like old pages and saved copies of
-  other sites. Add a line for any you want in the wiki.
+- **More than 3 incoming links.**
+- **Wiki pages without a description or page-type**, and **empty wiki pages**.
+- **Not linked from any page:** pages that nothing on the site links to.
 - **WARNING ... listed twice:** a page listed twice without `=`.
 
 If a line in `lexicon.txt` points to a file that doesn't exist, or it can't make
-sense of a line, the script stops with an **ERROR** and changes nothing. Fix the
-line it names and run it again.
+sense of a line, the script prints an **ERROR** and leaves the sidebars and the
+sitemap as they were. Fix the line it names and run it again.
 
-`python3 wiki/build.py -v` also lists the pages that are in the lexicon but have
-no `<nav>`.
+`python3 build.py -v` also lists the pages that were put on the sitemap automatically.
 
 ---
 
@@ -158,9 +211,9 @@ no `<nav>`.
 - Pages with no `<nav>` at all are left alone. Those are the pages with their own
   custom design, like `c.html` and `he.html`. They still appear in their parent's
   sidebar and on the sitemap.
-- On `sitemap.html`, it only replaces what sits between
-  `<!-- sitemap: generated by build.py ... -->` and `<!-- /sitemap -->`. Everything
-  else on that page you can edit normally.
+- On `sitemap.html` and `all.html`, it only replaces what sits between the
+  `<!-- ... generated by build.py ... -->` comment and `<!-- /sitemap -->` or
+  `<!-- /index -->`. Everything else on those pages you can edit normally.
 - **Don't hand-edit the sidebars or the sitemap tree.** The next run overwrites
   those edits. Change `lexicon.txt` instead.
 
