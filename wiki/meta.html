@@ -44,6 +44,7 @@ content: "[fort thunder]";
 </nav>
 <main><h2>&nbsp;</h2>
         <p>Hello from my terminal! This is the internal hyper meta magic portal for the site.</p>
+<p>I code from a Macbook Pro 32GB M2 Max 2023</p>
 	<p>Everything on the site is on the <a href="all.html">index</a>, by theme, type and year. There is also the <a href="sitemap.html">sitemap</a> and the <a href="../webmap.html">web map</a>.</p>
 	<img src="images/labback.webp" loading="lazy" alt="Lab background">
 	<article style="border-left: 2px solid #fff;">
@@ -54,92 +55,499 @@ content: "[fort thunder]";
 <p>Dell Latitude D400 intel pentium with Windows 7. My first computer. These pics were taken in San Diego, CA in 2011.</p>
 <img src="links/2011_1.webp" width="50%" loading="lazy" alt="2011 photo 1">
 <img src="links/2011_2.webp" width="50%" loading="lazy" alt="2011 photo 2">
-</article>
-<h3>Sun, 18 Aug 2024 14:06:45 -0400</h3>
-<article style="border-left: 2px solid white;">
-<p>how to use your funbox email</p>
-<p>I have a longer, more rambling text on email theory so I'll keep this
-intro short.<br>
-To set it up in any mail client, you need to tell it the "incoming
-server" and "outgoing server".
-This is the way it is because sending mail and receiving mail.
-(including sorting, moving, marking as this and that, etc) are handled
-separately.<br>
-The incoming server uses IMAP (the Internet Message Access Protocol) to
-interact with your mailbox. This is where you read new messages, sort
-them into folders, mark them as read or unread or important or
-unimportant, and all that. Your mailbox lives on the server, many
-different devices can connect at once and you can get to your mail on
-all of them.<br>
-IMAP settings for funbox:<br>
-server address: funbox.sh<br>
-protocol: IMAP<br>
-Port: 993<br>
-Security: SSL/TLS (required)<br>
-Authentication Method: PLAIN or LOGIN<br>
-Username: Your username. Not your whole email! Not [user@domain], just
-[user]<br>
 <br>
-<br>
-Sending mail works completely differently. In the same way that you can
-read physical mail, sort it, and write letters in the comfort of your
-home, you have to go put your letter in a mailbox to actually send it.
-The outgoing server uses SMTP (the Simple Mail Transport Protocol) to
-receive mail from you. Then, it figures out what SMTP server the
-message needs to be sent to, and sends it.<br>
-If email were still as simplistic as its bones, this is all we would
-need. There would be no need for IMAP because your mail would be
-delivered by SMTP directly to the computer you're on, and you'd use
-some local program to read and manage your mail. But that way of doing
-things only worked in the mainframe era. Once we started putting
-computers in our homes and moving around with them, getting a server to
-connect directly to us to deliver mail became completely impractical
-(not the least of which being that personal computers can't be on all
-the time waiting for mail).<br>
-No, for this the mainframe had to stay. To get your mail (on any and
-many devices) you need to have an incoming server that sits ready and
-easily findable, waiting to receive your mail.
-When you're ready to check it, you then understand the need for IMAP
-because you now need to interact with your mailbox remotely.
-So, now it should make sense why we need to configure two servers for
-any email account.<br>
-In many cases, including this one, the incoming and outgoing servers
-are the same server. There's no reason why one server can't send your
-mail out and also wait to receive mail for you. There's also no reason
-why they can't be different servers. In our case, they're the
-same. We have one and only server.<br>
-<br>
-SMTP settings for funbox:<br>
-Outgoing server: funbox.sh<br>
-Port: 587<br>
-Security: StartTLS<br>
-Authentication method: PLAIN<br>
-Username: Your username. JUST the [user] part, not the whole
-[user@domain]<br>
+<h3>Brewskies (Homebrew Installs [Last Updated Dec 25th, 2026])</h3>
+  <h2>Formulae</h2>
+  <ul>
+    <li>abseil</li>
+    <li>actionlint</li>
+    <li>ada-url</li>
+    <li>aften</li>
+    <li>aider</li>
+    <li>aom</li>
+    <li>apr</li>
+    <li>apr-util</li>
+    <li>arduino-cli</li>
+    <li>argon2</li>
+    <li>arm-none-eabi-binutils</li>
+    <li>arm-none-eabi-gcc@8</li>
+    <li>autoconf</li>
+    <li>automake</li>
+    <li>avr-binutils</li>
+    <li>avr-gcc@9</li>
+    <li>aws-c-auth</li>
+    <li>aws-c-cal</li>
+    <li>aws-c-common</li>
+    <li>aws-c-compression</li>
+    <li>aws-c-event-stream</li>
+    <li>aws-c-http</li>
+    <li>aws-c-io</li>
+    <li>aws-c-mqtt</li>
+    <li>aws-c-s3</li>
+    <li>aws-c-sdkutils</li>
+    <li>aws-checksums</li>
+    <li>awscli</li>
+    <li>bfg</li>
+    <li>brotli</li>
+    <li>c-ares</li>
+    <li>ca-certificates</li>
+    <li>cabextract</li>
+    <li>cairo</li>
+    <li>capstone</li>
+    <li>cmatrix</li>
+    <li>cowsay</li>
+    <li>cryptography</li>
+    <li>csound</li>
+    <li>curl</li>
+    <li>curl-impersonate</li>
+    <li>cyrus-sasl</li>
+    <li>dav1d</li>
+    <li>deno</li>
+    <li>dfu-programmer</li>
+    <li>dfu-util</li>
+    <li>docker</li>
+    <li>doge</li>
+    <li>doxygen</li>
+"brewskies.html" 443L, 9518B
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Homebrew Apps</title>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      margin: 0;
+      padding: 2rem;
+    }
+    ul { padding-left: 1rem; }
+    li { padding: 0.2rem 0; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h2>Formulae</h2>
+  <ul>
+    <li>abseil</li>
+    <li>actionlint</li>
+    <li>ada-url</li>
+    <li>aften</li>
+    <li>aider</li>
+    <li>aom</li>
+    <li>apr</li>
+    <li>apr-util</li>
+    <li>arduino-cli</li>
+    <li>argon2</li>
+    <li>arm-none-eabi-binutils</li>
+    <li>arm-none-eabi-gcc@8</li>
+    <li>autoconf</li>
+    <li>automake</li>
+    <li>avr-binutils</li>
+    <li>avr-gcc@9</li>
+    <li>aws-c-auth</li>
+    <li>aws-c-cal</li>
+    <li>aws-c-common</li>
+    <li>aws-c-compression</li>
+    <li>aws-c-event-stream</li>
+    <li>aws-c-http</li>
+    <li>aws-c-io</li>
+    <li>aws-c-mqtt</li>
+    <li>aws-c-s3</li>
+    <li>aws-c-sdkutils</li>
+    <li>aws-checksums</li>
+    <li>awscli</li>
+    <li>bfg</li>
+    <li>brotli</li>
+    <li>c-ares</li>
+    <li>ca-certificates</li>
+    <li>cabextract</li>
+    <li>cairo</li>
+    <li>capstone</li>
+    <li>cmatrix</li>
+    <li>cowsay</li>
+    <li>cryptography</li>
+    <li>csound</li>
+    <li>curl</li>
+    <li>curl-impersonate</li>
+    <li>cyrus-sasl</li>
+    <li>dav1d</li>
+    <li>deno</li>
+    <li>dfu-programmer</li>
+    <li>dfu-util</li>
+    <li>docker</li>
+    <li>doge</li>
+    <li>doxygen</li>
+    <li>dtc</li>
+    <li>emacs</li>
+    <li>exiftool</li>
+    <li>exiv2</li>
+    <li>eye-d3</li>
+    <li>fastfetch</li>
+    <li>faust</li>
+    <li>fd</li>
+    <li>feh</li>
+    <li>ffmpeg</li>
+    <li>fftw</li>
+    <li>figlet</li>
+    <li>flac</li>
+    <li>fmt</li>
+    <li>fontconfig</li>
+    <li>fortune</li>
+    <li>fprobe</li>
+    <li>freetds</li>
+    <li>freetype</li>
+    <li>fribidi</li>
+    <li>fswatch</li>
+    <li>gallery-dl</li>
+    <li>gcab</li>
+    <li>gcc</li>
+    <li>gd</li>
+    <li>gettext</li>
+    <li>gforth</li>
+    <li>ggml</li>
+    <li>gh</li>
+    <li>ghostscript</li>
+    <li>giflib</li>
+    <li>git</li>
+    <li>git-filter-repo</li>
+    <li>git-lfs</li>
+    <li>glib</li>
+    <li>gmime</li>
+    <li>gmp</li>
+    <li>gnupg</li>
+    <li>gnutls</li>
+    <li>gpgme</li>
+    <li>gpgmepp</li>
+    <li>gradle</li>
+    <li>gradle-completion</li>
+    <li>graphite2</li>
+    <li>harfbuzz</li>
+    <li>hdrhistogram_c</li>
+    <li>hid_bootloader_cli</li>
+    <li>hwloc</li>
+    <li>icu4c@78</li>
+    <li>icu4c@79</li>
+    <li>imagemagick</li>
+    <li>img2pdf</li>
+    <li>imlib2</li>
+    <li>inih</li>
+    <li>instaloader</li>
+    <li>isl</li>
+    <li>jack</li>
+    <li>jbig2dec</li>
+    <li>jbig2enc</li>
+    <li>jemalloc</li>
+    <li>jp2a</li>
+    <li>jpeg-turbo</li>
+    <li>jq</li>
+    <li>json-c</li>
+    <li>krb5</li>
+    <li>lame</li>
+    <li>languagetool</li>
+    <li>leptonica</li>
+    <li>libarchive</li>
+    <li>libass</li>
+    <li>libassuan</li>
+    <li>libavif</li>
+    <li>libb2</li>
+    <li>libbluray</li>
+    <li>libdatrie</li>
+    <li>libde265</li>
+    <li>libevent</li>
+    <li>libexif</li>
+    <li>libffi</li>
+    <li>libgcrypt</li>
+    <li>libgpg-error</li>
+    <li>libgsf</li>
+    <li>libheif</li>
+    <li>libice</li>
+    <li>libidn</li>
+    <li>libidn2</li>
+    <li>libimagequant</li>
+    <li>libksba</li>
+    <li>liblo</li>
+    <li>libmicrohttpd</li>
+    <li>libmonome</li>
+    <li>libmpc</li>
+    <li>libnghttp2</li>
+    <li>libnghttp3</li>
+    <li>libngtcp2</li>
+    <li>libogg</li>
+    <li>libomp</li>
+    <li>libplacebo</li>
+    <li>libpng</li>
+    <li>libpq</li>
+    <li>libpsl</li>
+    <li>libraqm</li>
+    <li>librist</li>
+    <li>libsamplerate</li>
+    <li>libslirp</li>
+    <li>libsm</li>
+    <li>libsndfile</li>
+    <li>libsodium</li>
+    <li>libssh</li>
+    <li>libssh2</li>
+    <li>libtasn1</li>
+    <li>libthai</li>
+    <li>libtiff</li>
+    <li>libtool</li>
+    <li>libudfread</li>
+    <li>libunibreak</li>
+    <li>libunistring</li>
+    <li>libusb</li>
+    <li>libuv</li>
+    <li>libvmaf</li>
+    <li>libvorbis</li>
+    <li>libvpx</li>
+    <li>libx11</li>
+    <li>libxau</li>
+    <li>libxcb</li>
+    <li>libxdmcp</li>
+    <li>libxext</li>
+    <li>libxinerama</li>
+    <li>libxrender</li>
+    <li>libxt</li>
+    <li>libyaml</li>
+    <li>libzip</li>
+    <li>little-cms2</li>
+    <li>llama.cpp</li>
+    <li>lld</li>
+    <li>lld@22</li>
+    <li>llhttp</li>
+    <li>llmfit</li>
+    <li>llvm</li>
+    <li>llvm@22</li>
+    <li>lmdb</li>
+    <li>lolcat</li>
+    <li>lpeg</li>
+    <li>luajit</li>
+    <li>lutgen</li>
+    <li>luv</li>
+    <li>lynx</li>
+    <li>lz4</li>
+    <li>lzo</li>
+    <li>m4</li>
+    <li>m68k-elf-binutils</li>
+    <li>m68k-elf-gcc</li>
+    <li>mad</li>
+    <li>markdown</li>
+    <li>mdloader</li>
+    <li>merve</li>
+    <li>meson</li>
+    <li>miniupnpc</li>
+    <li>mlx</li>
+    <li>mlx-c</li>
+    <li>molten-vk</li>
+    <li>mpdecimal</li>
+    <li>mpfr</li>
+    <li>mpg123</li>
+    <li>mpv</li>
+    <li>msitools</li>
+    <li>msmtp</li>
+    <li>mujs</li>
+    <li>mutt</li>
+    <li>nasm</li>
+    <li>nbytes</li>
+    <li>ncurses</li>
+    <li>neofetch</li>
+    <li>neovim</li>
+    <li>net-snmp</li>
+    <li>nettle</li>
+    <li>ninja</li>
+    <li>nlohmann-json</li>
+    <li>node</li>
+    <li>node@22</li>
+    <li>node@24</li>
+    <li>notmuch</li>
+    <li>npth</li>
+    <li>nspr</li>
+    <li>nss</li>
+    <li>numpy</li>
+    <li>nvm</li>
+    <li>ocrmypdf</li>
+    <li>ollama</li>
+    <li>oniguruma</li>
+    <li>onnx</li>
+    <li>openblas</li>
+    <li>opencode</li>
+    <li>openjdk</li>
+    <li>openjdk@17</li>
+    <li>openjpeg</li>
+    <li>openldap</li>
+    <li>openssl@3</li>
+    <li>openssl@4</li>
+    <li>openvino</li>
+    <li>opus</li>
+    <li>opusfile</li>
+    <li>orca-seaflake-terminal</li>
+    <li>p11-kit</li>
+    <li>pango</li>
+    <li>pcre2</li>
+    <li>peekaboo</li>
+    <li>php</li>
+    <li>pidof</li>
+    <li>pillow</li>
+    <li>pinentry</li>
+    <li>pipx</li>
+    <li>pixman</li>
+    <li>pkgconf</li>
+    <li>playwright-mcp</li>
+    <li>pngquant</li>
+    <li>poppler</li>
+    <li>popt</li>
+    <li>portaudio</li>
+    <li>portmidi</li>
+    <li>protobuf</li>
+    <li>pugixml</li>
+    <li>pybind11</li>
+    <li>pycparser</li>
+    <li>pydantic</li>
+    <li>pygments</li>
+    <li>pylint</li>
+    <li>pip</li>
+    <li>pkg-config</li>
+    <li>plantuml</li>
+    <li>plexus</li>
+    <li>polly</li>
+    <li>poppler</li>
+    <li>popt</li>
+    <li>portaudio</li>
+    <li>portmidi</li>
+    <li>postgresql</li>
+    <li>powershell</li>
+    <li>pugixml</li>
+    <li>pure-ftpd</li>
+    <li>pwgen</li>
+    <li>pxsh</li>
+    <li>python-setuptools</li>
+    <li>python@3.12</li>
+    <li>python@3.13</li>
+    <li>python@3.14</li>
+    <li>python@3.15</li>
+    <li>qemu</li>
+    <li>qmk</li>
+    <li>qpdf</li>
+    <li>ragel</li>
+    <li>readline</li>
+    <li>ripgrep</li>
+    <li>rpds-py</li>
+    <li>rsync</li>
+    <li>rubberband</li>
+    <li>ruby</li>
+    <li>s2n</li>
+    <li>screenresolution</li>
+    <li>sdl2_ttf</li>
+    <li>sdl2-compat</li>
+    <li>sdl3</li>
+    <li>serialosc</li>
+    <li>sfsexp</li>
+    <li>shaderc</li>
+    <li>shellcheck</li>
+    <li>shfmt</li>
+    <li>simdjson</li>
+    <li>simdutf</li>
+    <li>smartmontools</li>
+    <li>snappy</li>
+    <li>sox</li>
+    <li>spdlog</li>
+    <li>sphinx-doc</li>
+    <li>spicetify-cli</li>
+    <li>spotify_player</li>
+    <li>sqlite</li>
+    <li>svt-av1</li>
+    <li>swig</li>
+    <li>taglib</li>
+    <li>talloc</li>
+    <li>tbb</li>
+    <li>terminalimageviewer</li>
+    <li>tesseract</li>
+    <li>tesseract-lang</li>
+    <li>thefuck</li>
+    <li>tidy-html5</li>
+    <li>tldr</li>
+    <li>tmux</li>
+    <li>transmission-cli</li>
+    <li>tree</li>
+    <li>tree-sitter</li>
+    <li>twtxt</li>
+    <li>uchardet</li>
+    <li>unbound</li>
+    <li>unibilium</li>
+    <li>unixodbc</li>
+    <li>unpaper</li>
+    <li>utf8cpp</li>
+    <li>utf8proc</li>
+    <li>util-macros</li>
+    <li>uvwasi</li>
+    <li>vapoursynth</li>
+    <li>vde</li>
+    <li>vulkan-headers</li>
+    <li>vulkan-loader</li>
+    <li>webp</li>
+    <li>wget</li>
+    <li>wxpython</li>
+    <li>wxwidgets</li>
+    <li>x264</li>
+    <li>x265</li>
+    <li>xapian</li>
+    <li>xorgproto</li>
+    <li>xxhash</li>
+    <li>xz</li>
+    <li>youtube-dl</li>
+    <li>yt-dlp</li>
+    <li>yyjson</li>
+    <li>z3</li>
+    <li>zig</li>
+    <li>zimg</li>
+    <li>zlib</li>
+  </ul>
 
-
-If you are an external domain:<br>
-The only thing you need to do is add an MX (Mail Exchange) record to
-your DNS zone.<br>
-it should be for your domain, and point to funbox.sh, and have a
-priority number (1 is fine).<br>
-When somebody wants to send mail to you, and submits a message to their
-outgoing SMTP server, that server will resolve the MX record for your
-domain to determine where to actually send the mail. Your MX record
-identifies funbox.sh as the server handling your mail. Large operations
-would return a list of servers (hence the priority field) but we only
-have one.<br>
-The foreign SMTP server then sends the message to funbox's SMTP server,
-which receives it, checks its list of virtual alias domains to make
-sure the message belongs here, then delivers the message to your
-mailbox. Ready for you to connect by IMAP and read it.
-<br>
-<br>
---
-C. Enzo<br>
-Flex Plateau Research<br>
-"I come and go like a comet; we are wanderers"<br>
-</article>
+  <h2>Casks</h2>
+  <ul>
+    <li>android-commandlinetools</li>
+    <li>android-platform-tools</li>
+    <li>caffeine</li>
+    <li>ccleaner</li>
+    <li>chloaeilius</li>
+    <li>chloaelis</li>
+    <li>cloudfin</li>
+    <li>codex</li>
+    <li>ex-gf</li>
+    <li>faltung</li>
+    <li>gstreamer-runtime</li>
+    <li>iem-plugin-suite</li>
+    <li>kaats</li>
+    <li>kid3</li>
+    <li>leitner</li>
+    <li>librewolf</li>
+    <li>lm-studio</li>
+    <li>mp3tag</li>
+    <li>nabra</li>
+    <li>openfield</li>
+    <li>openprocess</li>
+    <li>orca-seaflake</li>
+    <li>partials</li>
+    <li>pilot-sealflake</li>
+    <li>pinkiepiesballoonpalace</li>
+    <li>pinkiepiesballoonshop</li>
+    <li>putz</li>
+    <li>qmk-toolbox</li>
+    <li>quell</li>
+    <li>sikarugir</li>
+    <li>skim</li>
+    <li>sleepcousonique</li>
+    <li>sondugrande</li>
+    <li>sondugrande-plugin</li>
+    <li>spreekbuis</li>
+    <li>stats</li>
+    <li>tantri</li>
+    <li>temurin@17</li>
+    <li>trackweight</li>
+    <li>umleitung</li>
+    <li>wine-stable</li>
+    <li>wirewood</li>
+    <li>xquartz</li>
+  </ul>
         <p class="incoming"><b>incoming <a href="meta.html">meta</a></b> <a href="../webring.html">webring</a> <a href="../log.html">log</a><br>
 <style>
 @media all {
