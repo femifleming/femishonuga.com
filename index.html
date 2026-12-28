@@ -181,13 +181,13 @@ Also see <a href="wiki/sitemap.html">sitemap</a> and <a href="webmap.html">webma
 <li>Developing <a href="wiki/software.html">Software</a></li>
             <li>Updated !NEW!<a href="clguide/clguide.html">Ciat Lonbarde DIY Guide</a></li>
             <li>Walked <a href="#" class="phar">through</a> the <em>fog</em> under the <em><a class="x" href="tree.html">trees</a></em></li>
-            <li id="retrograde-status" aria-live="polite">checking planetary positions...</li>
+            <li id="y">Is Mercury in retrograde? <input type="checkbox" id="yesCheck" disabled> <a href="#y" class="mur">Yes</a> <input type="checkbox" id="noCheck" disabled><a href="#y" class="dur">No</a></li>
 </ul>
 <p>Webrings:</p>
             <i><a href="https://baccyflap.com/noai/?prv&s=fsf">←</a><a href="https://baccyflap.com/noai">no ai</a><a href="https://baccyflap.com/noai/?nxt&s=fsf">→</a> <a href="https://baccyflap.com/noai/?rnd">δ</a> </i>
             <i><a href="https://webring.bucketfish.me/redirect.html?to=prev&name=femishonuga">←</a><a href="https://webring.bucketfish.me">bucket</a><a href="https://webring.bucketfish.me/redirect.html?to=next&name=femishonuga">→</a> <a href="https://webring.bucketfish.me/redirect.html?to=random&name=femishonuga">δ</a> </i>
 </div>
-            <!-- Current apparent retrograde status, using JPL elements and NASA GSFC Pluto elements. -->
+            <!-- Mercury retrograde status, computed from JPL Keplerian elements. -->
             <script>
                 const retrogradeBodies = [
                     { name: 'Mercury', a: 0.38709927, ad: 0.00000037, e: 0.20563593, ed: 0.00001906, i: 7.00497902, id: -0.00594749, l: 252.25032350, ld: 149472.67411175, p: 77.45779628, pd: 0.16047689, n: 48.33076593, nd: -0.12534081 },
@@ -253,15 +253,13 @@ Also see <a href="wiki/sitemap.html">sitemap</a> and <a href="webmap.html">webma
                 }
 
                 function updateRetrogradeStatus() {
-                    const output = document.getElementById('retrograde-status');
+                    const mercury = retrogradeBodies.find(planet => planet.name === 'Mercury');
                     const now = Date.now();
-                    const names = retrogradeBodies
-                        .filter(planet => planet.name !== 'Earth' && isCurrentlyRetrograde(planet, now))
-                        .map(planet => planet.name);
-
-                    output.textContent = names.length
-                        ? `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} currently in retrograde`
-                        : 'no planets are currently in retrograde';
+                    if (isCurrentlyRetrograde(mercury, now)) {
+                        document.getElementById('yesCheck').checked = true;
+                    } else {
+                        document.getElementById('noCheck').checked = true;
+                    }
                 }
 
                 updateRetrogradeStatus();
