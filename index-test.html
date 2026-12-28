@@ -1,0 +1,509 @@
+<!doctype html>
+<!-- a dream, 2026-09-13
+
+I had a dream I was broke and trying to steal cinnamon rolls from a tiny fancy
+grocery store because me and some friends were all going to some rave after but
+mark ended up just buying them for me after watching me look for a place in the
+store to shove the bag of rolls up my shirt for a while. We went to this
+warehouse rave that went until 6 and the police showed up to shut it down but
+one of the smaller rooms of the rave had my soundsystem with the ripple subs as
+the side speakers and pa in front and beautiful wooden floors. I begged Martin
+to let me break it down later because the police seemed disinterested in the
+speakers and just wanted people to leave. Anne was trying to convince the police
+to let it keep going and kept telling people it'll go back on in an hour but
+everyone had already left. Then in the morning I had school, more so like a high
+school than collage, in a beautiful multi floor building with glass everywhere,
+and small classrooms. To navigate back to the first floor you could the elevator
+or a path outside that was a long flat rotating escalator with a shallow bed of
+water and guided meditation sound, called the youth work out path, that would
+rotate floor to floor and land at a carpeted egress waiting room. I took this
+path while it was pouring rain outside as well, with a view of the city,
+somewhere in queens, I was supposed to be in class but I think many people were
+late or gone because of this rave so I was not bothered.
+
+from the dream journal: https://femishonuga.com/wiki/lbse.html -->
+<html lang="en">
+
+<head>
+    <link href="css/index.css" type="text/css" rel="stylesheet">
+    <title>Femi Shonuga-Fleming</title>
+    <meta name="keywords" content="sad, noise">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        
+    
+</head>
+<body>
+
+    <!-- Marquee with rainbow letter colors -->
+    <marquee>
+        <span id="randomWord">What is your purpose? The prompt is a prompt. Listen to the Luftliene. </span>
+    </marquee>
+    <script>
+        function getRandomColor() {
+            var letters = '0123456789ABCDEF';
+            var color = '#';
+            for (var i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+
+        var word = document.getElementById('randomWord');
+        var chars = word.textContent.split('');
+        word.innerHTML = chars.map(function(ch) {
+            return '<span>' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';
+        }).join('');
+
+        var spans = word.querySelectorAll('span');
+
+        function changeLetterColors() {
+            spans.forEach(function(span) {
+                span.style.color = getRandomColor();
+            });
+        }
+
+        setInterval(changeLetterColors, 50);
+    </script>
+
+    <!-- Random image + last modified -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var images = [
+                "indass2/stacie1.webp",
+                "indass2/stacie6.webp",
+                "indass2/stacie10.webp",
+                "indass2/SadNoise-7.webp",
+                "indass2/SadNoise-5.webp",
+                "indass2/hex1.webp",
+                "indass2/hex3.webp",
+                "indass2/hex5.webp",
+                "indass2/algtrefemi1.webp",
+                "indass2/algtrefemi2.webp",
+                "indass2/algtrefemi3.webp",
+                "indass2/algtrefemi4.webp",
+                "indass2/pp1.webp",
+                "indass2/pp2.webp",
+                "indass2/pp3.webp",
+                "indass2/pp4.webp",
+                "indass2/pp5.webp",
+                "indass2/pp6.webp",
+                "indass2/cara2.webp",
+                "indass2/cara4.webp",
+                "indass2/cara5.webp",
+                "indass2/cpr1.webp",
+                "indass2/cpr2.webp",
+                "indass2/cpr3.webp",
+                "indass2/cpr4.webp",
+                "indass2/cityhall4.jpg",
+                "indass2/cityhall7.jpg",
+                "indass2/cityhall8.jpg",
+                "indass2/cityhall9.jpg",
+                "indass2/cpr5.webp",
+"indass2/heartRestsTwiceSonicActs1.webp",
+"indass2/heartRestsTwiceSonicActs3.webp",
+"indass2/heartRestsTwiceSonicActs4.webp",
+"indass2/heartRestsTwiceSonicActs5.webp",
+"indass2/heartRestsTwiceSonicActs8.webp",
+"indass2/heartRestsTwiceSonicActs9.webp",
+"indass2/heartRestsTwiceSonicActs10.webp",
+"indass2/heartRestsTwiceSonicActs12.webp",
+"indass2/heartRestsTwiceSonicActs13.webp",
+"indass2/heartRestsTwiceSonicActs14.webp",
+"indass2/heartRestsTwiceSonicActs16.webp",
+"indass2/heartRestsTwiceSonicActs17.webp",
+"indass2/heartRestsTwiceSonicActs18.webp",
+"indass2/heartRestsTwiceSonicActs19.webp",
+"indass2/heartRestsTwiceSonicActs22.webp",
+"indass2/heartRestsTwiceSonicActs23.webp",
+"indass2/heartRestsTwiceSonicActs24.webp",
+"indass2/heartRestsTwiceSonicActs25.webp"
+            ];
+
+            function getRandomImage(isDarkMode) {
+                var index = Math.floor(Math.random() * images.length);
+                var originalImage = images[index];
+
+                if (!isDarkMode && /\.(webp|jpeg|JPG|JPEG|PNG|png)$/.test(originalImage)) {
+                    return originalImage.replace(/\.(webp|jpeg|JPG|JPEG|PNG|png)$/, "_dithe.$1");
+                }
+
+                return originalImage;
+            }
+
+            function updateRandomImage() {
+                var isDarkMode = true; // site is always dark
+                var randomImage = getRandomImage(isDarkMode);
+                document.getElementById("randomImage").src = randomImage;
+            }
+
+            updateRandomImage();
+
+            const lastModified = document.lastModified;
+            document.getElementById("last-modified").textContent = lastModified;
+        });
+    </script>
+
+    <!-- Hover padding effect -->
+    <script>
+        document.getElementById('hoverImage').addEventListener('mouseenter', function() {
+            document.body.style.padding = '50px';
+        });
+        document.getElementById('hoverImage').addEventListener('mouseleave', function() {
+            document.body.style.padding = '20px';
+        });
+    </script>
+
+    <br>
+    <br>
+
+<div class="snowy">
+    <a href="wiki/index.html"><img id="randomImage" width="98.5%" src="" alt="Random Image" style="border: 5px solid #111;" loading="lazy"></a>
+</div>
+
+<br>
+<p><a href="wiki/index.html">Femi</a> is a Pr<a href="wiki/ojas.html" class="x">o</a><a href="plaintext/victoria.html" class="x">v</a>iden<a class="x" href="plaintext/yda4dww.html">c</a>e b<a href="abelle2.html" class="x">a</a>sed designe<a class="x" href="plaintext/dreams.html">r</a>, arch<a href="isurrenderisubmit.html" class="x">i</a>tect and <a href="wiki/instsh.html">sound artist</a> who installs work that discusses the in<a href="wiki/links/itree.html" class="x">t</a>ersections of <a href="wiki/iratca.html">acousmatics</a>, <a href="wiki/nurosonde.html">neural networks</a>, synthesis and gesture,<br>
+Makes electroacoustic music and instruments,<br>
+<a href="wiki/instsh.html">Performs</a> <a href="wiki/ritual.html">ritual</a> <a class="x" href="https://2026.sonicacts.com/biennial/biennial-2026/artists/femi-shonuga-fleming/">sonic acts</a> under the moniker <a href="https://sadnoise.bandcamp.com/">Sadnoise</a>, exploring the <a class="x" href="wiki/buniehopps.html">b</a>oundarie<a href="sjr.html" class="x">s</a> of sound synthesis, live <a href="wiki/code.html">code</a> and <a href="wiki/cldiy.html">DIY</a> electronics,<br>
+Archives <a href="https://www.youtube.com/@FemiFleming">video</a>, <a href="https://sadnoise.bandcamp.com">music</a> and live performances,<br>
+And updates the in depth <a style="font-size: 1.5em;" href="wiki/index.html">~> wiki</a> and <a id="hoverLink" href="log.html" target="_blank">log</a> frequently. <br>
+Also see <a href="wiki/sitemap.html">sitemap</a> and <a href="webmap.html">webmap</a>.</p>
+<br>
+</div>
+        <font size="2"></font>
+        <a href="https://webring.xxiivv.com/#your-id-here" target="_blank" rel="noopener"><img class="nostyle" src="https://webring.xxiivv.com/icon.black.svg" height="40px" alt="XXIIVV webring" loading="lazy"></a><a href="https://lieu.cblgh.org"><img src="images/lieu.svg" height="40px" class="nostyle" loading="lazy" alt="Lieu webring"></a>  <a href="https://github.com/femifleming"><img src="GitHub_Invertocat_Black.svg" height="29px" style="transform: translateY(-5px);" alt="GitHub"></a><br>
+        <img class="display" height="40px" src="images/code1.png" loading="lazy" alt="Code icon">
+
+        <br>
+<div class="stroopwaffel">
+        <p><h2>Recent Changes:</h2></p>
+        <ul>
+<li>Developing <a href="wiki/software.html">Software</a></li>
+            <li>Updated !NEW!<a href="clguide/clguide.html">Ciat Lonbarde DIY Guide</a></li>
+            <li>Walked <a href="#" class="phar">through</a> the <em>fog</em> under the <em><a class="x" href="tree.html">trees</a></em></li>
+            <li id="y">Is Mercury in retrograde? <input type="checkbox" id="yesCheck" disabled> <a href="#y" class="mur">Yes</a> <input type="checkbox" id="noCheck" disabled><a href="#y" class="dur">No</a></li>
+</ul>
+<p>Webrings:</p>
+            <i><a href="https://baccyflap.com/noai/?prv&s=fsf">←</a><a href="https://baccyflap.com/noai">no ai</a><a href="https://baccyflap.com/noai/?nxt&s=fsf">→</a> <a href="https://baccyflap.com/noai/?rnd">δ</a> </i>
+            <i><a href="https://webring.bucketfish.me/redirect.html?to=prev&name=femishonuga">←</a><a href="https://webring.bucketfish.me">bucket</a><a href="https://webring.bucketfish.me/redirect.html?to=next&name=femishonuga">→</a> <a href="https://webring.bucketfish.me/redirect.html?to=random&name=femishonuga">δ</a> </i>
+</div>
+            <!-- Mercury retrograde status, computed from JPL Keplerian elements. -->
+            <script>
+                const retrogradeBodies = [
+                    { name: 'Mercury', a: 0.38709927, ad: 0.00000037, e: 0.20563593, ed: 0.00001906, i: 7.00497902, id: -0.00594749, l: 252.25032350, ld: 149472.67411175, p: 77.45779628, pd: 0.16047689, n: 48.33076593, nd: -0.12534081 },
+                    { name: 'Venus', a: 0.72333566, ad: 0.00000390, e: 0.00677672, ed: -0.00004107, i: 3.39467605, id: -0.00078890, l: 181.97909950, ld: 58517.81538729, p: 131.60246718, pd: 0.00268329, n: 76.67984255, nd: -0.27769418 },
+                    { name: 'Earth', a: 1.00000261, ad: 0.00000562, e: 0.01671123, ed: -0.00004392, i: -0.00001531, id: -0.01294668, l: 100.46457166, ld: 35999.37244981, p: 102.93768193, pd: 0.32327364, n: 0, nd: 0 },
+                    { name: 'Mars', a: 1.52371034, ad: 0.00001847, e: 0.09339410, ed: 0.00007882, i: 1.84969142, id: -0.00813131, l: -4.55343205, ld: 19140.30268499, p: -23.94362959, pd: 0.44441088, n: 49.55953891, nd: -0.29257343 },
+                    { name: 'Jupiter', a: 5.20288700, ad: -0.00011607, e: 0.04838624, ed: -0.00013253, i: 1.30439695, id: -0.00183714, l: 34.39644051, ld: 3034.74612775, p: 14.72847983, pd: 0.21252668, n: 100.47390909, nd: 0.20469106 },
+                    { name: 'Saturn', a: 9.53667594, ad: -0.00125060, e: 0.05386179, ed: -0.00050991, i: 2.48599187, id: 0.00193609, l: 49.95424423, ld: 1222.49362201, p: 92.59887831, pd: -0.41897216, n: 113.66242448, nd: -0.28867794 },
+                    { name: 'Uranus', a: 19.18916464, ad: -0.00196176, e: 0.04725744, ed: -0.00004397, i: 0.77263783, id: -0.00242939, l: 313.23810451, ld: 428.48202785, p: 170.95427630, pd: 0.40805281, n: 74.01692503, nd: 0.04240589 },
+                    { name: 'Neptune', a: 30.06992276, ad: 0.00026291, e: 0.00859048, ed: 0.00005105, i: 1.77004347, id: 0.00035372, l: -55.12002969, ld: 218.45945325, p: 44.96476227, pd: -0.32241464, n: 131.78422574, nd: -0.00508664 },
+                    { name: 'Pluto', a: 39.48168677, ad: 0, e: 0.24880766, ed: 0, i: 17.14175, id: 0, l: 238.92881, ld: 360 / 90560 * 36525, p: 224.06676, pd: 0, n: 110.30347, nd: 0 }
+                ];
+
+                function heliocentricPosition(body, milliseconds) {
+                    const julianDate = milliseconds / 86400000 + 2440587.5;
+                    const centuries = (julianDate - 2451545.0) / 36525;
+                    const a = body.a + body.ad * centuries;
+                    const e = body.e + body.ed * centuries;
+                    const inclination = (body.i + body.id * centuries) * Math.PI / 180;
+                    const meanLongitude = body.l + body.ld * centuries;
+                    const perihelion = body.p + body.pd * centuries;
+                    const node = body.n + body.nd * centuries;
+                    const omega = (perihelion - node) * Math.PI / 180;
+                    const nodeRadians = node * Math.PI / 180;
+                    let meanAnomaly = ((meanLongitude - perihelion + 540) % 360 - 180) * Math.PI / 180;
+                    let eccentricAnomaly = meanAnomaly;
+
+                    for (let iteration = 0; iteration < 12; iteration++) {
+                        eccentricAnomaly -= (eccentricAnomaly - e * Math.sin(eccentricAnomaly) - meanAnomaly) /
+                            (1 - e * Math.cos(eccentricAnomaly));
+                    }
+
+                    const xOrbit = a * (Math.cos(eccentricAnomaly) - e);
+                    const yOrbit = a * Math.sqrt(1 - e * e) * Math.sin(eccentricAnomaly);
+                    const cosOmega = Math.cos(omega);
+                    const sinOmega = Math.sin(omega);
+                    const cosNode = Math.cos(nodeRadians);
+                    const sinNode = Math.sin(nodeRadians);
+                    const cosInclination = Math.cos(inclination);
+
+                    return {
+                        x: (cosOmega * cosNode - sinOmega * sinNode * cosInclination) * xOrbit +
+                            (-sinOmega * cosNode - cosOmega * sinNode * cosInclination) * yOrbit,
+                        y: (cosOmega * sinNode + sinOmega * cosNode * cosInclination) * xOrbit +
+                            (-sinOmega * sinNode + cosOmega * cosNode * cosInclination) * yOrbit
+                    };
+                }
+
+                function geocentricLongitude(body, milliseconds) {
+                    const earth = retrogradeBodies.find(planet => planet.name === 'Earth');
+                    const position = heliocentricPosition(body, milliseconds);
+                    const earthPosition = heliocentricPosition(earth, milliseconds);
+                    return Math.atan2(position.y - earthPosition.y, position.x - earthPosition.x);
+                }
+
+                function isCurrentlyRetrograde(body, milliseconds) {
+                    const halfDay = 12 * 60 * 60 * 1000;
+                    let change = geocentricLongitude(body, milliseconds + halfDay) -
+                        geocentricLongitude(body, milliseconds - halfDay);
+                    if (change > Math.PI) change -= 2 * Math.PI;
+                    if (change < -Math.PI) change += 2 * Math.PI;
+                    return change < 0;
+                }
+
+                function updateRetrogradeStatus() {
+                    const mercury = retrogradeBodies.find(planet => planet.name === 'Mercury');
+                    const now = Date.now();
+                    if (isCurrentlyRetrograde(mercury, now)) {
+                        document.getElementById('yesCheck').checked = true;
+                    } else {
+                        document.getElementById('noCheck').checked = true;
+                    }
+                }
+
+                updateRetrogradeStatus();
+                window.setInterval(updateRetrogradeStatus, 6 * 60 * 60 * 1000);
+            </script>
+        <br>
+
+        <p><a href="webring.html"><img class="nostyle" src="images/trans.svg" width=200px loading="lazy" alt="Trans webring"></a></p>
+</div>
+        <h4>news:</h4>
+<div class="feed">
+<a class="link" href="wiki/lbse.html">The Louise Broadman Experiment (Ongoing Log)</a>
+            <span class="date"><time datetime="2026-11-18">Nov 18th, 2026</time></span>
+</div>
+<div class="feed">
+<a class="link" href="https://www.youtube.com/watch?v=f7738YnKuNE">Sonic Acts: Interview: Femi Shonuga-Fleming</a>
+            <span class="date"><time datetime="2026-10-28">Oct 28th, 2026</time></span>
+</div>
+        <div class="feed">
+            <a class="link" href="meh.html">Multi Entry Horns/Synergy Horns Research</a>
+            <span class="date"><time datetime="2026-01-07">January 7th, 2026</time></span>
+        </div>
+        <div class="feed">
+            <a href="https://arts.brown.edu/programs/ignite/campus-projects/residual-noise" class="link">Residual Noise @ Lindemann Performing Arts Center</a>
+            <span class="date"><time datetime="2025-04-05">April 5th, 2025</time></span>
+        </div>
+        <div class="feed">
+            <a href="https://www.youtube.com/watch?v=ezmCV6x6S30" class="link">Ciat Lonbarde Workshop @ Roulette NYC</a>
+            <span class="date"><time datetime="2025-03-05">March 5th, 2025</time></span>
+        </div>
+        <div class="feed">
+            <a href="wiki/cldiy.html" class="link">DIY Ciat Lonbarde Synthesizers</a>
+            <span class="date"><time datetime="2024-12-01">December 12th, 2024</time></span>
+        </div>
+    </section>
+
+    <br>
+    <!-- Feeling Lucky page list -->
+    <script>
+        const pages = [
+            "/abelle2.html",
+            "/clguide/clguide.html",
+            "/da/index.html",
+            "/dd.html",
+            "/fog.html",
+            "/images/tree.html",
+            "/index.html",
+            "/isurrenderisubmit.html",
+            "/log.html",
+            "/meh.html",
+            "/onmail.html",
+            "/plaintext/dreams.html",
+            "/plaintext/victoria.html",
+            "/plaintext/yda4dww.html",
+            "/portal.html",
+            "/redeelinstallations/bc.html",
+            "/redeelinstallations/ihdi.html",
+            "/redeelinstallations/index.html",
+            "/redeelinstallations/mirror.html",
+            "/redeelinstallations/strobe.html",
+            "/sitemap.html",
+            "/sjr.html",
+            "/tree.html",
+            "/webring.html",
+            "/wiki/_template.html",
+            "/wiki/akira.html",
+            "/wiki/algotrek.html",
+            "/wiki/anne.html",
+            "/wiki/arb.html",
+            "/wiki/arch.html",
+            "/wiki/artifact.html",
+            "/wiki/atc.html",
+            "/wiki/audio.html",
+            "/wiki/ba.html",
+            "/wiki/be.html",
+            "/wiki/buniehopps.html",
+            "/wiki/c.html",
+            "/wiki/cb.html",
+            "/wiki/ck.html",
+            "/wiki/clarchive/index.html",
+            "/wiki/cldiy.html",
+            "/wiki/cldiyold/cldiy.html",
+            "/wiki/clguide.html",
+            "/wiki/clouds.html",
+            "/wiki/cloudsport.html",
+            "/wiki/cock.html",
+            "/wiki/code.html",
+            "/wiki/dax.html",
+            "/wiki/daxpics.html",
+            "/wiki/df.html",
+            "/wiki/dh.html",
+            "/wiki/discog.html",
+            "/wiki/diy.html",
+            "/wiki/drains.html",
+            "/wiki/drawing.html",
+            "/wiki/dubtub.html",
+            "/wiki/essays.html",
+            "/wiki/fc.html",
+            "/wiki/ft.html",
+            "/wiki/gewei.html",
+            "/wiki/goblsr.html",
+            "/wiki/gt.html",
+            "/wiki/hardware.html",
+            "/wiki/hcy.html",
+            "/wiki/he.html",
+            "/wiki/hyper.html",
+            "/wiki/index.html",
+            "/wiki/instsh.html",
+            "/wiki/inventory.html",
+            "/wiki/iratca.html",
+            "/wiki/kevin.html",
+            "/wiki/lbse.html",
+            "/wiki/links/html.html",
+            "/wiki/links/itree.html",
+            "/wiki/london.html",
+            "/wiki/merch.html",
+            "/wiki/meta.html",
+            "/wiki/mgb.html",
+            "/wiki/misc.html",
+            "/wiki/mm.html",
+            "/wiki/modulo.html",
+            "/wiki/neurosonde.html",
+            "/wiki/nigeria.html",
+            "/wiki/ojas.html",
+            "/wiki/p.html",
+            "/wiki/paintings.html",
+            "/wiki/places.html",
+            "/wiki/ponysub.html",
+            "/wiki/pp.html",
+            "/wiki/ps.html",
+            "/wiki/research.html",
+            "/wiki/ritual.html",
+            "/wiki/roulette.html",
+            "/wiki/rustal.html",
+            "/wiki/sadnoise.html",
+            "/wiki/scores.html",
+            "/wiki/server.html",
+            "/wiki/sfm.html",
+            "/wiki/sh.html",
+            "/wiki/shows.html",
+            "/wiki/shrine.html",
+            "/wiki/sitemap.html",
+            "/wiki/slog.html",
+            "/wiki/soe.html",
+            "/wiki/software.html",
+            "/wiki/solarsounders1.html",
+            "/wiki/sonicactsworkshop.html",
+            "/wiki/sonuga.html",
+            "/wiki/speakerstuff.html",
+            "/wiki/steelhorn.html",
+            "/wiki/stickyresearch.html",
+            "/wiki/textiles.html",
+            "/wiki/thes2s.html",
+            "/wiki/thesis.html",
+            "/wiki/thesisinstall.html",
+            "/wiki/ue.html",
+            "/wiki/um.html",
+            "/wiki/visual.html",
+            "/wiki/vitaphone.html",
+            "/wiki/volpe.html",
+            "/wiki/www.html",
+        ];
+
+        function feelingLucky() {
+            const randomIndex = Math.floor(Math.random() * pages.length);
+            const randomPage = pages[randomIndex];
+            window.location.href = randomPage;
+        }
+    </script>
+
+    <hr/>
+
+    <div style="line-height:1em; height:1em;">
+updated 2026-03-25 <a href="mailto:femi.fleming@gmail.com">femi.fleming@gmail.com</a> <p id="time"></p>
+        <button onclick="feelingLucky()" style="align: right;">I'm Feeling Lucky!</button>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+
+    <!-- Hover link: log → dream journal after 2s -->
+    <script>
+        const link = document.getElementById("hoverLink");
+        let hoverTimeout;
+
+        link.addEventListener("mouseenter", () => {
+            hoverTimeout = setTimeout(() => {
+                link.textContent = "dream journal";
+                link.href = "dd.html";
+            }, 2000);
+        });
+
+        link.addEventListener("mouseleave", () => {
+            clearTimeout(hoverTimeout);
+        });
+    </script>
+
+    <!-- Secret key combo redirect -->
+    <script>
+        const secretCombo = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+        let enteredKeys = [];
+
+        document.addEventListener('keydown', (event) => {
+            enteredKeys.push(event.key);
+
+            if (enteredKeys.length > secretCombo.length) {
+                enteredKeys.shift();
+            }
+
+            if (enteredKeys.join('') === secretCombo.join('')) {
+                window.location.href = 'onmail.html';
+            }
+        });
+    </script>
+
+    <!-- Type "fog" to redirect -->
+    <script>
+        let typedWord = '';
+        const targetWord = 'fog';
+
+        document.addEventListener('keydown', (event) => {
+            typedWord += event.key.toLowerCase();
+
+            if (typedWord.length > targetWord.length) {
+                typedWord = typedWord.slice(-targetWord.length);
+            }
+
+            if (typedWord === targetWord) {
+                window.location.href = 'fog.html';
+            }
+        });
+    </script>
+
+    <!-- Clock -->
+    <script>
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString(); // e.g. "3:45:22 PM"
+    document.getElementById("time").textContent = timeString;
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+</script>
+  <script src="snow.js"></script>
+
+</body>
+</html>
