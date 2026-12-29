@@ -22,7 +22,7 @@ from the dream journal: https://femishonuga.com/wiki/lbse.html -->
 <meta name="year" content="2026">
     <style>
     * { box-sizing: border-box; }
-    body { background: #000; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
+    body { background-image:url('../links/train.gif'); background-attachment: fixed; color: #eee; max-width: 600px; margin: 35px auto 80px; padding: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.65; }
     a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     a:hover { color: #888; }
     .index { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: #777; margin-bottom: 12px; }
@@ -50,9 +50,14 @@ from the dream journal: https://femishonuga.com/wiki/lbse.html -->
     .gallery-row img { flex: 1; }
     .quote { margin: 30px 0; padding: 18px; background: #111; border-left: 4px solid #888; font-family: 'Courier New', Courier, monospace; font-size: 11px; line-height: 1.6; }
     .quote p { margin: 0; color: #aaa; }
+.bg {
+background-color:rgba(0,0,0,0.5);
+padding: 10px;
+}
     </style>
 </head>
 <body>
+<div class="bg">
     <header>
         <div class="index">SOFTWARE / 2026</div>
         <h1>SleepCousonique</h1>
@@ -76,8 +81,9 @@ from the dream journal: https://femishonuga.com/wiki/lbse.html -->
     allows for complex signal routing, granular synthesis, spectral processing, time manipulation, and
     colour transformations - all controlled through a simple text-based "dream" format.
     </p>
-
-    <p><img src="sp1plants.jpg" width="75%" loading="lazy" alt="SleepCousonique editor screenshot"></p>
+<div style="text-align:center;">
+    <p><img src="sp1plants.jpg" style="border-radius:50%;" width="75%" loading="lazy" alt="SleepCousonique editor screenshot"></p>
+</div>
 <br>
     <h2>Themes & Visuals</h2>
 
@@ -192,5 +198,6 @@ brew install --cask femifleming/tap/sleepcousonique
 <h2>code graph</h2>
 <iframe src="../../graphs/sleepcousonique/index.html" title="sleepcousonique code graph" style="width:100%;height:620px;border:1px solid #444;background:#000000;" loading="lazy"></iframe>
 <p style="font-size:11px;color:#666;margin-top:10px;"><a href="../../graphs/sleepcousonique/index.html" target="_blank" rel="noopener">open sleepcousonique graph full-size</a></p>
+</div>
 </body>
 </html>
