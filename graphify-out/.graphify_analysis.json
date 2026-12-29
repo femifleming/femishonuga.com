@@ -1,0 +1,466 @@
+{
+  "communities": {
+    "0": [
+      "argparse",
+      "build",
+      "build_add_dream",
+      "build_add_repos",
+      "build_body_links",
+      "build_broken_links",
+      "build_build_webmap",
+      "build_check_css",
+      "build_entries_of",
+      "build_exists",
+      "build_find_pages",
+      "build_is_template",
+      "build_listing",
+      "build_main",
+      "build_meta",
+      "build_nav_html",
+      "build_nav_html_level_of",
+      "build_preview_image",
+      "build_progress",
+      "build_rationale_173",
+      "build_rationale_2",
+      "build_rationale_222",
+      "build_rationale_233",
+      "build_rationale_403",
+      "build_rationale_435",
+      "build_rationale_454",
+      "build_rationale_599",
+      "build_rationale_61",
+      "build_read",
+      "build_read_dreams",
+      "build_read_repo",
+      "build_read_repo_git",
+      "build_read_repo_weight",
+      "build_rel",
+      "build_replace_block",
+      "build_report",
+      "build_resolve",
+      "build_scan",
+      "build_serve",
+      "build_show",
+      "build_update_dreams",
+      "build_update_index",
+      "build_update_index_section",
+      "build_update_index_slug",
+      "build_update_previews",
+      "build_write",
+      "collections",
+      "concurrent_futures",
+      "functools",
+      "hashlib",
+      "html",
+      "html_parser",
+      "http_server",
+      "json",
+      "math",
+      "os",
+      "posixpath",
+      "re",
+      "shutil",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "textwrap",
+      "time",
+      "traceback",
+      "urllib_parse",
+      "urllib_request",
+      "webbrowser"
+    ],
+    "1": [
+      "appkit",
+      "bool",
+      "data",
+      "int",
+      "nsrange",
+      "nsstring",
+      "scripts_spellcheck",
+      "scripts_spellcheck_brokenchar",
+      "scripts_spellcheck_brokenchars",
+      "scripts_spellcheck_capitalizenames",
+      "scripts_spellcheck_extract",
+      "scripts_spellcheck_extracted",
+      "scripts_spellcheck_extracted_append",
+      "scripts_spellcheck_extracted_breakblock",
+      "scripts_spellcheck_extracted_line",
+      "scripts_spellcheck_findexecutable",
+      "scripts_spellcheck_formencode",
+      "scripts_spellcheck_grammarissue",
+      "scripts_spellcheck_htmlfiles",
+      "scripts_spellcheck_httprequest",
+      "scripts_spellcheck_isskipped",
+      "scripts_spellcheck_languagetoolcheck",
+      "scripts_spellcheck_lookslikenonword",
+      "scripts_spellcheck_overlaps",
+      "scripts_spellcheck_paint",
+      "scripts_spellcheck_repairchars",
+      "scripts_spellcheck_report",
+      "scripts_spellcheck_rewritetext",
+      "scripts_spellcheck_snippet",
+      "scripts_spellcheck_startlanguagetool",
+      "scripts_spellcheck_surroundingtoken",
+      "scripts_spellcheck_undomojibake",
+      "scripts_spellcheck_visible",
+      "scripts_spellcheck_warn",
+      "string",
+      "timeinterval"
+    ],
+    "2": [
+      "github_workflows_static",
+      "github_workflows_static_concurrency",
+      "github_workflows_static_concurrency_cancel_in_progress",
+      "github_workflows_static_concurrency_group",
+      "github_workflows_static_deploy_environment",
+      "github_workflows_static_deploy_runs_on",
+      "github_workflows_static_deploy_steps",
+      "github_workflows_static_environment_name",
+      "github_workflows_static_environment_url",
+      "github_workflows_static_jobs",
+      "github_workflows_static_jobs_deploy",
+      "github_workflows_static_name",
+      "github_workflows_static_on",
+      "github_workflows_static_on_push",
+      "github_workflows_static_on_workflow_dispatch",
+      "github_workflows_static_permissions",
+      "github_workflows_static_permissions_contents",
+      "github_workflows_static_permissions_id_token",
+      "github_workflows_static_permissions_pages",
+      "github_workflows_static_push_branches",
+      "github_workflows_static_steps_continue_on_error",
+      "github_workflows_static_steps_id",
+      "github_workflows_static_steps_name",
+      "github_workflows_static_steps_run",
+      "github_workflows_static_steps_uses",
+      "github_workflows_static_steps_with",
+      "github_workflows_static_with_fetch_depth",
+      "github_workflows_static_with_filter",
+      "github_workflows_static_with_path"
+    ],
+    "3": [
+      "static",
+      "static_concurrency",
+      "static_concurrency_cancel_in_progress",
+      "static_concurrency_group",
+      "static_deploy_environment",
+      "static_deploy_runs_on",
+      "static_deploy_steps",
+      "static_environment_name",
+      "static_environment_url",
+      "static_jobs",
+      "static_jobs_deploy",
+      "static_name",
+      "static_on",
+      "static_on_push",
+      "static_on_workflow_dispatch",
+      "static_permissions",
+      "static_permissions_contents",
+      "static_permissions_id_token",
+      "static_permissions_pages",
+      "static_push_branches",
+      "static_steps_continue_on_error",
+      "static_steps_id",
+      "static_steps_name",
+      "static_steps_run",
+      "static_steps_uses",
+      "static_steps_with",
+      "static_with_fetch_depth",
+      "static_with_filter",
+      "static_with_path"
+    ],
+    "4": [
+      "build_entry",
+      "build_entry_file",
+      "build_entry_init",
+      "build_entry_path",
+      "build_file_unlisted",
+      "build_file_unlisted_add",
+      "build_heading",
+      "build_heading_init",
+      "build_lexiconerror",
+      "build_rationale_187",
+      "build_rationale_304",
+      "build_rationale_82",
+      "build_read_lexicon",
+      "build_sitemap_html",
+      "build_sitemap_html_emit",
+      "build_title_of",
+      "build_update_wiki",
+      "build_walk",
+      "exception"
+    ],
+    "5": [
+      "build_page",
+      "build_page_handle_data",
+      "build_page_handle_endtag",
+      "build_page_handle_starttag",
+      "build_page_init",
+      "build_ring",
+      "build_ring_handle_data",
+      "build_ring_handle_endtag",
+      "build_ring_handle_starttag",
+      "build_ring_init",
+      "build_visit",
+      "build_visit_get",
+      "build_webring",
+      "build_webring_key",
+      "htmlparser"
+    ],
+    "6": [
+      "ref_fs",
+      "ref_http",
+      "ref_path",
+      "wiki_api_traffic",
+      "wiki_api_traffic_cache",
+      "wiki_api_traffic_feeds",
+      "wiki_local_server",
+      "wiki_local_server_fs",
+      "wiki_local_server_http",
+      "wiki_local_server_path"
+    ],
+    "7": [
+      "snow",
+      "snow_start_snow",
+      "snow_start_snow_check",
+      "snow_start_snow_drawcap",
+      "snow_start_snow_frame",
+      "snow_start_snow_layer",
+      "snow_start_snow_makeflake",
+      "snow_start_snow_resize",
+      "snow_start_snow_setmode",
+      "snow_start_snow_watch"
+    ],
+    "8": [
+      "webring_service_src_index",
+      "webring_service_src_index_corsheaders",
+      "webring_service_src_index_fetch",
+      "webring_service_src_index_findindex",
+      "webring_service_src_index_hostof",
+      "webring_service_src_index_json",
+      "webring_service_src_index_memberat",
+      "webring_service_src_index_ring"
+    ],
+    "9": [
+      "scripts_fix_r2_links",
+      "scripts_fix_r2_links_get_r2_url",
+      "scripts_fix_r2_links_sh__entry",
+      "scripts_fix_r2_links_should_use_r2"
+    ],
+    "10": [
+      "scripts_auto_r2_upload",
+      "scripts_auto_r2_upload_sh__entry",
+      "scripts_auto_r2_upload_upload_to_r2"
+    ],
+    "11": [
+      "scripts_tree",
+      "scripts_tree_generate_tree",
+      "scripts_tree_sh__entry"
+    ],
+    "12": [
+      "wiki_traffic",
+      "wiki_traffic_cache",
+      "wiki_traffic_feeds"
+    ],
+    "13": [
+      "worker_proxy_index",
+      "worker_proxy_index_cors_headers",
+      "worker_proxy_index_fetch"
+    ],
+    "14": [
+      "js_onionring_widget",
+      "js_onionring_widget_randomsite"
+    ],
+    "15": [
+      "scripts_actions",
+      "scripts_actions_sh__entry"
+    ],
+    "16": [
+      "scripts_convert_jpg_to_webp",
+      "scripts_convert_jpg_to_webp_sh__entry"
+    ],
+    "17": [
+      "scripts_djpg",
+      "scripts_djpg_sh__entry"
+    ],
+    "18": [
+      "scripts_html_to_bash",
+      "scripts_html_to_bash_sh__entry"
+    ],
+    "19": [
+      "scripts_imfeelinglucky",
+      "scripts_imfeelinglucky_sh__entry"
+    ],
+    "20": [
+      "scripts_insert_gtag",
+      "scripts_insert_gtag_sh__entry"
+    ],
+    "21": [
+      "scripts_jpegreplace",
+      "scripts_jpegreplace_sh__entry"
+    ],
+    "22": [
+      "scripts_jpgtowebp",
+      "scripts_jpgtowebp_sh__entry"
+    ],
+    "23": [
+      "scripts_mkgallery",
+      "scripts_mkgallery_sh__entry"
+    ],
+    "24": [
+      "scripts_pics",
+      "scripts_pics_sh__entry"
+    ],
+    "25": [
+      "scripts_r2_checker",
+      "scripts_r2_checker_sh__entry"
+    ],
+    "26": [
+      "scripts_rma",
+      "scripts_rma_sh__entry"
+    ],
+    "27": [
+      "scripts_update_html_references",
+      "scripts_update_html_references_sh__entry"
+    ],
+    "28": [
+      "wiki_add",
+      "wiki_add_sh__entry"
+    ],
+    "29": [
+      "wiki_date",
+      "wiki_date_sh__entry"
+    ],
+    "30": [
+      "wiki_jpgtowebp",
+      "wiki_jpgtowebp_sh__entry"
+    ],
+    "31": [
+      "wiki_listgen",
+      "wiki_listgen_sh__entry"
+    ],
+    "32": [
+      "js_onionring_index"
+    ],
+    "33": [
+      "js_onionring_variables"
+    ]
+  },
+  "cohesion": {
+    "0": 0.06672519754170325,
+    "1": 0.14761904761904762,
+    "2": 0.06896551724137931,
+    "3": 0.06896551724137931,
+    "4": 0.14035087719298245,
+    "5": 0.13333333333333333,
+    "6": 0.2,
+    "7": 0.35555555555555557,
+    "8": 0.4642857142857143,
+    "9": 0.6666666666666666,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 0.6666666666666666,
+    "13": 0.6666666666666666,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0,
+    "27": 1.0,
+    "28": 1.0,
+    "29": 1.0,
+    "30": 1.0,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0
+  },
+  "gods": [
+    {
+      "id": "build_main",
+      "label": "main()",
+      "degree": 15
+    },
+    {
+      "id": "build_update_wiki",
+      "label": "update_wiki()",
+      "degree": 11
+    },
+    {
+      "id": "build_scan",
+      "label": "scan()",
+      "degree": 11
+    },
+    {
+      "id": "build_update_index",
+      "label": "update_index()",
+      "degree": 10
+    },
+    {
+      "id": "build_build_webmap",
+      "label": "build_webmap()",
+      "degree": 10
+    },
+    {
+      "id": "build_file_unlisted",
+      "label": "file_unlisted()",
+      "degree": 9
+    },
+    {
+      "id": "build_read_repo",
+      "label": "read_repo()",
+      "degree": 9
+    },
+    {
+      "id": "snow_start_snow",
+      "label": "start_snow()",
+      "degree": 9
+    },
+    {
+      "id": "build_read_lexicon",
+      "label": "read_lexicon()",
+      "degree": 8
+    },
+    {
+      "id": "build_report",
+      "label": "report()",
+      "degree": 8
+    }
+  ],
+  "surprises": [
+    {
+      "source": "main()",
+      "target": "update_wiki()",
+      "source_files": [
+        "build.py",
+        "build.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "indirect_call",
+      "note": "Bridges community 4 \u2192 community 0"
+    },
+    {
+      "source": "scan()",
+      "target": "Page",
+      "source_files": [
+        "build.py",
+        "build.py"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 5 \u2192 community 0"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

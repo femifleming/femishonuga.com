@@ -33,3 +33,4 @@ webmap.html
 # Dependencies and Cloudflare build output
 node_modules/
 .cloudflare/
+graphify-out/
