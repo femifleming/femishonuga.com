@@ -20,7 +20,12 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'Times New Roman', Times, serif; display: flex; height: 100vh; overflow: hidden; }
   #graph { flex: 1; }
-  #sidebar { width: 280px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  /* slide-in panel: hidden by default so the map is seen first */
+  #sidebar { position: fixed; top: 0; right: 0; height: 100%; width: 280px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; transform: translateX(100%); transition: transform 0.25s ease; z-index: 50; }
+  #sidebar.open { transform: translateX(0); }
+  #sidebar-toggle { position: fixed; top: 12px; right: 12px; z-index: 60; background: var(--bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 4px; padding: 4px 10px; font-size: 13px; font-family: 'Times New Roman', Times, serif; cursor: pointer; transition: right 0.25s ease; }
+  #sidebar-toggle:hover { color: var(--text-3); }
+  #sidebar.open + #sidebar-toggle { right: 292px; }
   #search-wrap { padding: 12px; border-bottom: 1px solid var(--border); }
   #search { width: 100%; background: var(--bg); border: 1px solid var(--input-border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
   #search:focus { border-color: #888888; }
@@ -103,6 +108,22 @@
   </div>
   <div id="stats">105,800 nodes &middot; 222,843 edges &middot; showing 300 top &middot; 645 edges</div>
 </div>
+<button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="show / hide panel">&#9776;</button>
+<script>
+(function () {
+  var btn = document.getElementById('sidebar-toggle');
+  var sb = document.getElementById('sidebar');
+  function embedded() { try { return window.self !== window.top; } catch (e) { return true; } }
+  // wide standalone pages start open; embedded frames and narrow viewports start closed
+  var open = !embedded() && window.innerWidth > 900;
+  sb.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.addEventListener('click', function () {
+    open = sb.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
 <script>
 
 function enableLegendGrouping(legend, setVisibility) {
