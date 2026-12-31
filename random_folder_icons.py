@@ -4,8 +4,6 @@
 import os
 import random
 import subprocess
-import tempfile
-import time
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -15,176 +13,185 @@ from PIL import Image, ImageOps
 
 HOME = Path.home()
 
-# Main folders to process recursively
-ROOTS = [
-    HOME / "Desktop",
-    HOME / "Documents",
-    HOME / "Downloads",
-    HOME / "Music",
-    HOME / "Movies",
-    HOME / "Pictures",
-]
+SIZE = 256
 
-ICON_SIZE = 256
+CACHE = HOME / ".random_folder_icons"
+CACHE.mkdir(exist_ok=True)
 
-# Image formats to collect
 IMAGE_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".webp",
-    ".heic", ".tiff", ".tif", ".bmp",
-    ".gif"
+    ".heic", ".tiff", ".tif", ".bmp", ".gif"
 }
 
-# Directories never to enter
-EXCLUDED_NAMES = {
+EXCLUDED = {
     "Library",
     ".Trash",
+    ".git",
+    "node_modules",
+    "__pycache__",
     ".Spotlight-V100",
     ".fseventsd",
     ".DocumentRevisions-V100",
-    "node_modules",
-    ".git",
-    "__pycache__",
-    "Caches",
-    "Application Support",
-    "Containers",
-    "Group Containers",
-    "Mobile Documents",
+    "System",
+    "Volumes",
 }
 
-# Store generated icons separately
-ICON_CACHE = HOME / ".random_folder_icons"
+# ==========================================
+# FIND ALL FOLDERS
+# ==========================================
+
+def collect_folders():
+
+    folders = []
+
+    print("Scanning entire home directory...")
+
+    for current, dirs, files in os.walk(
+        HOME,
+        followlinks=False
+    ):
+
+        dirs[:] = [
+            d for d in dirs
+            if d not in EXCLUDED
+            and not d.startswith(".")
+            and not (Path(current) / d).is_symlink()
+        ]
+
+        for directory in dirs:
+
+            folder = Path(current) / directory
+
+            if folder.is_dir():
+                folders.append(folder)
+
+    print(f"Total folders discovered: {len(folders)}")
+
+    return folders
+
 
 # ==========================================
 # FIND RANDOM IMAGES
 # ==========================================
 
-def find_images():
+def collect_images():
 
     images = []
 
-    print("Searching for images across your home directory...")
+    print("Searching for images across your computer...")
 
-    for root, dirs, files in os.walk(HOME):
+    for current, dirs, files in os.walk(
+        HOME,
+        followlinks=False
+    ):
 
         dirs[:] = [
             d for d in dirs
-            if d not in EXCLUDED_NAMES
+            if d not in EXCLUDED
             and not d.startswith(".")
+            and not (Path(current) / d).is_symlink()
         ]
 
         for filename in files:
 
-            path = Path(root) / filename
+            path = Path(current) / filename
 
             if path.suffix.lower() in IMAGE_EXTENSIONS:
                 images.append(path)
 
-    print(f"Found {len(images)} images.")
+    print(f"Images discovered: {len(images)}")
 
     if not images:
-        raise RuntimeError("No usable images found.")
+        raise RuntimeError("No images found!")
 
     return images
 
 
 # ==========================================
-# CREATE MACOS FOLDER ICON
+# RESIZE AND PREPARE IMAGES
 # ==========================================
 
-def create_icon(source, destination):
+def make_icon(source, destination):
 
     try:
 
-        with Image.open(source) as image:
+        with Image.open(source) as img:
 
-            image = ImageOps.exif_transpose(image)
-            image = image.convert("RGB")
+            img = ImageOps.exif_transpose(img)
+            img = img.convert("RGBA")
 
-            # Square crop
-            image = ImageOps.fit(
-                image,
-                (ICON_SIZE, ICON_SIZE),
-                method=Image.Resampling.LANCZOS,
-                centering=(0.5, 0.5)
+            img = ImageOps.fit(
+                img,
+                (SIZE, SIZE),
+                method=Image.Resampling.LANCZOS
             )
 
-            image.save(
-                destination,
-                format="PNG",
-                optimize=True
-            )
+            img.save(destination, format="PNG")
 
         return True
 
     except Exception as error:
 
-        print(f"Image skipped: {source}: {error}")
+        print(f"Skipping image: {source}: {error}")
         return False
 
 
 # ==========================================
-# APPLY CUSTOM FINDER ICON
+# NATIVE MACOS SWIFT ICON INSTALLER
 # ==========================================
 
-def apply_icon(folder, icon_path):
+SWIFT_SOURCE = r'''
+import AppKit
+import Foundation
 
-    # Use AppleScript to apply a custom Finder icon
-    script = '''
-    on run argv
-        set folderPath to item 1 of argv
-        set iconPath to item 2 of argv
+let manifest = CommandLine.arguments[1]
 
-        tell application "Finder"
-            set folderItem to POSIX file folderPath as alias
-            set iconItem to POSIX file iconPath as alias
-            set icon of folderItem to icon of iconItem
-        end tell
-    end run
-    '''
+let contents = try String(
+    contentsOfFile: manifest,
+    encoding: .utf8
+)
 
-    subprocess.run(
-        [
-            "osascript",
-            "-e",
-            script,
-            str(folder),
-            str(icon_path)
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=True
+var success = 0
+var failed = 0
+
+for line in contents.components(separatedBy: "\n") {
+
+    let fields = line.components(separatedBy: "\t")
+
+    if fields.count != 2 {
+        continue
+    }
+
+    let folderPath = fields[0]
+    let iconPath = fields[1]
+
+    guard let image = NSImage(contentsOfFile: iconPath) else {
+        print("IMAGE ERROR: \(iconPath)")
+        failed += 1
+        continue
+    }
+
+    let result = NSWorkspace.shared.setIcon(
+        image,
+        forFile: folderPath,
+        options: []
     )
 
+    if result {
+        success += 1
+        print("OK: \(folderPath)")
+    } else {
+        failed += 1
+        print("FAILED: \(folderPath)")
+    }
+}
 
-# ==========================================
-# RECURSIVE FOLDER COLLECTION
-# ==========================================
-
-def find_folders():
-
-    folders = []
-
-    for root in ROOTS:
-
-        if not root.exists():
-            continue
-
-        for current, dirs, files in os.walk(root):
-
-            dirs[:] = [
-                d for d in dirs
-                if d not in EXCLUDED_NAMES
-                and not d.startswith(".")
-            ]
-
-            for directory in dirs:
-
-                folder = Path(current) / directory
-
-                if folder.is_dir():
-                    folders.append(folder)
-
-    return folders
+print("")
+print("==============================")
+print("SUCCESS: \(success)")
+print("FAILED: \(failed)")
+print("==============================")
+'''
 
 
 # ==========================================
@@ -193,56 +200,83 @@ def find_folders():
 
 def main():
 
-    ICON_CACHE.mkdir(exist_ok=True)
+    print("\n")
+    print("RANDOM FINDER ICON GENERATOR")
+    print("============================")
 
-    images = find_images()
-    folders = find_folders()
+    folders = collect_folders()
+    images = collect_images()
 
-    random.shuffle(images)
     random.shuffle(folders)
 
-    print()
-    print(f"Folders found: {len(folders)}")
-    print("Starting icon assignment...")
-    print()
+    manifest = CACHE / "manifest.tsv"
+    swift_file = CACHE / "apply_icons.swift"
+    executable = CACHE / "apply_icons"
 
-    successful = 0
-    failed = 0
+    print("\nPreparing random icons...")
+
+    entries = []
 
     for index, folder in enumerate(folders):
 
         source = random.choice(images)
 
-        icon_path = ICON_CACHE / f"icon_{index}.png"
+        destination = CACHE / f"icon_{index:07}.png"
 
-        if not create_icon(source, icon_path):
-            failed += 1
-            continue
+        if make_icon(source, destination):
 
-        try:
-
-            apply_icon(folder, icon_path)
-            successful += 1
-
-            print(
-                f"[{index + 1}/{len(folders)}] "
-                f"Updated: {folder}"
+            entries.append(
+                f"{folder}\t{destination}\n"
             )
 
-        except Exception as error:
+        if (index + 1) % 100 == 0:
 
-            failed += 1
-            print(f"Failed: {folder}: {error}")
+            print(
+                f"Prepared {index + 1}/{len(folders)} folders"
+            )
 
-        time.sleep(0.05)
+    manifest.write_text("".join(entries))
 
-    print()
-    print("================================")
-    print("FINISHED")
-    print("================================")
-    print(f"Successfully updated: {successful}")
-    print(f"Failed: {failed}")
-    print(f"Icon cache: {ICON_CACHE}")
+    print(f"\nPrepared {len(entries)} icons.")
+
+    # Compile Swift installer
+
+    swift_file.write_text(SWIFT_SOURCE)
+
+    print("\nCompiling native macOS installer...")
+
+    subprocess.run(
+        [
+            "swiftc",
+            str(swift_file),
+            "-o",
+            str(executable)
+        ],
+        check=True
+    )
+
+    # Apply icons
+
+    print("\nApplying custom Finder icons...")
+    print("This may take several minutes.\n")
+
+    subprocess.run(
+        [str(executable), str(manifest)],
+        check=True
+    )
+
+    # Refresh Finder
+
+    print("\nRefreshing Finder...")
+
+    subprocess.run(
+        ["killall", "Finder"],
+        check=False
+    )
+
+    print("\nALL DONE!")
+    print(f"Processed folders: {len(entries)}")
+    print(f"Image cache: {CACHE}")
 
 
 if __name__ == "__main__":
