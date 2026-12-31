@@ -112,7 +112,7 @@ def resolve(href, current):
                                     parts.path or "/", parts.query, parts.fragment))
 
 
-def wrap_page(parser, width):
+def wrap_page(parser, width, current_url):
     result = []
     title = parser.title.strip() or "femishonuga.com"
     result.extend(["", title, "=" * min(len(title), width - 2), ""])
@@ -126,7 +126,7 @@ def wrap_page(parser, width):
         result.append("")
     result += ["", "LINK INDEX", "-" * 10]
     for number, (href, label) in enumerate(parser.links, 1):
-        destination = resolve(href, START)
+        destination = resolve(href, current_url)
         result.append(f"[{number:>3}] {label or href}  ->  {destination or href}")
     return result
 
@@ -152,7 +152,7 @@ def app(stdscr):
                 return
             parser = parsed
             current = url
-            rows = wrap_page(parser, max(40, curses.COLS - 5))
+            rows = wrap_page(parser, max(40, curses.COLS - 5), url)
             offset = 0
             selected_link = 1
             status = f"Loaded {url}"
