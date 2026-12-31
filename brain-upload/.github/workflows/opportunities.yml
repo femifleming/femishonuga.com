@@ -1,0 +1,29 @@
+name: Look for opportunities
+on:
+  schedule:
+    - cron: "17 11 * * *"   # once a day
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          filter: blob:none
+      - run: python3 scripts/opps.py
+      - name: Save and redeploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "brain"
+          git config user.email "brain@users.noreply.github.com"
+          git add --sparse opportunities.json opportunities.ics
+          git diff --cached --quiet && exit 0
+          git commit -m "opportunity log"
+          git pull --rebase
+          git push
+          gh workflow run static.yml
