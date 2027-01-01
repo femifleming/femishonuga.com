@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sadnoise Brain 3D</title>
+<title>Sadnoise Brain 3D</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="claude:search" content="A 3D black and white brain made of nodes from the writing of sound artist Femi Shonuga-Fleming (Sadnoise). A small neural network trains live and is drawn neuron by neuron. Search memories, follow associations, watch the stream of thought and dreams.">
 <style>
 :root{--bg:#000;--panel:#1c1c1c;--fg:#fff;--line:#3a3a3a;--dim:#999}:root.copper{--bg:#190b04;--panel:#2b1409;--fg:#eab58c;--line:#6b351a;--dim:#a8704b}
@@ -84,13 +84,13 @@ const pick=a=>a[Math.random()*a.length|0],focus=()=>{const top=Object.entries(M.
 let last=null,beat=0;
 function think(){beat++;const c=focus(),n=N[c],phase=beat%6;
  if(asleep&&phase<3){const d=pick(N.filter(x=>x.doc&&x.k==='dream'));const s=(M.copper?wild():gen(1.1,ix[pick(tok(d.doc.x).filter(w=>ix[w]))]||0));M.dreams.unshift(s);M.dreams.length=Math.min(60,M.dreams.length);ev('Dreaming',s,[d.i,...d.doc.c.slice(0,4)])}
- else if(asleep&&phase===3){const top=Object.entries(M.imp).sort((a,b)=>b[1]-a[1]).slice(0,6).map(a=>+a[0]).filter(i=>N[i].m?.length);let k=0;top.forEach(i=>N[i].m.slice(0,3).forEach(j=>{const s=[];seq(D.docs[j].x,s);s.slice(0,60).forEach(q=>{learn(q,rate());k++})}));if(k)ev('Memory consolidation',`Replayed ${k} word steps from memories of ${top.map(i=>N[i].l).join(', ')}.`,top)}
+ else if(asleep&&phase===3){const top=Object.entries(M.imp).sort((a,b)=>b[1]-a[1]).slice(0,6).map(a=>+a[0]).filter(i=>N[i]?.m?.length);let k=0;top.forEach(i=>N[i].m.slice(0,3).forEach(j=>{const s=[];seq(D.docs[j].x,s);s.slice(0,60).forEach(q=>{learn(q,rate());k++})}));if(k)ev('Memory consolidation',`Replayed ${k} word steps from memories of ${top.map(i=>N[i].l).join(', ')}.`,top)}
  else if(phase===0){const j=pick(n.m);ev('Memory retrieval',`${n.l} brings back “${D.docs[j].t}”: ${D.docs[j].x.split(' ').slice(0,14).join(' ')}…`,[c,CN+j])}
  else if(phase===1){const s=(M.copper?wild():gen(.7,ix[n.l]||0)),hit=N.slice(0,CN).filter(x=>(' '+s+' ').includes(' '+x.l+' ')).map(x=>x.i);ev('Neural activation',s,[c,...hit]);
   if(steps>60000&&!D.docs.some(d=>d.x.toLowerCase().includes(s))&&!M.ideas.some(q=>q.x===s)){M.ideas.unshift({x:s,t:Date.now()});M.ideas.length=Math.min(60,M.ideas.length)}}
  else if(phase===2){const a=vec(c);if(a){let best=-1,j=-1;for(let k=0;k<CN;k++){const b=vec(k);if(k===c||!b||allLinks().some(e=>(e.a===c&&e.b===k)||(e.b===c&&e.a===k)))continue;const s=cos(a,b);if(s>best){best=s;j=k}}
   if(best>.6&&steps>40000){M.net[c+'-'+j]={born:new Date().toISOString().slice(0,10),h:[+best.toFixed(2)]};ev('Association formation',`${n.l} ↔ ${N[j].l}, similarity ${best.toFixed(2)}. Never strongly linked in the archive.`,[c,j])}}}
- else if(phase===3){const nb=neigh(c).filter(x=>x.j<CN),m=nb.length&&pick(nb).j,far=m!==0&&neigh(m).filter(x=>x.j<CN&&x.j!==c&&N[x.j].r!==n.r);if(far&&far.length){const z=pick(far).j;ev('Pattern recognition',`A path crosses regions: ${n.l} → ${N[m].l} → ${N[z].l}.`,[c,m,z])}}
+ else if(phase===3){const nb=neigh(c).filter(x=>x.j<CN),m=nb.length?pick(nb).j:-1,far=m>=0&&neigh(m).filter(x=>x.j<CN&&x.j!==c&&N[x.j].r!==n.r);if(far&&far.length){const z=pick(far).j;ev('Pattern recognition',`A path crosses regions: ${n.l} → ${N[m].l} → ${N[z].l}.`,[c,m,z])}}
  else if(phase===4){const z=pick(N.slice(0,CN).filter(x=>x.r!==n.r&&!x.m.some(j=>n.m.includes(j))));if(z){const s=(M.copper?wild():gen(.9,ix[z.l]||ix[n.l]||0));M.net[c+'-'+z.i]={born:new Date().toISOString().slice(0,10),h:[],spec:1};ev('Hypothesis generation',`What joins ${n.l} and ${z.l}? They share no memory. The network offers: “${s}”`,[c,z.i])}}
  else{let gone=0,moved=0;for(const[k,o]of Object.entries(M.net)){const[a,b]=k.split('-').map(Number),x=vec(a),y=vec(b);if(!x||!y)continue;const s=+cos(x,y).toFixed(2);if(o.h.length&&Math.abs(s-o.h.at(-1))>.05)moved++;o.h.push(s);if(o.h.length>30)o.h.shift();if(s<(o.spec?.1:.35)&&o.h.length>6){delete M.net[k];gone++}}
   for(const i in M.imp)M.imp[i]*=.97;ev(gone?'Network restructuring':'Reflection',`${moved} associations changed strength, ${gone} faded and were removed.`,[c])}}
@@ -142,16 +142,16 @@ function draw(t){const W=cv.clientWidth,Hh=cv.clientHeight,d=devicePixelRatio||1
  const to=focused?sel.p:[0,0,0];piv=piv.map((c,k)=>c+(to[k]-c)*.08);
  pts=N.map(n=>{const x=n.p[0]-piv[0],y=n.p[1]-piv[1],z=n.p[2]-piv[2],X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,Z2=y*sp+Z*cp,f=3/(3-Z2);return{x:W/2+px+X*S*f,y:Hh/2+py-Y*S*f,z:Z2,f}});
  const u=$('until').value,min=+$('conf').value;
- g.lineWidth=1;for(const e of allLinks()){if(e.kind<min||!shown[e.a]||!shown[e.b]||(u&&e.f&&e.f.slice(0,7)>u))continue;const a=pts[e.a],b=pts[e.b],on=lit.has(e.a)&&lit.has(e.b);g.setLineDash(e.kind<2?[2,4]:[]);g.strokeStyle=FG;g.globalAlpha=on?.8:.07+e.kind*.02;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ g.lineWidth=1;for(const e of allLinks()){if(e.kind<min||!shown[e.a]||!shown[e.b]||(u&&e.f&&e.f.slice(0,7)>u))continue;if(window.TREE&&!(lit.has(e.a)&&lit.has(e.b)))continue;const a=pts[e.a],b=pts[e.b],on=lit.has(e.a)&&lit.has(e.b);g.setLineDash(e.kind<2?[2,4]:[]);g.strokeStyle=FG;g.globalAlpha=on?.8:.07+e.kind*.02;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
  g.setLineDash([]);g.globalAlpha=.3;if(focused)for(const{j}of neigh(sel.i)){if(!shown[j]||!shown[sel.i])continue;g.strokeStyle=FG;g.beginPath();g.moveTo(pts[sel.i].x,pts[sel.i].y);g.lineTo(pts[j].x,pts[j].y);g.stroke()}
  if(window.TREE)treeScene(([X0,Y0,Z0])=>{const x=X0-piv[0],y=Y0-piv[1],z=Z0-piv[2],X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,f=3/(3-(y*sp+Z*cp));return[W/2+px+X*S*f,Hh/2+py-Y*S*f]},S);
  if(M.copper&&!window.FLAT){const at=([X0,Y0,Z0])=>{const x=X0-piv[0],y=Y0-piv[1],z=Z0-piv[2],X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,Z2=y*sp+Z*cp,f=3/(3-Z2);return[W/2+px+X*S*f,Hh/2+py-Y*S*f]};
   const run=[[0,.72,.15],[.35,.66,.2],[.66,.42,.2],[.84,.08,.15],[.74,-.24,0],[.45,-.42,-.2],[.16,-.55,-.3],[.12,-.84,-.3],[.12,-.98,-.3]].map(at),wd=Math.max(1.5,S*.007);
   g.save();g.globalAlpha=1;g.strokeStyle='#c27a45';g.fillStyle='#c27a45';g.lineWidth=wd;g.lineJoin='round';g.lineCap='butt';g.beginPath();g.moveTo(...run[0]);for(let i=1;i<run.length-1;i++)g.quadraticCurveTo(...run[i],(run[i][0]+run[i+1][0])/2,(run[i][1]+run[i+1][1])/2);g.lineTo(...run.at(-1));g.stroke();
   const[ex,ey]=run.at(-1);ground(ex,ey,S);g.beginPath();g.arc(...run[0],wd*.9,0,7);g.fill();g.restore()}
- g.textAlign='center';N.forEach((n,i)=>{if(!shown[i])return;const q=pts[i],c=i<CN,al=Math.max(.15,Math.min(1,.55+q.z*.45))*(lit.size&&!lit.has(i)?.45:1);const w=n.w??(n.w=.6+Math.random()*.9),glow=Math.min(1,n.a),dim=.09+Math.min(.3,(M.imp[i]||0)*.03)+(n===sel&&focused?.8:0)+(lit.has(i)?.5:0);g.fillStyle=FG;if(glow>.15){g.globalAlpha=glow*.16;g.beginPath();g.arc(q.x,q.y,(c?20:9)*w*glow*Math.sqrt(zoom),0,7);g.fill()}g.globalAlpha=Math.min(1,(dim+glow)*Math.max(.35,al));
-  const r=((c?1.2+Math.pow(n.m.length,.62)*.28:1.4)*w+glow*3)*q.f*Math.sqrt(zoom);if(window.TREE&&!c)leaf(q.x,q.y,r*1.5,Math.sin(i*7.3)*1.2);else{g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()}if(n===sel){g.strokeStyle=FG;g.beginPath();g.arc(q.x,q.y,r+6,0,7);g.stroke()}
-  if(n===sel||(c&&n.a>.8)||(c&&q.z>0&&(n.m.length>60/zoom/zoom))||(!c&&zoom>4)){g.font=`${c?15:12}px Times New Roman`;g.fillText(n.l.slice(0,34),q.x,q.y-r-3)}n.a*=.993;g.globalAlpha=1});
+ g.textAlign='center';N.forEach((n,i)=>{if(!shown[i])return;const q=pts[i],c=i<CN,al=Math.max(.15,Math.min(1,.55+q.z*.45))*(lit.size&&!lit.has(i)?.45:1);const w=n.w??(n.w=.6+Math.random()*.9),glow=Math.min(1,n.a),dim=.09+Math.min(.3,(M.imp[i]||0)*.03)+(n===sel&&focused?.8:0)+(lit.has(i)?.5:0);g.fillStyle=FG;if(glow>.15&&!window.TREE){g.globalAlpha=glow*.16;g.beginPath();g.arc(q.x,q.y,(c?20:9)*w*glow*Math.sqrt(zoom),0,7);g.fill()}g.globalAlpha=Math.min(1,(dim+glow)*Math.max(.35,al));
+  const r=((c?1.2+Math.pow(n.m.length,.62)*.28:1.4)*w+glow*3)*q.f*Math.sqrt(zoom);if(window.TREE)leaf(q.x,q.y,i);else{g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()}if(n===sel&&!window.TREE){g.strokeStyle=FG;g.beginPath();g.arc(q.x,q.y,r+6,0,7);g.stroke()}
+  if(window.TREE?n===sel:n===sel||(c&&n.a>.8)||(c&&q.z>0&&(n.m.length>60/zoom/zoom))||(!c&&zoom>4)){g.font=window.TREE?TG.font:`${c?15:12}px Times New Roman`;g.fillText(n.l.slice(0,34),q.x,window.TREE?q.y-TG.chh*1.6:q.y-r-3)}n.a*=.993;g.globalAlpha=1});
  requestAnimationFrame(draw)}
 let drag=null;const fing=new Map;
 cv.onpointerdown=e=>{fing.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)};
@@ -176,22 +176,28 @@ addEventListener('pagehide',save);
 
 /* ===== mind layer ===== */
 for(const k of['marks','finds','diary','secrets','broken','keeps'])M[k]=M[k]||[];
-document.head.insertAdjacentHTML('beforeend',`<style>.term{height:52vh;overflow-anchor:none;font-size:14px}.term div::after,.term div:last-child::after{content:none}.term div{margin-bottom:16px}.term div.typing::after{content:"▌"}
+document.head.insertAdjacentHTML('beforeend',`<style>@font-face{font-family:Hack;src:local('Hack'),local('Hack-Regular'),url(fonts/Hack-Regular.ttf) format('truetype');font-display:swap}.term{height:52vh;overflow-anchor:none;font:400 13px/1.5 Hack,ui-monospace,Menlo,monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:0}.term div::after,.term div:last-child::after{content:none}.term div{margin-bottom:16px}.term div.typing::after{content:"▌"}
 .star{padding:0 6px;margin-left:8px;border:0;background:none;color:var(--dim)}
 #mq{flex-basis:100%;overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);min-height:22px}#mq>span{display:inline-block;padding-left:100%;animation:mq linear infinite}#mq:hover>span{animation-play-state:paused}#mq b{font-weight:400;font-style:italic;margin-right:60px;cursor:pointer}
-@keyframes mq{to{transform:translateX(-100%)}}nav{overflow-x:auto}nav button{white-space:nowrap;padding:3px 4px}.card{border:1px solid var(--line);padding:8px;margin:8px 0}.card audio{width:100%;margin-top:6px}.chips button{margin:0 4px 4px 0}:root.copper{--bg:#0c0401;--panel:#180a03;--fg:#fff;--line:#56290f;--dim:#b47a55}.play{display:flex;gap:8px;align-items:center;margin-top:8px}.play button{width:36px;height:32px;border-radius:0}.play div{flex:1;height:2px;background:var(--line)}.play i{display:block;height:2px;width:0;background:var(--fg)}</style>`);
+@keyframes mq{to{transform:translateX(-100%)}}nav{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap;padding:3px 4px}@media(max-width:800px){html,body{width:100%;max-width:100vw;overflow-x:hidden}body{grid-template-columns:minmax(0,1fr)}aside,#pane,#view,nav{min-width:0;max-width:100vw}header{max-width:100vw}header>*{max-width:100%}#pane{overflow-x:hidden}.card,.term,#pane p{overflow-wrap:anywhere}}.card{border:1px solid var(--line);padding:8px;margin:8px 0}.card audio{width:100%;margin-top:6px}.chips button{margin:0 4px 4px 0}:root.copper{--bg:#0c0401;--panel:#180a03;--fg:#fff;--line:#56290f;--dim:#b47a55}.play{display:flex;gap:8px;align-items:center;margin-top:8px}.play button{width:36px;height:32px;border-radius:0}.play div{flex:1;height:2px;background:var(--line)}.play i{display:block;height:2px;width:0;background:var(--fg)}</style>`);
 const head=document.querySelector('header'),vb=el('button','Whisper voice',null);vb.className='off';vb.setAttribute('aria-pressed',false);head.insertBefore(vb,$('more'));
 /* voices */
 let voice=false,local=false;const SAY='http://127.0.0.1:8765';
 const ping=()=>fetch(SAY+'/ping',{headers:{'X-Brain':'1'}}).then(r=>local=r.ok).catch(()=>local=false);
-function speakAloud(t){if(!voice)return;if(local){fetch(SAY+'/say?t='+encodeURIComponent(t),{headers:{'X-Brain':'1'}}).catch(()=>local=false);return}
+const sayL=t=>fetch(SAY+'/say?t='+encodeURIComponent(t),{headers:{'X-Brain':'1'}}).catch(()=>local=false);
+function speakAloud(t){if(!voice)return;if(local){sayL(t);if(Math.random()<.8)setTimeout(()=>{if(voice&&local)sayL(murmur(Math.random()*CN|0))},500+Math.random()*1500);return}
  const S=window.speechSynthesis;if(!S||S.pending)return;const u=new SpeechSynthesisUtterance(t),w=S.getVoices().find(v=>/whisper/i.test(v.name));if(w)u.voice=w;else{u.volume=.35;u.rate=.85}S.speak(u)}
 vb.onclick=async()=>{voice=!voice;vb.className=voice?'':'off';vb.setAttribute('aria-pressed',voice);if(!voice){window.speechSynthesis?.cancel();return}await ping();
- const has=window.speechSynthesis?.getVoices().some(v=>/whisper/i.test(v.name));vb.title=local?'Mac say -v Whisper, two voices can overlap':has?'Browser Whisper voice, one at a time':'No Whisper voice here';vb.textContent=local?'Whisper: two voices':has?'Whisper: one voice':'Quiet voice (no Whisper here)';speakAloud('I am listening')};
+ const has=window.speechSynthesis?.getVoices().some(v=>/whisper/i.test(v.name));vb.title=local?'Mac say -v Whisper, up to three voices talk over each other':has?'Browser Whisper voice, one at a time. Run brain.py on your Mac to hear them overlap':'No Whisper voice here';vb.textContent=local?'Whisper: voices overlap':has?'Whisper: one voice':'Quiet voice (no Whisper here)';speakAloud('I am listening')};
 /* thoughts */
 const keepScroll=f=>{const h=term.scrollHeight,t=term.scrollTop;f();if(t>4)term.scrollTop=t+term.scrollHeight-h};
+let hover_=false,touch_=0;const held=[],hold=()=>term.scrollTop>4||hover_||Date.now()<touch_;
+function flush_(){if(!held.length||hold())return;held.splice(0).forEach(d=>term.prepend(d));while(term.children.length>80)term.lastChild.remove()}
+term.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover_=true});term.addEventListener('pointerleave',()=>{hover_=false;flush_()});term.addEventListener('scroll',flush_,{passive:true});
+term.addEventListener('touchstart',()=>touch_=Date.now()+6e5,{passive:true});term.addEventListener('touchend',()=>touch_=Date.now()+5000,{passive:true});setInterval(flush_,1000);
 function utter(text,ids){const d=el('div',''),s=el('span','');s.style.whiteSpace='pre-wrap';d.className='typing';d.append(s);d.onclick=()=>{lit=new Set(ids)};
- keepScroll(()=>{term.prepend(d);while(term.children.length>80)term.lastChild.remove()});light(ids);speakAloud(text);let n=0;const id=setInterval(()=>{keepScroll(()=>s.textContent=text.slice(0,++n));if(n>=text.length){clearInterval(id);d.classList.remove('typing')}},55)}
+ light(ids);speakAloud(text);if(hold()){s.textContent=text;d.classList.remove('typing');held.push(d);if(held.length>40)held.shift();return}
+ term.prepend(d);while(term.children.length>80)term.lastChild.remove();let n=0;const id=setInterval(()=>{if(hold())n=text.length-1;keepScroll(()=>s.textContent=text.slice(0,++n));if(n>=text.length){clearInterval(id);d.classList.remove('typing')}},55)}
 function light(ids){ids.forEach(i=>{if(!N[i])return;N[i].a=1;if(i<CN)neigh(i).slice(0,14).forEach(({j})=>N[j].a=Math.max(N[j].a,.45))})}
 function wild(){const bits=[];for(let k=2+Math.random()*4|0;k>0;k--){const w=gen(1.6+Math.random()*1.3,ix[N[Math.random()*CN|0].l]||0).split(' ').slice(0,2+Math.random()*6|0);if(Math.random()<.4){const x=pick(w);w.push(x,x,x)}bits.push(w.join(' '))}let s=bits.join(pick([' — ','... ',' / ',' and then the ',' inside ']));return Math.random()<.2?s.toUpperCase():s}
 function fever(c){const r=Math.random();if(r<.65)return wild();const a=pick(D.docs).x.split(' '),b=pick(D.docs).x.split(' '),cut=x=>{const i=Math.random()*x.length|0;return x.slice(i,i+5).join(' ')};return r<.85?`${cut(a)} ${cut(b)} ${cut(a)}`:`${N[c].l} is ${pick(N.slice(0,CN)).l} is ${pick(N.slice(0,CN)).l}. the ${pick(N.slice(0,CN)).l} has teeth`}
@@ -299,7 +305,7 @@ loadOpps();setInterval(loadOpps,3600000);
 /* ===== time, sound, views, sleep, more ways of thinking ===== */
 document.head.insertAdjacentHTML('beforeend',`<style>#proc{position:absolute;inset:0;overflow:auto;background:var(--bg);display:none}#proc canvas{width:100%;max-width:900px;display:block;margin:auto}#procbar{position:sticky;top:0;background:var(--bg);padding:6px;display:flex;gap:6px}
 #tt{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);padding:6px}#tt input{flex:1;min-width:60px}
-#perf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;pointer-events:none;font:16px ui-monospace,Menlo,monospace}#perf p{max-width:760px;color:var(--fg)}#perf div{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+#perf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;pointer-events:none;font:16px Hack,ui-monospace,Menlo,monospace;-webkit-font-smoothing:antialiased}#perf p{max-width:760px;color:var(--fg)}#perf div{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
 body.perf{grid-template-columns:1fr;grid-template-rows:1fr;height:100vh;height:100dvh}body.perf header,body.perf aside,body.perf #hint{display:none}body.perf #view{display:block!important}body.perf #perf{display:block}
 .lab{display:block;margin:10px 0 2px}input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;height:30px;width:100%}
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--fg)}input[type=range]::-moz-range-track{height:1px;background:var(--fg)}
@@ -324,27 +330,27 @@ learn=function(ex,lr){learn0(ex,lr);lastLr=lr;recent.push(ex);if(recent.length>1
 setInterval(()=>{sps=(steps-mark_)*1;mark_=steps},1000);
 function stepOnce(){const ex=pick(data[0]),y=ex[1],n=8;fwd(ex[0]);const before=p[y],w=Array.from({length:n},(_,j)=>P[3][j*V+y]),lr=rate();learn(ex,lr);const g_=Array.from({length:n},(_,j)=>lr*h[j]*p[y]);const after_=Array.from({length:n},(_,j)=>P[3][j*V+y]);fwd(ex[0]);stepInfo={ex,before,after:p[y],w,w2:after_,g_,lr};drawProc()}
 const bar_=el('div','');bar_.id='procbar';const pz=btn('Pause training',()=>{paused=!paused;window.PAUSE=paused;pz.textContent=paused?'Resume training':'Pause training'});
-bar_.append(pz,btn('Train one example',stepOnce),btn('Reset change map',()=>base_=null));const pc=el('canvas','');pc.width=900;pc.height=1560;proc.append(bar_,pc);
+bar_.append(pz,btn('Train one example',stepOnce),btn('Reset change map',()=>base_=null));const pc=el('canvas','');pc.width=900;pc.height=1560;proc.append(bar_,pc);let PH=1700;
 function heat(g_,arr,cols,rows,x,y,w,hh,get){const c=document.createElement('canvas');c.width=cols;c.height=rows;const cg=c.getContext('2d'),im=cg.createImageData(cols,rows);let m=1e-9;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)m=Math.max(m,Math.abs(get(r,k)));
  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const q=(r*cols+k)*4,s=get(r,k)/m,b=128+127*Math.sign(s)*Math.sqrt(Math.abs(s));im.data.set([b,b,b,255],q)}cg.putImageData(im,0,0);g_.imageSmoothingEnabled=false;g_.drawImage(c,x,y,w,hh);return m}
 function drawProc(){if(proc.style.display!=='block')return;const c=pc.getContext('2d'),ex=stepInfo&&paused?stepInfo.ex:pick(data[0]),y=ex[1];fwd(ex[0]);base_=base_||P[1].slice();
- c.clearRect(0,0,900,1560);let Y=0;const T=(t,x,yy,sz=15)=>{c.fillStyle='#fff';c.font=sz+'px Times New Roman';c.fillText(t,x,yy)},H_=t=>{Y+=34;T(t,10,Y,20);Y+=10};
+ const dp=devicePixelRatio||1;if(pc.width!==(900*dp|0)||pc.height!==(PH*dp|0)){pc.width=900*dp;pc.height=PH*dp}c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,900,PH);let Y=0;const T=(t,x,yy,sz=15)=>{c.fillStyle='#fff';c.font=sz+'px Times New Roman';c.fillText(t,x,yy)},H_=t=>{Y+=34;T(t,10,Y,20);Y+=10};
  H_(`1. Training example. Step ${steps.toLocaleString()}, about ${sps.toLocaleString()} steps a second, learning rate ${lastLr.toFixed(4)}`);T(`Given “${ex[0].map(w=>words[w]).join(' ')}”, the right next word is “${words[y]}”.`,10,Y+=18,18);Y+=10;
- H_('2. Forward pass: each input word becomes 12 learned numbers');ex[0].forEach((w,k)=>{T(words[w],10,Y+18);for(let j=0;j<E;j++){const q=v[k*E+j];c.fillStyle=`hsl(0 0% ${50+Math.max(-1,Math.min(1,q))*50}%)`;c.fillRect(140+j*60,Y,56,24);c.fillStyle=Math.abs(q)<.4||q<0?'#fff':'#000';c.font='12px monospace';c.fillText(q.toFixed(2),148+j*60,Y+16)}Y+=28});
- H_('3. 48 hidden neurons: tanh of weighted inputs');for(let j=0;j<H;j++){const x=10+(j%16)*55,yy=Y+(j/16|0)*34;c.fillStyle=`hsl(0 0% ${50+h[j]*50}%)`;c.fillRect(x,yy,52,30);c.fillStyle=h[j]>0?'#000':'#fff';c.font='12px monospace';c.fillText(h[j].toFixed(2),x+8,yy+19)}Y+=104;
+ H_('2. Forward pass: each input word becomes 12 learned numbers');ex[0].forEach((w,k)=>{T(words[w],10,Y+18);for(let j=0;j<E;j++){const q=v[k*E+j];c.fillStyle=`hsl(0 0% ${50+Math.max(-1,Math.min(1,q))*50}%)`;c.fillRect(140+j*60,Y,56,24);c.fillStyle=Math.abs(q)<.4||q<0?'#fff':'#000';c.font='12px Hack,monospace';c.fillText(q.toFixed(2),148+j*60,Y+16)}Y+=28});
+ H_('3. 48 hidden neurons: tanh of weighted inputs');for(let j=0;j<H;j++){const x=10+(j%16)*55,yy=Y+(j/16|0)*34;c.fillStyle=`hsl(0 0% ${50+h[j]*50}%)`;c.fillRect(x,yy,52,30);c.fillStyle=h[j]>0?'#000':'#fff';c.font='12px Hack,monospace';c.fillText(h[j].toFixed(2),x+8,yy+19)}Y+=104;
  const top_=Array.from(p,(q,i)=>[i,q]).sort((a,b)=>b[1]-a[1]).slice(0,10);H_(`4. Guess over ${V} words. Loss on this example: ${(-Math.log(p[y]+1e-12)).toFixed(3)}`);
  top_.forEach(([i,q])=>{T(words[i]+(i===y?'  ← correct':''),10,Y+14);c.fillStyle='#fff';c.fillRect(230,Y+3,q*560,12);T((q*100).toFixed(2)+'%',240+q*560,Y+14,13);Y+=19});if(!top_.some(t=>t[0]===y))T(`“${words[y]}” is currently given ${(p[y]*100).toFixed(3)}%`,10,Y+=16);
  H_('5. Backward pass: how much each hidden neuron is to blame (gradient)');heat(c,0,H,1,10,Y,880,28,(r,k)=>dh[k]);Y+=30;
  if(stepInfo){H_('6. One real update to the weights into the correct word');T(`Probability of “${words[stepInfo.ex[1]]}”: ${(stepInfo.before*100).toFixed(3)}% → ${(stepInfo.after*100).toFixed(3)}% after one step`,10,Y+=16,17);
-  stepInfo.w.forEach((w,j)=>{c.font='13px monospace';c.fillStyle='#fff';c.fillText(`neuron ${j}:  ${w.toFixed(5)}  −  (${stepInfo.g_[j].toFixed(5)})  =  ${stepInfo.w2[j].toFixed(5)}`,10,Y+=18)})}
+  stepInfo.w.forEach((w,j)=>{c.font='13px Hack,monospace';c.fillStyle='#fff';c.fillText(`neuron ${j}:  ${w.toFixed(5)}  −  (${stepInfo.g_[j].toFixed(5)})  =  ${stepInfo.w2[j].toFixed(5)}`,10,Y+=18)})}
  else{H_('6. Press “Train one example” to see one update in numbers')}
  H_('7. All input → hidden weights (36 × 48). White positive, black negative');heat(c,0,H,IN,10,Y,430,290,(r,k)=>P[1][r*H+k]);const m=heat(c,0,H,IN,460,Y,430,290,(r,k)=>P[1][r*H+k]-base_[r*H+k]);Y+=308;T(`Left: weights now. Right: what changed since you opened this (largest ${m.toFixed(4)}).`,10,Y);
  H_(`8. All hidden → word weights (48 × ${V})`);heat(c,0,V,H,10,Y,880,150,(r,k)=>P[3][r*V+k]);Y+=152;H_(`9. Every word’s 12 numbers (${V} words)`);heat(c,0,V,E,10,Y,880,72,(r,k)=>P[0][k*E+r]);Y+=74;
- H_('10. The data going through it right now');recent.slice(-10).forEach(x=>{c.font='13px monospace';c.fillStyle='#fff';c.fillText(x[0].map(w=>words[w]).join(' ')+'  →  '+words[x[1]],10,Y+=17)})}
+ H_('10. The data going through it right now');recent.slice(-10).forEach(x=>{c.font='13px Hack,monospace';c.fillStyle='#fff';c.fillText(x[0].map(w=>words[w]).join(' ')+'  →  '+words[x[1]],10,Y+=17)});if(Y+30>PH){PH=Y+60;drawProc()}}
 setInterval(()=>{if(!paused)drawProc()},1200);
 /* time travel */
-const tt=el('div','');tt.id='tt';view.append(tt);const MS=[];for(let y=2014;y<=2026;y++)for(let m=1;m<=12;m++)MS.push(`${y}-${String(m).padStart(2,'0')}`);
-const first_=N.map(n=>n.doc?.d).filter(Boolean).sort()[0].slice(0,7),months_=MS.slice(Math.max(0,MS.indexOf(first_)));
+const tt=el('div','');tt.id='tt';view.append(tt);const MS=[];for(let y=2014;y<=new Date().getFullYear();y++)for(let m=1;m<=12;m++)MS.push(`${y}-${String(m).padStart(2,'0')}`);
+const first_=N.map(n=>n.doc?.d).filter(Boolean).sort()[0].slice(0,7),months_=MS.slice(Math.max(0,MS.indexOf(first_)),MS.indexOf(new Date().toISOString().slice(0,7))+1);
 const range_=el('input','');range_.type='range';range_.min=0;range_.max=months_.length-1;range_.setAttribute('aria-label','Month');const tl=el('span','');let playT=0;
 function travel(i){range_.value=i;$('until').value=months_[i];refilter();const on=N.filter((n,k)=>shown[k]);tl.textContent=`${months_[i]} · ${on.filter(n=>n.doc).length} memories · ${on.filter(n=>!n.doc).length} concepts`}
 range_.oninput=()=>travel(+range_.value);const pl=btn('Play',()=>{if(playT){clearInterval(playT);playT=0;pl.textContent='Play';return}let i=+range_.value>=months_.length-1?0:+range_.value;pl.textContent='Pause';playT=setInterval(()=>{travel(i);if(i++>=months_.length-1){clearInterval(playT);playT=0;pl.textContent='Play'}},450)});
@@ -359,7 +365,7 @@ const S_=M.sound=M.sound||{scale:'Centaur (Grady)',root:110,vol:.25};
 /* synth engine and polyphonic MIDI share one set of voices */
 const HZ=[7.83,32,40,64,68.05,110,111,117.3,126.22,128,136.1,140.25,141.27,144.72,147.85,164.3,172.06,174,176,183.58,194.18,207.36,210.42,211.44,220,221.23,222,256,272,272.2,281,285,295.8,304,312,315.8,316,317.83,319.88,320,321.9,324,333,336,341,352,376,384,396,400,416,417,418.3,424,432,444,448,464,480,492.8,512,528,537.8,543.4,544.4,545.6,550,555,639,666,741,777,852,888,963,999,1024,1074,1152,2172,4096,4160,4225];
 const MODES={drone:'Drone',gliss:'Xenakis: glissandi',cloud:'Xenakis: grain clouds',path:'Leitner: sound travelling in space',body:'Leitner: low pulses across the body'};
-S_.scale='Centaur (Grady)';S_.mode=S_.mode||'drone';S_.heal=S_.heal||HZ.indexOf(128);
+S_.mode=S_.mode||'drone';S_.heal=S_.heal??HZ.indexOf(128);
 let ac=null,master=null,synth=false,midiOn=false,midiOut=null,midiAccess=null,vn=0;const VO=Array.from({length:6},()=>({f:0,note:null}));
 const rootNow=()=>M.copper?HZ[S_.heal]:S_.root;
 function freqFor(id){const s=SC[S_.scale];let f=rootNow()*s[id%s.length]*2**(asleep?id%2:id%3);while(f>1800)f/=2;while(f<28)f*=2;return f}
@@ -374,7 +380,7 @@ function grain(){const f=freqFor(lit_id())*pick([1,1,2,4]),dur=.04+Math.random()
  if(midiOn&&midiOut){const ch=vn=(vn+1)%6,o={note:midiNote(ch,f,40+Math.random()*60|0)};setTimeout(()=>midiOff(ch,o),dur*1000+40)}}
 function silence(){VO.forEach((o,i)=>{if(o.g)o.g.gain.setTargetAtTime(0,ac.currentTime,.15);midiOff(i,o);o.f=0})}
 let due=0;
-setInterval(()=>{if(!synth&&!midiOn)return;const now=performance.now(),m=S_.mode,fast=M.copper?.4:1;
+setInterval(()=>{if(!synth&&!midiOn||NEWM[S_.mode])return;const now=performance.now(),m=S_.mode,fast=M.copper?.4:1;
  if(m==='cloud'){const n=N.slice(0,CN).filter(y=>y.a>.3).length,rate_=Math.min(28,(asleep?3:6)+n*.4)/fast;for(let k=0;k<rate_*.1;k++)grain();if(Math.random()<rate_*.1%1)grain();return}
  if(m==='path'||m==='body'){const t=now/1000;VO.forEach((o,i)=>{if(i>2||!o.g||!ac)return;const s=t*(m==='body'?.55:.35+i*.17)/fast+i*2.1,shape=i%3;
    const pan=m==='body'?Math.sin(s):shape===1?Math.sin(s):shape===0?((s/3.14)%2)-1:Math.sin(s*.5);if(o.pan.pan)o.pan.pan.setTargetAtTime(pan,ac.currentTime,.08);
@@ -385,7 +391,7 @@ setInterval(()=>{if(!synth&&!midiOn)return;const now=performance.now(),m=S_.mode
  else{droneVoice(i,M.copper&&i===0?Math.min(rootNow(),4225):freqFor(lit_id()));due=now+(m==='path'?5000:M.copper?600:asleep?5000:2600)+Math.random()*1500}},100);
 function chime(ids){if(!midiOn||!midiOut)return;(ids.length?ids:[0]).slice(0,3).forEach((id,k)=>{const ch=6+k,o={};o.note=midiNote(ch,freqFor(id)*2,70);setTimeout(()=>midiOff(ch,o),900+k*250)})}
 const utter0=utter;utter=function(t,ids){utter0(t,ids);chime(ids);const l=el('p',t);$('perftext').append(l);while($('perftext').children.length>4)$('perftext').firstChild.remove()};
-function setSynth(on){synth=on;if(on){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();const lp=ac.createBiquadFilter();lp.frequency.value=2200;master.connect(lp).connect(ac.destination)}ac.resume();master.gain.setTargetAtTime(S_.vol,ac.currentTime,.3);for(let i=0;i<(S_.mode==='cloud'?0:4);i++)droneVoice(i,freqFor(Math.random()*CN|0));due=performance.now()+1500}else if(master)master.gain.setTargetAtTime(0,ac.currentTime,.2);labels()}
+function setSynth(on){synth=on;if(on){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();const lp=ac.createBiquadFilter();lp.frequency.value=2200;master.connect(lp).connect(ac.destination)}ac.resume();master.gain.setTargetAtTime(S_.vol,ac.currentTime,.3);for(let i=0;i<(S_.mode==='cloud'||NEWM[S_.mode]?0:4);i++)droneVoice(i,freqFor(Math.random()*CN|0));due=performance.now()+1500}else if(master)master.gain.setTargetAtTime(0,ac.currentTime,.2);labels()}
 function panic(){if(midiOut)for(let ch=0;ch<10;ch++){midiOut.send([0xB0|ch,123,0]);midiOut.send([0xE0|ch,0,64])}VO.forEach(o=>o.note=null)}
 async function setMidi(on){if(!on){panic();midiOn=false;return labels()}try{midiAccess=midiAccess||await navigator.requestMIDIAccess();const outs=[...midiAccess.outputs.values()];midiOut=outs.find(o=>o.id===S_.port)||outs[0];if(!midiOut)throw 0;midiOn=true;for(let ch=0;ch<10;ch++)[[101,0],[100,0],[6,2],[38,0]].forEach(([a,b])=>midiOut.send([0xB0|ch,a,b]))}catch(e){midiOn=false;alertLine='No MIDI output found, or this browser has no Web MIDI (try Chrome).'}labels();if(tab==='sound')render()}
 let alertLine='';addEventListener('pagehide',panic);
@@ -398,7 +404,7 @@ function labels(){bS.textContent=synth?'Sound: on':'Sound: off';hs.textContent=s
 function perform(on){document.body.classList.toggle('perf',on);if(on){if(proc.style.display==='block'){views.value='brain';setView('brain')}document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}
 addEventListener('keydown',e=>{if(e.key==='Escape')perform(false)});const perfB=btn('Perform',()=>perform(true));hdr.insertBefore(perfB,$('more'));
 /* sleep: irregular nights, a clock that can run from real time to 480x, and your own log */
-M.slept=M.slept||[];M.speed=M.speed??1;let simT=Date.now();const H1=36e5;
+M.slept=M.slept||[];if(!M.sp16){M.speed=Math.log(16)/Math.log(480);M.sp16=1}let simT=Date.now();const H1=36e5;
 const seed=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return()=>((x=Math.imul(x^x>>>15,2246822507)^x>>>13)>>>0)/4294967296};
 function night(day){const d0=new Date(day);d0.setHours(0,0,0,0);const key=d0.toDateString(),mine=M.slept.find(s=>new Date(s[1]).toDateString()===key);if(mine)return{a:mine[0],b:mine[1],kind:'logged'};
  const R=seed(key),r=R(),a=+d0+(R()*8-2)*H1,len=r<.14?0:r<.28?11+R()*2:r<.48?2+R()*3:5+R()*4;return{a,b:a+len*H1,kind:len===0?'all nighter':len>10?'long sleep':len<5?'short':'irregular'}}
@@ -409,7 +415,7 @@ setInterval(()=>{simT=M.speed<.01?Date.now():simT+1000*rateNow();const s=sleepin
 const base2=render;render=function(){if(tab!=='sound'&&tab!=='sleep')return base2();const pane=$('pane');pane.textContent='';document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===tab?'':'off');
  const lab=t=>{const l=el('label',t);l.className='lab';add(l);return l},input=(type,val,fn,o={})=>{const i=el('input','');i.type=type;Object.assign(i,o);i.value=val;i.className='wide';i.oninput=()=>fn(i.value);return i};
  if(tab==='sound'){add(el('p','Played by whatever the brain is thinking about, in the tuning you choose. Glissandi slide between scale notes. Sound starts with your first tap.'),btn(synth?'Turn drone off':'Turn drone on',()=>{setSynth(!synth);render()}),btn(midiOn?'Turn MIDI off':'Turn MIDI on',()=>setMidi(!midiOn).then(render)));
-  lab('Sound mode').append(sel_(Object.entries(MODES),k=>{silence();S_.mode=k;if(k!=='cloud')for(let i=0;i<3;i++){let f=freqFor(lit_id());if(k==='body')while(f>140)f/=2;droneVoice(i,f)}due=performance.now()+2000;save()},'Sound mode'));lab('Tuning or raga').append(sel_(Object.keys(SC).map(k=>[k,k]),k=>{S_.scale=k;silence();due=0;save()},'Tuning'));const ss=pane.querySelectorAll('.lab select');ss[0].value=S_.mode;ss[1].value=S_.scale;
+  lab('Sound mode').append(sel_(Object.entries(MODES),k=>{silence();S_.mode=k;if(k!=='cloud'&&!NEWM[k])for(let i=0;i<3;i++){let f=freqFor(lit_id());if(k==='body')while(f>140)f/=2;droneVoice(i,f)}due=performance.now()+2000;save()},'Sound mode'));lab('Tuning or raga').append(sel_(Object.keys(SC).map(k=>[k,k]),k=>{S_.scale=k;silence();due=0;save()},'Tuning'));const ss=pane.querySelectorAll('.lab select');ss[0].value=S_.mode;ss[1].value=S_.scale;
   const said=()=>`Root: ${rootNow()} Hz${M.copper?' (copper: stepped through the healing frequency list)':''}`,fl=lab(said());
   fl.append(M.copper?input('range',S_.heal,v_=>{S_.heal=+v_;fl.firstChild.textContent=said();silence();due=0},{min:0,max:HZ.length-1,step:1}):input('range',S_.root,v_=>{S_.root=+v_;fl.firstChild.textContent=said()},{min:30,max:880,step:1}));
   lab('Volume').append(input('range',S_.vol,v_=>{S_.vol=+v_;if(master&&synth)master.gain.value=+v_},{min:0,max:.8,step:.01}));
@@ -450,18 +456,110 @@ let morphT=0,aim=null;(function morph(){const now=performance.now();if(window.MO
 const BR=[[-.95,.02,.1,.52],[.92,.2,-.1,.5],[-.6,.5,-.2,.46],[.5,.68,.15,.46],[-.05,.95,0,.44],[1.05,-.22,.1,.36],[-1.05,-.36,-.1,.34],[.1,.42,.4,.3]];
 const TRUNK=[[0,-.95,0],[-.16,-.62,0],[.14,-.3,0],[-.1,.05,0],[.06,.4,0],[-.04,.75,0]],leaves=[];
 const utter1=utter;utter=function(t,ids){utter1(t,ids);leaves.push({t:t.replace(/\s+/g,' ').slice(0,30),b:(N[ids[0]]?.r??Math.random()*BR.length|0)%BR.length,born:performance.now(),u:Math.random()});if(leaves.length>9)leaves.shift()};
-function treeScene(at,S){const col=getComputedStyle(document.body).color;g.save();g.globalAlpha=1;g.lineCap='round';g.strokeStyle=g.fillStyle=col;
- const limb=(pts_,w0,w1)=>{for(let i=1;i<pts_.length;i++){g.lineWidth=Math.max(1,S*(w0+(w1-w0)*i/pts_.length));g.beginPath();g.moveTo(...at(pts_[i-1]));g.lineTo(...at(pts_[i]));g.stroke()}};
+/* bonsai as an Orca field: operators on mint cells, values beside them, '.' and '+' for the empty grid; foliage is the concepts themselves */
+const MINT='#72dec2',ORC='ABCDEFGHIJKLMNOPQRSTUVWXYZ',VAL='abcdefghijklmnopqrstuvwxyz0123456789';let TG={cw:8,chh:14,seen:new Set,font:'12px Hack'};
+const hsh=(i,j,k)=>{let x=Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k|0,83492791);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/4294967296};
+function cell(i,j,ch,st,force){const k=i+','+j;if(!force&&TG.seen.has(k))return;TG.seen.add(k);const{cw,chh}=TG,x=i*cw,y=j*chh;
+ g.fillStyle=st==='op'?MINT:st==='cur'?TG.fg:TG.bg;g.fillRect(x-cw/2,y-chh/2,cw,chh);
+ g.fillStyle=st==='op'?'#000':st==='cur'?TG.bg:st==='cu'?'#c27a45':st==='hi'?TG.fg:st==='med'?'#888':'#4a4a4a';g.fillText(ch,x,y+chh*.04)}
+function treeScene(at,S){const cw=Math.max(7,S*.03),chh=cw*1.7,tick=Math.floor(performance.now()/(asleep?700:180)),bg=getComputedStyle(document.body).backgroundColor;
+ TG={cw,chh,seen:new Set,bg:/rgba\(0, 0, 0, 0\)/.test(bg)?'#000':bg,fg:getComputedStyle(document.body).color,font:`${chh*.74}px Hack,ui-monospace,Menlo,monospace`};
+ g.save();g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';g.font=TG.font;
+ /* a value cell: some of them count up with the clock, like Orca's running values */
+ const val=(i,j)=>{const b=hsh(i,j,1)*36|0;return VAL[hsh(i,j,5)<.3?(b+tick)%36:b]};
+ const limb=(pts_,w0,w1)=>{for(let s=1;s<pts_.length;s++){const a=at(pts_[s-1]),b=at(pts_[s]),dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(cw*.6))),up=Math.abs(dy)>Math.abs(dx),w=Math.max(1,Math.round(S*(w0+(w1-w0)*s/pts_.length)/cw));
+  for(let t=0;t<=n;t++){const ci=Math.round((a[0]+dx*t/n)/cw),cj=Math.round((a[1]+dy*t/n)/chh),mid=w>>1;
+   for(let k=0;k<w;k++){const i=up?ci+k-mid:ci,j=up?cj:cj+k-mid,r=hsh(i,j,3);
+    if(k===mid)cell(i,j,r<.38?ORC[hsh(i,j,2)*26|0]:val(i,j),r<.38?'op':'hi');
+    else if(k===0||k===w-1)cell(i,j,r<.45?'.':val(i,j),'med');else cell(i,j,val(i,j),'hi')}
+   if(w===1&&hsh(ci,cj,4)<.25)cell(ci+(up?1:0),cj+(up?0:1),'.','med')}}};
+ const line=(pts_,st)=>{for(let s=1;s<pts_.length;s++){const a=at(pts_[s-1]),b=at(pts_[s]),dx=b[0]-a[0],dy=b[1]-a[1],p=Math.abs(dx),q=Math.abs(dy),ch=p>q*2.2?'_':q>p*2.2?'|':(dx>0)===(dy<0)?'/':'\\',n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(cw*.6)));
+  for(let t=0;t<=n;t++)cell(Math.round((a[0]+dx*t/n)/cw),Math.round((a[1]+dy*t/n)/chh),ch,st)}};
  const bez=(a,c,b)=>Array.from({length:9},(_,i)=>{const t=i/8;return a.map((v_,k)=>(1-t)*(1-t)*v_+2*t*(1-t)*c[k]+t*t*b[k])});
+ /* thoughts are written into the pads first, so they read over the foliage */
+ leaves.forEach((l,i)=>{const b=BR[l.b],grow=Math.min(1,(performance.now()-l.born)/900),[x_,y_]=at([b[0]+(l.u-.5)*b[3]*.8,b[1]+b[3]*(.22+(i%3)*.09),b[2]]),txt=l.t.slice(0,18),m=Math.ceil(txt.length*grow),i0=Math.round(x_/cw)-(txt.length>>1),j0=Math.round(y_/chh)-1,fresh=i>=leaves.length-3;
+  [...txt.slice(0,m)].forEach((ch,k)=>cell(i0+k,j0,ch===' '?'.':k===0&&fresh?ch.toUpperCase():ch,k===0&&fresh?'op':ch===' '?'low':k<5&&fresh?'hi':k<10?'med':'low',true))});
  const coil=Array.from({length:120},(_,i)=>{const t=i/119,y=-.92+t*.36,a=t*37.7,cx=-.16*Math.min(1,(y+.95)/.33);return[cx+Math.cos(a)*.14*(1-t*.3),y+Math.cos(a)*.008,Math.sin(a)*.14*(1-t*.3)]});
- const wire=front=>{if(!asleep)return;g.save();g.globalAlpha=1;g.strokeStyle='#c27a45';g.lineWidth=Math.max(1.5,S*.007);for(let i=1;i<coil.length;i++)if((coil[i][2]>0)===front){g.beginPath();g.moveTo(...at(coil[i-1]));g.lineTo(...at(coil[i]));g.stroke()}g.restore()};
- g.strokeStyle='#4a4a4a';BR.forEach((b,r)=>{if(r>=D.regions.length)return;const y=Math.max(-.6,b[1]-.3),k=TRUNK.findIndex(p_=>p_[1]>y),from=TRUNK[Math.max(1,k<0?5:k)-1];limb(bez(from,[b[0]*.3,b[1]-.02,b[2]*.4],[b[0],b[1]-b[3]*.12,b[2]]),.035,.006)});
- wire(false);g.strokeStyle='#8a8a8a';const spine=[];for(let i=1;i<TRUNK.length-1;i++){const m=(a,b)=>a.map((v_,k)=>(v_+b[k])/2);spine.push(...bez(i===1?TRUNK[0]:m(TRUNK[i-1],TRUNK[i]),TRUNK[i],i===TRUNK.length-2?TRUNK[i+1]:m(TRUNK[i],TRUNK[i+1])))}limb(spine,.11,.02);wire(true);
- g.globalAlpha=.8;g.lineWidth=1.5;g.beginPath();[[-.55,-.95,0],[.55,-.95,0],[.42,-1.16,0],[-.42,-1.16,0]].forEach((p_,i)=>g[i?'lineTo':'moveTo'](...at(p_)));g.closePath();g.stroke();g.beginPath();g.moveTo(...at([-.62,-.95,0]));g.lineTo(...at([.62,-.95,0]));g.stroke();
- if(asleep){const a=at(coil[0]),b=at([.68,-.99,.1]),c=at([.68,-1.14,.1]);g.globalAlpha=1;g.strokeStyle=g.fillStyle='#c27a45';g.lineWidth=Math.max(1.5,S*.007);g.beginPath();g.moveTo(...a);g.quadraticCurveTo(b[0],a[1],b[0],b[1]);g.lineTo(...c);g.stroke();ground(c[0],c[1],S)}
- g.fillStyle=col;g.textAlign='center';leaves.forEach((l,i)=>{const b=BR[l.b],grow=Math.min(1,(performance.now()-l.born)/900),[x_,y_]=at([b[0]+(l.u-.5)*b[3]*.8,b[1]+b[3]*(.22+(i%3)*.09),b[2]]);g.globalAlpha=(.35+i/leaves.length*.65)*grow;leaf(x_,y_,8*grow*Math.sqrt(zoom),l.u*2-1);g.font=`italic ${12*Math.sqrt(zoom)}px Times New Roman`;g.fillText(l.t,x_,y_-9)});g.restore()}
-function leaf(x_,y_,r,ang){g.save();g.translate(x_,y_);g.rotate(ang);g.beginPath();g.moveTo(-r*1.6,0);g.quadraticCurveTo(0,-r,r*1.6,0);g.quadraticCurveTo(0,r,-r*1.6,0);g.fill();g.restore()}
+ const wire=front=>{if(asleep)for(let i=1;i<coil.length;i++)if((coil[i][2]>0)===front)line([coil[i-1],coil[i]],'cu')};
+ wire(true);const spine=[];for(let i=1;i<TRUNK.length-1;i++){const m=(a,b)=>a.map((v_,k)=>(v_+b[k])/2);spine.push(...bez(i===1?TRUNK[0]:m(TRUNK[i-1],TRUNK[i]),TRUNK[i],i===TRUNK.length-2?TRUNK[i+1]:m(TRUNK[i],TRUNK[i+1])))}limb(spine,.1,.03);
+ BR.forEach((b,r)=>{if(r>=D.regions.length)return;const y=Math.max(-.6,b[1]-.3),k=TRUNK.findIndex(p_=>p_[1]>y),from=TRUNK[Math.max(1,k<0?TRUNK.length-1:k)-1];limb(bez(from,[b[0]*.3,b[1]-.02,b[2]*.4],[b[0],b[1]-b[3]*.12,b[2]]),.03,.006)});
+ const[l0,yR]=at([-.62,-.95,0]),[r0]=at([.62,-.95,0]);for(let i=Math.round(Math.min(l0,r0)/cw);i<=Math.round(Math.max(l0,r0)/cw);i++)cell(i,Math.round(yR/chh),'=','med');
+ line([[-.55,-.97,0],[-.42,-1.16,0]],'med');line([[.55,-.97,0],[.42,-1.16,0]],'med');line([[-.42,-1.16,0],[.42,-1.16,0]],'med');wire(false);
+ if(asleep){line([coil[0],[.68,-.99,.1],[.68,-1.14,.1]],'cu');const c=at([.68,-1.14,.1]),ci=Math.round(c[0]/cw),cj=Math.round(c[1]/chh);[5,3,1].forEach((n,i)=>{for(let k=0;k<n;k++)cell(ci+k-(n>>1),cj+i+1,'=','cu')})}
+ /* the empty grid: '+' every eight cells; not marked as taken, so a node can sit on one */
+ const W=cv.clientWidth,Hh=cv.clientHeight;g.fillStyle='#3a3a3a';for(let i=8;i*cw<W;i+=8)for(let j=8;j*chh<Hh;j+=8)if(!TG.seen.has(i+','+j))g.fillText('+',i*cw,j*chh);
+ g.restore()}
+/* a node in the tree view: a concept is its first letter, a memory a '.', lit ones become operators, the selected one the cursor */
+function leaf(x_,y_,i){const n=N[i],c=i<CN,st=n===sel&&focused?'cur':lit.has(i)||n.a>.5?'op':null,ch=c?(n.l.match(/[a-z0-9]/i)||['.'])[0]:n.a>.3?String(i%10):'.';
+ g.save();g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';g.font=TG.font;
+ cell(Math.round(x_/TG.cw),Math.round(y_/TG.chh),st?ch.toUpperCase():ch,st||(c?((M.imp[i]||0)>2||n.a>.2?'hi':'med'):'low'),st==='cur');g.restore()}
+document.fonts?.load('12px Hack');
 function ground(x_,y_,S){const w=Math.max(30,S*.13),t=Math.max(2.5,S*.011);g.save();g.globalAlpha=1;g.fillStyle='#c27a45';[1,.66,.32].forEach((k,i)=>g.fillRect(x_-w*k/2,y_+i*t*2.3,w*k,t));g.restore()}
+
+/* ===== more sound modes, from the reading: Chechile (ear tones), Roads (pulsars, glissons), Mesker on Autechre (probability drums), Blasser (Fourses, tocante tunings), the thesis (ground) ===== */
+const fold=a=>a.map(x=>{while(x>=2)x/=2;while(x<1)x*=2;return x}).sort((a,b)=>a-b),oct=(f,lo,hi)=>{while(f>hi)f/=2;while(f<lo)f*=2;return f};
+Object.assign(SC,{'Blasser tocante E6 (10 15 22 33 47 68)':fold([10,15,22,33,47,68].map(x=>x/10)),'Blasser E6 as he corrects it (46, 32)':fold([10,15,22,32,46,68].map(x=>x/10)),'E12 preferred numbers':fold([10,12,15,18,22,27,33,39,47,56,68,82].map(x=>x/10))});
+const NEWM={ear:'Chechile: ear tones (the low note is made in your ear)',pulsar:'Roads: pulsar trains, rhythm turning into pitch',glisson:'Roads: glissons, grains that slide',ae:'Autechre (Mesker): probability drums in FM',fourses:'Blasser: Fourses, four triangles bouncing',ground:'Thesis: drum, breath and a tuned room'};Object.assign(MODES,NEWM);if(!SC[S_.scale])S_.scale='Centaur (Grady)';if(!MODES[S_.mode])S_.mode='drone';
+let hi=null,nbuf=null;
+function bus(){if(!hi){hi=ac.createGain();hi.gain.value=0;hi.connect(ac.destination);nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return hi}
+const out_=(p,dest)=>{const q=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();if(q.pan)q.pan.value=Math.max(-1,Math.min(1,p));q.connect(dest||bus());return q};
+/* one sine grain; o.to glides it, o.mod/o.index make it two-operator FM, o.bell gives a smooth window instead of expodec */
+function blip(t,f,dur,amp,o={}){const y=ac.createOscillator(),a=ac.createGain(),end=t+dur;y.frequency.setValueAtTime(f,t);if(o.to)y.frequency.exponentialRampToValueAtTime(o.to,end);
+ if(o.mod){const m=ac.createOscillator(),mg=ac.createGain();m.frequency.value=f*o.mod;mg.gain.setValueAtTime(f*o.index,t);mg.gain.exponentialRampToValueAtTime(1,end);m.connect(mg).connect(y.frequency);m.start(t);m.stop(end+.02)}
+ a.gain.setValueAtTime(0,t);if(o.bell){a.gain.linearRampToValueAtTime(amp,t+dur/2);a.gain.linearRampToValueAtTime(0,end)}else{a.gain.linearRampToValueAtTime(amp,t+Math.min(.002,dur/4));a.gain.exponentialRampToValueAtTime(1e-4,end)}
+ y.connect(a).connect(out_(o.pan||0,o.dest));y.start(t);y.stop(end+.02)}
+function hiss(t,dur,amp,hz,pan,o={}){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=nbuf;s.loop=true;f.type=o.type||'highpass';f.frequency.value=hz;if(o.q)f.Q.value=o.q;
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(amp,t+(o.att||.001));a.gain.exponentialRampToValueAtTime(1e-4,t+dur);s.connect(f).connect(a).connect(out_(pan,o.dest));s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+const later=(t,fn)=>setTimeout(fn,Math.max(0,(t-ac.currentTime)*1000));
+function mnote(t,f,ms,vel){if(!midiOn||!midiOut)return;later(t,()=>{if(!midiOut)return;const ch=vn=(vn+1)%6,o={note:midiNote(ch,f,Math.max(1,Math.min(127,vel|0)))};setTimeout(()=>midiOff(ch,o),ms)})}
+function mdrum(t,n,vel){if(!midiOn||!midiOut)return;later(t,()=>{midiOut?.send([0x99,n,Math.max(1,Math.min(127,vel|0))]);setTimeout(()=>midiOut?.send([0x89,n,0]),60)})}
+/* Chechile: two loud high sines a ratio of 1.22 apart. f2-f1 (quadratic) is the scale note, 2f1-f2 (cubic) sits below f1. Sometimes a DPSpec chord: (n-1)f0+f1 evokes a harmonic series on f0 */
+const ET={o:[],at:0,k:0};
+function earTick(now,t0){if(!ET.o.length)for(let k=0;k<4;k++){const y=ac.createOscillator(),a=ac.createGain();a.gain.value=0;y.frequency.value=1500;y.connect(a).connect(out_(k<2?-.5:.5));y.start();ET.o.push({y,a})}
+ if(now<ET.at)return;const fd=oct(freqFor(lit_id()),220,880);ET.at=now+(5000+Math.random()*4000)*(M.copper?.5:1);
+ if(Math.random()<.3){const f0=oct(fd,110,440),f1=1700+Math.random()*600;for(let n=1;n<=6;n++)blip(t0,(n-1)*f0+f1,4.5,.03,{bell:1,pan:n%2?-.4:.4});return mnote(t0,f0,4000,60)}
+ const p=ET.k++%2,f1=fd/.22;ET.o.forEach(({a},i)=>{if((i>>1)!==p)a.gain.setTargetAtTime(0,t0,.8)});[f1,f1*1.22].forEach((f,j)=>{const{y,a}=ET.o[p*2+j];y.frequency.setTargetAtTime(f,t0,.6);a.gain.setTargetAtTime(asleep?.05:.08,t0,.8)});mnote(t0,fd,4500,70)}
+/* Roads: a pulsaret of a few cycles at the formant fd, then silence; the pulsar rate fp sweeps 2-60 Hz, from rhythm into pitch, with some pulses masked */
+const PU={at:0,fd:800,next:0,k:0};
+function pulsarTick(now,t0){if(now>PU.next){PU.fd=Math.min(3500,oct(freqFor(lit_id()),400,1600)*pick([1,2]));PU.next=now+3000+Math.random()*4000}
+ const s=now/1000,fp=2*Math.pow(30,.5-.5*Math.cos(s*Math.PI*2/(asleep?80:40)))/(M.copper?.7:1),cyc=1+3*(.5+.5*Math.sin(s*.37));
+ if(PU.at<t0)PU.at=t0+.03;while(PU.at<t0+.15){if(Math.random()>.12){const k=PU.k++;blip(PU.at,PU.fd,cyc/PU.fd,.14,{pan:k%2?.35:-.35});if(fp<12)mnote(PU.at,PU.fd,50,40+Math.random()*60)}PU.at+=1/fp}}
+/* Roads: glissons, each grain its own glissando; the cloud is magnetised up, down, in to a centre or out from it. Under 10 ms they click like wood */
+const GL={pat:'up',until:0,c:440};
+function glisson(t){const c=GL.c,r=2**(Math.random()*1.5+.3),sp=()=>c*2**((Math.random()*2-1)*1.5),click=Math.random()<.15,d=click?.004+Math.random()*.006:.025+Math.random()*.075,p=GL.pat==='both'?pick(['up','down']):GL.pat;
+ let[a,b]=click?[c*4,c*1.5]:p==='up'?[c,c*r]:p==='down'?[c*r,c]:p==='in'?[sp(),c]:[c,sp()];blip(t,Math.min(a,8000),d,click?.12:.06,{to:Math.min(b,8000),bell:!click,pan:Math.random()*1.6-.8});if(Math.random()<.12)mnote(t,b,80,50)}
+function glissonTick(now,t0){if(now>GL.until){GL.pat=pick(['up','down','in','out','both']);GL.c=oct(freqFor(lit_id()),300,1200);GL.until=now+4000+Math.random()*5000}
+ for(let n=(asleep?.8:2.2)*(M.copper?2:1);n>0;n--)if(n>=1||Math.random()<n)glisson(t0+Math.random()*.1)}
+/* Mesker: four parts on 16 steps, each step a chance in tenths; lookup-table swing, an independent clock that restarts the pattern, and bouncing retriggers */
+const AE={g:null,step:0,at:0,n:0,rc:13,sw:[0,0,0,0],bpm:120};
+function aeGrid(){const R=Math.random,t=x=>Math.round(x*10)/10;AE.g=[s=>s%8===0?.9:s%4===2?R()*.5:R()<.3?R()*.6:0,s=>s%8===4?.85:R()<.25?R()*.5:0,()=>R()<.7?.3+R()*.6:0,()=>R()<.35?R()*.8:0].map(f=>Array.from({length:16},(_,s)=>t(f(s))));
+ AE.sw=[0,.1+R()*.25,R()*.1,.1+R()*.25];AE.rc=pick([11,13,19,23,27]);AE.bpm=96+R()*40}
+function hit(p,t,v){const kf=oct(rootNow(),40,80);[()=>{blip(t,kf*2.5,.32,v*.55,{to:kf,mod:3,index:7});mdrum(t,36,v*110)},()=>{blip(t,500,.16,v*.16,{mod:1.97,index:10,pan:.1});hiss(t,.14,v*.13,1800,-.1);mdrum(t,38,v*100)},
+ ()=>{hiss(t,.025+Math.random()*.06,v*.09,7000,.3);mdrum(t,42,v*80)},()=>{blip(t,1500+Math.random()*3500,.005,v*.25,{pan:Math.random()*2-1});mdrum(t,37,v*90)}][p]()}
+function aeTick(now,t0){if(!AE.g)aeGrid();const sd=60/AE.bpm/4*(M.copper?.8:1)*(asleep?1.5:1);if(AE.at<t0)AE.at=t0+.03;
+ while(AE.at<t0+.15){const s=AE.step%16,t=AE.at+AE.sw[s%4]*sd;AE.g.forEach((row,p)=>{if(Math.random()>=row[s])return;const v=.6+.4*Math.random();if(Math.random()<.1)for(let k=0,r=2+Math.random()*4|0;k<r;k++)hit(p,t+sd*(1-.5**k),v*.8**k);else hit(p,t,v)});
+  AE.at+=sd;AE.step++;if(++AE.n%AE.rc===0)AE.step=pick([0,4,8,12]);if(AE.n%256===0)aeGrid()}}
+/* Blasser: four triangle ramps in a row, each bounded by its neighbours (the outer two by the rails), so they bounce off each other between periodic and chaotic */
+const FW=`registerProcessor('fourses',class extends AudioWorkletProcessor{constructor(){super();this.x=[-.6,-.2,.2,.6];this.d=[1,-1,1,-1];this.f=[110,138,165,220];this.port.onmessage=e=>this.f=e.data}
+process(_,[o]){const L=o[0],R=o[1]||o[0],x=this.x,d=this.d,k=4/sampleRate;for(let n=0;n<L.length;n++){for(let i=0;i<4;i++){let lo=i?x[i-1]:-1,hi=i<3?x[i+1]:1;if(lo>hi)[lo,hi]=[hi,lo];if(hi-lo<.04){lo=Math.max(-1,lo-.3);hi=Math.min(1,hi+.3)}
+x[i]+=d[i]*this.f[i]*k;if(x[i]>=hi){x[i]=hi;d[i]=-1}else if(x[i]<=lo){x[i]=lo;d[i]=1}}L[n]=(x[0]+x[2])*.35;R[n]=(x[1]+x[3])*.35}return true}})`;
+const FO={node:null,busy:false,at:0};
+function fourTick(now,t0){if(!FO.node){if(!FO.busy&&ac.audioWorklet){FO.busy=true;ac.audioWorklet.addModule(URL.createObjectURL(new Blob([FW],{type:'text/javascript'}))).then(()=>{FO.node=new AudioWorkletNode(ac,'fourses',{outputChannelCount:[2]});FO.g=ac.createGain();FO.g.gain.value=0;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=25;FO.node.connect(hp).connect(FO.g).connect(master)}).catch(()=>{alertLine='Fourses needs AudioWorklet, which this browser does not have.'})}return}
+ FO.g.gain.setTargetAtTime(asleep?.35:.5,t0,.5);if(now<FO.at)return;FO.at=now+(5000+Math.random()*5000)*(M.copper?.4:1);const fs=[0,1,2,3].map(()=>asleep?oct(freqFor(lit_id()),2,16):oct(freqFor(lit_id()),55,440));FO.node.port.postMessage(fs);if(!asleep)fs.forEach(f=>mnote(t0,f,4000,55))}
+/* the thesis: a drum that speeds up and breaks off, coming back (return and interruption), breath and water into a room tuned to the thought, and bass under it */
+const GR={room:null,at:0,k:0,next:0};
+function groundTick(now,t0){if(!GR.room){const d=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),sub=ac.createOscillator();GR.in=ac.createGain();GR.out=ac.createGain();GR.sg=ac.createGain();d.delayTime.value=.008;fb.gain.value=.9;lp.frequency.value=1600;lp.Q.value=-6;/* loop gain must stay under 1 */GR.out.gain.value=GR.sg.gain.value=0;
+  GR.in.connect(master);GR.in.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(GR.out).connect(master);sub.frequency.value=40;sub.connect(GR.sg).connect(master);sub.start();GR.room=d;GR.sub=sub}
+ GR.out.gain.setTargetAtTime(.6,t0,1);
+ if(now>GR.next){const f=oct(freqFor(lit_id()),90,360);GR.room.delayTime.setTargetAtTime(1/f,t0,.4);GR.sub.frequency.setTargetAtTime(oct(f,30,60),t0,2);GR.next=now+8000;mnote(t0,f,6000,50)}
+ if(GR.at<t0)GR.at=t0+.05;while(GR.at<t0+.15){const acc=GR.k%4===0;blip(GR.at,acc?95:75,.6,acc?.5:.32,{to:acc?42:48,dest:GR.in,pan:(Math.random()-.5)*.3});mdrum(GR.at,acc?41:45,acc?110:80);if(Math.random()<.15)blip(GR.at+.11,75,.4,.2,{to:48,dest:GR.in});
+  GR.sg.gain.setTargetAtTime(.05+.12*Math.min(1,GR.k/18),GR.at,.5);let iv=Math.max(.3,.95*.94**GR.k)*(M.copper?.7:1)*(asleep?1.4:1);if(++GR.k>18+Math.random()*8){GR.k=0;iv+=2.5+Math.random()*2;GR.sg.gain.setTargetAtTime(.02,GR.at+.3,.8)}GR.at+=iv}
+ if(Math.random()<.04)hiss(t0+Math.random()*.1,2+Math.random()*2,.12,500+Math.random()*1500,Math.random()*1.6-.8,{type:'bandpass',q:2,att:1,dest:GR.in});
+ if(Math.random()<(asleep?.05:.12))for(let k=0;k<1+Math.random()*4;k++)blip(t0+Math.random()*.1,500+Math.random()*700,.02+Math.random()*.03,.05,{to:1400+Math.random()*1200,pan:Math.random()*2-1,dest:GR.in})}
+function stopNew(){if(!ac)return;const t=ac.currentTime;ET.o.forEach(({y,a})=>{a.gain.setTargetAtTime(0,t,.1);y.stop(t+.8)});ET.o=[];ET.at=0;if(FO.g)FO.g.gain.setTargetAtTime(0,t,.1);FO.at=0;if(GR.room){GR.out.gain.setTargetAtTime(0,t,.2);GR.sg.gain.setTargetAtTime(0,t,.2)}GR.at=GR.k=0;AE.g=null;PU.at=AE.at=0}
+const silence1=silence;silence=function(){silence1();stopNew()};
+setInterval(()=>{const m=S_.mode;if(!ac||!NEWM[m])return;const t0=ac.currentTime;bus().gain.setTargetAtTime(synth?S_.vol:0,t0,.1);if(!synth&&!midiOn)return;
+ ({ear:earTick,pulsar:pulsarTick,glisson:glissonTick,ae:aeTick,fourses:fourTick,ground:groundTick})[m](performance.now(),t0)},100);
 
 $('copper').addEventListener('click',()=>{due=0;if(tab==='sound')render()});
 

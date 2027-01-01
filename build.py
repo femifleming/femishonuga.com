@@ -812,7 +812,7 @@ def scan(skip):
 
 
 TEMPLATE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Web map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Web map</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#000;color:#fff;font:13px 'Times New Roman',Times,serif;overflow:hidden;height:100vh}

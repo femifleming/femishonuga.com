@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Run from your website folder:  python3 brain.py
 Then open http://localhost:8765/femi-brain-3d.html
-Speaks with macOS `say -v Whisper`; two voices can overlap. Listens on this Mac only."""
+Speaks with macOS `say -v Whisper`; up to three voices overlap. Listens on this Mac only."""
 import http.server, subprocess, threading, urllib.parse
 ALLOWED = {None, "http://localhost:8765", "http://127.0.0.1:8765", "https://femishonuga.com"}
-voices = threading.Semaphore(2)
+voices = threading.Semaphore(3)
 
 class H(http.server.SimpleHTTPRequestHandler):
     def cors(self):
