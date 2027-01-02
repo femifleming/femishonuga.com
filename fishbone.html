@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- a dream, 2026-03-20
+
+Louise Broadman came to me in a dream when someone recommended me an
+electro-acoustic artist to look up.
+
+from the dream journal: https://femishonuga.com/dd.html -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal</title>
+
+<style>
+    body {
+        background-image:url('wiki/links/nitro.webp');
+background-attachment:fixed;
+text-align: center;
+        color: #fff;
+        font-size: 14px;
+        padding: 40px;
+margin: 0 auto;
+max-width: 500px;
+height: 100%;
+    }
+
+    #terminal {
+        white-space: pre-wrap;
+        line-height: 1.7;
+    }
+
+    .cursor {
+        display: inline-block;
+        width: 8px;
+        height: 15px;
+        background: #fff;
+        animation: blink 0.8s infinite;
+        vertical-align: middle;
+    }
+
+    @keyframes blink {
+        50% { opacity: 0; }
+    }
+.kay {
+background-image:url('wiki/links/kay.gif');
+background-attachment:fixed;
+}
+</style>
+</head>
+
+<body>
+<div class="kay">
+<div id="terminal"></div>
+
+<script>
+const text = `
+I am thinking. 
+There is
+there is not
+what is the point of 
+int 
+I am nauseos 
+I cant spell
+this is not a shrine 
+I am not thinking about sound now
+I am thinking about the nitro bar
+I am thinking about coffee, and how it made me feel bad this morning
+I drank too much
+I slept wrong, on my belly, it hurts
+Which hat do I look best in>?
+whats next.>/?
+for i in range 
+i woke up before she could finish her sentance on sonic
+i had a dream where my head 
+i am cooking fish
+my head hurts.
+these thoghts are privater 
+I am thinking about plum 
+and what its like to be kind to someone
+and bandwidth 
+and emotional 
+and frequ
+you know
+you write the secrets in the goon terminal
+I am bad at relationships
+it becomes really hard
+i feel too autistic
+i cant see anything through
+maybe this will change
+i have good times
+ide rather be on my computer most of the time
+i do dont do much, yet i do everything
+i am a good partner
+i have had great partners 
+i wish i were different sometimes
+there terminal 
+there is continuous
+there is conciseness 
+in going 
+you know 
+there is a way to do it the right way
+and just be me in be me in be me in be me in be 
+but in the prompt is a prompt is a pr
+there is a way to do it you know
+will figure it out 
+i love to love to love to love
+and feel loved
+and 
+and music 
+aaaaand fishbone 
+im starving 
+and fishbone 
+ill be okay 
+which hat do i look best in?
+one bite and I lost my train of thought 
+kissing is nice 
+you know
+you write these sentences. 
+you think someone will or will not may or may not read or be reading them.
+and in that order. 
+you know i think about you 
+not you 
+yes you 
+i bet you wonder who
+its you, dont worry. 
+fishbone, kissing is nice 
+hot 
+i barely ate today
+aaand fishbone. 
+and autistic sex
+i should say something about sex
+instead, stereolab
+ill have that matcha now
+when my tummy stops hurting 
+ow
+in love is good, i cant wait for it to happen
+unseperatabl e is good, i cant wait for it to happ en.
+and fishbone!
+
+
+`;
+
+const terminal = document.getElementById("terminal");
+
+let index = 0;
+
+const cursor = document.createElement("span");
+cursor.className = "cursor";
+
+terminal.appendChild(cursor);
+
+function type() {
+    if (index < text.length) {
+        cursor.before(document.createTextNode(text[index]));
+        index++;
+
+        setTimeout(type, 35);
+    }
+}
+
+type();
+</script>
+</div>
+</body>
+</html>
+

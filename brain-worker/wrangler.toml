@@ -1,0 +1,21 @@
+# NOT DEPLOYED, reference only: Femi is not paying for Cloudflare. See HANDOFF.md.
+# The live brain. Needs the Workers Paid plan: one thought cycle uses about 1 to 3 seconds of CPU, far over the free plan's 10 ms.
+name = "femi-brain"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+account_id = "7ff181abc3229d724c6c41bd98ddffb4"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "BRAIN"
+class_name = "Brain"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Brain"]
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+STEPS = "300"
